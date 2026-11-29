@@ -44,7 +44,7 @@ Off the screen I'm on a mountain bike or chasing powder somewhere in BC. Same fo
 
 **Real Stores. Real Results.**
 
-**Tuner Depot** — Shopify storefront for diesel performance parts and custom tunes. https://tunerdepot.com
+**Top Tier Websites** — Homepage for a two-person Vancouver studio that designs, builds and runs fast websites for service businesses. https://toptierwebsites.ca
 
 ---
 
