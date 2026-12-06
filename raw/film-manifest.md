@@ -53,3 +53,28 @@ stills as references too.
 | 04 snowboard | minimax `0bcbfb95` | one unbroken move: clouds → ridge → drop-in → carves → powder wall | FLUX `d93e0c9d` (angle jump ~7s); minimax `423c5f87` (odd seated pose, cut ~6s) |
 
 minimax_h3 holds continuous camera moves much better; FLUX gives better subject fidelity.
+
+## One-take film (v2, 2026-10-10)
+
+3D blockout built in Higgsfield 3D Jutsu (free): project `c83f46be-ba7d-49d3-a978-81c7be6490d0`
+(MTB pilot: `e823574f-5116-4b5a-a991-588171816e54`). Blockout: `raw/video/blockout/full-film-blockout-v2.mp4`
+(~38.1s @24fps: garage hero → CRF out the door → tree-trunk switch to MTB @18.33s → jump → sky (teleport) @27.33s
+→ snowy summit → snowboard → hockey-stop white-out).
+
+Photoreal pass: Seedance 2.5 `video_edit`, 1080p, one version each, blockout piece as video reference + stills.
+
+| Piece | Range | Blockout media | Job |
+|---|---|---|---|
+| 1 garage → switch trunk | 0–18.29s | `a484190f-50aa-42b1-9eea-04adf0c26515` | `d86a90e7-0493-48e4-9f26-2b30201ea352` |
+| 2 MTB → sky | 18.33–27.29s | `91129987-11c1-4c88-9b15-615c2175bb83` | `6d48212e-cc16-4fee-9a5b-3a931699d525` |
+| 3 summit → white-out | 27.33–38.1s | `03ac9859-3262-493b-b085-a60b8a5ee256` | `039b47e6-f2f4-4b22-ab44-f25691b40aa4` |
+
+### v3 pass (pro style, 2026-10-10)
+
+Blockout v3 (pro-style pivots, tailwhip, trail gate, true 24fps): `raw/video/blockout/full-film-blockout-v3-24fps.mp4`.
+
+| Piece | Blockout media | Job |
+|---|---|---|
+| 1 garage → trunk (modified CRF, distinct trail) | `6340a2ba-d68a-4e23-9f6c-14dd3b36785c` | `ab6a3d73-a165-45ed-9fb3-9246db7dc795` |
+| 2 MTB tailwhip → sky | `d1d2eb78-5252-4814-a55c-e5716206748a` | `df35802c-8076-4622-a87e-f3819920d55c` |
+| 3 summit → white-out (smooth) | `c0eb1486-1423-4a87-9bb2-a75b1b33c796` | `acdb5506-73e4-4c3e-bcf6-3c7d8e1c5040` |

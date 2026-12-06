@@ -1,0 +1,343 @@
+{
+ "version": 1,
+ "lesson": "thinking",
+ "example": "bat-and-ball",
+ "model": "qwen3-0.6b",
+ "modelLabel": "Qwen3 0.6B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:27:13.935Z",
+ "input": {
+  "question": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "question",
+   "text": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?"
+  },
+  {
+   "t": 0,
+   "type": "start",
+   "tag": "off"
+  },
+  {
+   "t": 1848,
+   "type": "delta",
+   "tag": "off",
+   "text": "<think>\n\n</think>\n\nThe"
+  },
+  {
+   "t": 2216,
+   "type": "delta",
+   "tag": "off",
+   "text": " ball"
+  },
+  {
+   "t": 2366,
+   "type": "delta",
+   "tag": "off",
+   "text": " costs $0.10."
+  },
+  {
+   "t": 2366,
+   "type": "result",
+   "tag": "off",
+   "answer": "The ball costs $0.10.",
+   "thinking": "",
+   "ms": 2365,
+   "tokens": 10,
+   "cut": false
+  },
+  {
+   "t": 2366,
+   "type": "start",
+   "tag": "on"
+  },
+  {
+   "t": 2439,
+   "type": "delta",
+   "tag": "on",
+   "text": "<think>"
+  },
+  {
+   "t": 2598,
+   "type": "delta",
+   "tag": "on",
+   "text": "\nOkay, let's see. The problem"
+  },
+  {
+   "t": 2756,
+   "type": "delta",
+   "tag": "on",
+   "text": " says a bat and a ball cost $1."
+  },
+  {
+   "t": 2906,
+   "type": "delta",
+   "tag": "on",
+   "text": "10 in total. Also, the bat costs"
+  },
+  {
+   "t": 3065,
+   "type": "delta",
+   "tag": "on",
+   "text": " $1.00 more than the ball. I"
+  },
+  {
+   "t": 3230,
+   "type": "delta",
+   "tag": "on",
+   "text": " need to find out how much the ball cost.\n\nHmm"
+  },
+  {
+   "t": 3392,
+   "type": "delta",
+   "tag": "on",
+   "text": ", let's break this down. Let me denote the"
+  },
+  {
+   "t": 3544,
+   "type": "delta",
+   "tag": "on",
+   "text": " cost of the ball as some variable. Let"
+  },
+  {
+   "t": 3702,
+   "type": "delta",
+   "tag": "on",
+   "text": "'s say the ball costs x dollars. Then, according"
+  },
+  {
+   "t": 3859,
+   "type": "delta",
+   "tag": "on",
+   "text": " to the problem, the bat must cost x + $"
+  },
+  {
+   "t": 4019,
+   "type": "delta",
+   "tag": "on",
+   "text": "1.00 because it's $1.0"
+  },
+  {
+   "t": 4171,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 more than the ball. \n\nSo, the"
+  },
+  {
+   "t": 4332,
+   "type": "delta",
+   "tag": "on",
+   "text": " total cost of the bat and the ball is the sum"
+  },
+  {
+   "t": 4493,
+   "type": "delta",
+   "tag": "on",
+   "text": " of the bat's cost and the ball's cost."
+  },
+  {
+   "t": 4658,
+   "type": "delta",
+   "tag": "on",
+   "text": " That total is given as $1.10."
+  },
+  {
+   "t": 4811,
+   "type": "delta",
+   "tag": "on",
+   "text": " Therefore, we can set up an equation: ("
+  },
+  {
+   "t": 4978,
+   "type": "delta",
+   "tag": "on",
+   "text": "bat's cost) + (ball's cost"
+  },
+  {
+   "t": 5136,
+   "type": "delta",
+   "tag": "on",
+   "text": ") = $1.10. But we"
+  },
+  {
+   "t": 5297,
+   "type": "delta",
+   "tag": "on",
+   "text": " already know that the bat's cost is (ball"
+  },
+  {
+   "t": 5461,
+   "type": "delta",
+   "tag": "on",
+   "text": "'s cost) + $1.00."
+  },
+  {
+   "t": 5615,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let me write that out more formally.\n\nLet the"
+  },
+  {
+   "t": 5779,
+   "type": "delta",
+   "tag": "on",
+   "text": " ball's cost be B. Then, the"
+  },
+  {
+   "t": 5944,
+   "type": "delta",
+   "tag": "on",
+   "text": " bat's cost is B + 1."
+  },
+  {
+   "t": 6101,
+   "type": "delta",
+   "tag": "on",
+   "text": "00. \n\nTotal cost = Bat's cost"
+  },
+  {
+   "t": 6259,
+   "type": "delta",
+   "tag": "on",
+   "text": " + Ball's cost = (B + 1"
+  },
+  {
+   "t": 6420,
+   "type": "delta",
+   "tag": "on",
+   "text": ".00) + B = 1."
+  },
+  {
+   "t": 6584,
+   "type": "delta",
+   "tag": "on",
+   "text": "10\n\nSo, combining like terms: "
+  },
+  {
+   "t": 6736,
+   "type": "delta",
+   "tag": "on",
+   "text": "2*B + 1.00 ="
+  },
+  {
+   "t": 6887,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1.10\n\nSubtract "
+  },
+  {
+   "t": 7054,
+   "type": "delta",
+   "tag": "on",
+   "text": "1.00 from both sides: 2"
+  },
+  {
+   "t": 7220,
+   "type": "delta",
+   "tag": "on",
+   "text": "*B = 0.10\n\nDivide"
+  },
+  {
+   "t": 7388,
+   "type": "delta",
+   "tag": "on",
+   "text": " both sides by 2: B = 0"
+  },
+  {
+   "t": 7555,
+   "type": "delta",
+   "tag": "on",
+   "text": ".05\n\nSo, the ball costs $"
+  },
+  {
+   "t": 7720,
+   "type": "delta",
+   "tag": "on",
+   "text": "0.05. Let me check that."
+  },
+  {
+   "t": 7880,
+   "type": "delta",
+   "tag": "on",
+   "text": " If the ball is $0.05"
+  },
+  {
+   "t": 8030,
+   "type": "delta",
+   "tag": "on",
+   "text": ", then the bat would be $0"
+  },
+  {
+   "t": 8213,
+   "type": "delta",
+   "tag": "on",
+   "text": ".05 + $1.0"
+  },
+  {
+   "t": 8368,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 = $1.05. Adding"
+  },
+  {
+   "t": 8531,
+   "type": "delta",
+   "tag": "on",
+   "text": " them together, 0.05 +"
+  },
+  {
+   "t": 8693,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1.05 = $1"
+  },
+  {
+   "t": 8849,
+   "type": "delta",
+   "tag": "on",
+   "text": ".10. Yes, that adds up"
+  },
+  {
+   "t": 9005,
+   "type": "delta",
+   "tag": "on",
+   "text": " to $1.10, which matches"
+  },
+  {
+   "t": 9161,
+   "type": "delta",
+   "tag": "on",
+   "text": " the total cost given in the problem. So"
+  },
+  {
+   "t": 9318,
+   "type": "delta",
+   "tag": "on",
+   "text": ", the answer should be $0.0"
+  },
+  {
+   "t": 9474,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 for the ball.\n</think>\n\nThe ball"
+  },
+  {
+   "t": 9613,
+   "type": "delta",
+   "tag": "on",
+   "text": " costs $0.05."
+  },
+  {
+   "t": 9614,
+   "type": "result",
+   "tag": "on",
+   "answer": "The ball costs $0.05.",
+   "thinking": "Okay, let's see. The problem says a bat and a ball cost $1.10 in total. Also, the bat costs $1.00 more than the ball. I need to find out how much the ball cost.\n\nHmm, let's break this down. Let me denote the cost of the ball as some variable. Let's say the ball costs x dollars. Then, according to the problem, the bat must cost x + $1.00 because it's $1.00 more than the ball. \n\nSo, the total cost of the bat and the ball is the sum of the bat's cost and the ball's cost. That total is given as $1.10. Therefore, we can set up an equation: (bat's cost) + (ball's cost) = $1.10. But we already know that the bat's cost is (ball's cost) + $1.00. Let me write that out more formally.\n\nLet the ball's cost be B. Then, the bat's cost is B + 1.00. \n\nTotal cost = Bat's cost + Ball's cost = (B + 1.00) + B = 1.10\n\nSo, combining like terms: 2*B + 1.00 = 1.10\n\nSubtract 1.00 from both sides: 2*B = 0.10\n\nDivide both sides by 2: B = 0.05\n\nSo, the ball costs $0.05. Let me check that. If the ball is $0.05, then the bat would be $0.05 + $1.00 = $1.05. Adding them together, 0.05 + 1.05 = $1.10. Yes, that adds up to $1.10, which matches the total cost given in the problem. So, the answer should be $0.05 for the ball.",
+   "ms": 7247,
+   "tokens": 437,
+   "cut": false
+  }
+ ]
+}

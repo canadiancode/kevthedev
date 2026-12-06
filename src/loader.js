@@ -169,8 +169,12 @@ export function initLoader() {
   }
 
   function buildHero(tl, at) {
-    tl.to(lines, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, at)
-      .to(heroBits, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'all' }, '<0.3')
+    // title-reveal.js may claim the headline and reveal it word by word instead.
+    const claim = { play: null }
+    dispatchEvent(new CustomEvent('hero:reveal', { detail: claim }))
+    if (claim.play) tl.set(lines, { yPercent: 0 }, at).call(claim.play, null, at)
+    else tl.to(lines, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 }, at)
+    tl.to(heroBits, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, clearProps: 'all' }, '<0.3')
       .to('#nav', { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', clearProps: 'all' }, '<')
       .to(chrome, { filter: 'opacity(1)', duration: 0.9, ease: 'power2.out', clearProps: 'filter' }, '<0.2')
   }

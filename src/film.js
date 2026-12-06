@@ -19,7 +19,6 @@ export async function initFilm() {
   const chapters = [...section.querySelectorAll('.chapter')]
   const hint = document.getElementById('scroll-hint')
   const endFade = [document.getElementById('film-shade'), document.getElementById('route'), document.getElementById('film-ui')]
-  const handoff = document.getElementById('digital-from')
   const stage = section.querySelector('.film-stage')
 
   const meta = await fetch('/film/meta.json').then((r) => r.json())
@@ -30,11 +29,9 @@ export async function initFilm() {
   let loaded = 0
   let current = 0
   let drawn = -1
+  let draws = 0
 
   const src = (i) => `/film/${set}/${String(i + 1).padStart(4, '0')}.webp`
-  // The terrain section opens on the film's final frame so the cut is seamless.
-  const setHandoff = () => (handoff.src = src(total - 1))
-  setHandoff()
 
   function loadFrame(i, forSet) {
     return new Promise((resolve) => {
@@ -106,10 +103,15 @@ export async function initFilm() {
     const h = img.naturalHeight * scale
     ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h)
     drawn = current
+    // Lets the dissolve layer (dissolve.js) know the picture changed, including when a
+    // nearer frame finishes loading for the same index.
+    canvas.dataset.frame = ++draws
     canvas.classList.add('ready')
   }
 
   function updateOverlays(p) {
+    // Chapter headlines reveal on this progress (title-reveal.js).
+    dispatchEvent(new CustomEvent('film:scroll', { detail: p }))
     routeFill.style.strokeDashoffset = 1 - p
     routeStops.forEach((li) => li.classList.toggle('passed', p >= Number(li.dataset.at)))
     hint.style.opacity = Math.max(0, 1 - p * 30)
@@ -153,7 +155,6 @@ export async function initFilm() {
 
   portrait.addEventListener('change', () => {
     set = portrait.matches ? 'sm' : 'lg'
-    setHandoff()
     frames = new Array(total)
     loaded = 0
     loader.classList.remove('done')

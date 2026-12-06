@@ -6,7 +6,7 @@
     <title>Kevin Heidema — Shopify &amp; AI Developer | KevTheDev</title>
     <meta
       name="description"
-      content="Kevin Heidema — Shopify developer and AI automation specialist in Surrey, BC. Custom Shopify apps, Hydrogen, agentic workflows, automated social content, and AI-ready websites."
+      content="Kevin Heidema — Shopify developer and AI automation specialist in the Greater Vancouver area, BC. Custom Shopify apps, Hydrogen, agentic workflows, automated social content, and AI-ready websites."
     />
     <meta name="author" content="Kevin Heidema" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -43,7 +43,7 @@
             "url": "https://kevthedev.site/",
             "image": "https://kevthedev.site/img/kevin.jpg",
             "jobTitle": "Shopify Developer & AI Automation Specialist",
-            "address": { "@type": "PostalAddress", "addressLocality": "Surrey", "addressRegion": "BC", "addressCountry": "CA" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Greater Vancouver", "addressRegion": "BC", "addressCountry": "CA" },
             "sameAs": ["https://github.com/canadiancode"],
             "knowsAbout": ["Shopify", "Shopify Hydrogen", "Shopify apps", "E-commerce", "AI automation", "Agentic workflows", "WebMCP", "Structured data"]
           },
@@ -56,7 +56,7 @@
             "image": "https://kevthedev.site/img/og.jpg",
             "description": "Shopify development and AI automation: custom Shopify apps, Hydrogen storefronts, agentic workflows, automated social content, and AI-ready websites.",
             "founder": { "@id": "https://kevthedev.site/#kevin" },
-            "address": { "@type": "PostalAddress", "addressLocality": "Surrey", "addressRegion": "BC", "addressCountry": "CA" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Greater Vancouver", "addressRegion": "BC", "addressCountry": "CA" },
             "areaServed": ["CA", "US"],
             "hasOfferCatalog": {
               "@type": "OfferCatalog",
@@ -80,7 +80,8 @@
             "@type": "ItemList",
             "name": "Free resources",
             "itemListElement": [
-              { "@type": "ListItem", "position": 1, "item": { "@type": "HowTo", "name": "Run your own AI on your own computer", "url": "https://kevthedev.site/instructions/local-models/", "description": "A copy-paste guide to running an uncensored AI model offline on your own computer, with Claude or ChatGPT doing the setup.", "author": { "@id": "https://kevthedev.site/#kevin" } } }
+              { "@type": "ListItem", "position": 1, "item": { "@type": "HowTo", "name": "Run your own AI on your own computer", "url": "https://kevthedev.site/instructions/local-models/", "description": "A copy-paste guide to running an uncensored AI model offline on your own computer, with Claude or ChatGPT doing the setup.", "author": { "@id": "https://kevthedev.site/#kevin" } } },
+              { "@type": "ListItem", "position": 2, "item": { "@type": "WebPage", "name": "Education tools", "url": "https://kevthedev.site/education/", "description": "Interactive lessons that run small AI models in your own browser to show how RAG, agents and tool calling work, step by step.", "author": { "@id": "https://kevthedev.site/#kevin" } } }
             ]
           },
           {
@@ -175,10 +176,10 @@
           </div>
 
           <div class="chapter chapter-hero" data-from="0" data-to="0.16">
-            <h1>Websites and&nbsp;AI<br />that actually<br />pull their<br /><em>weight.</em></h1>
+            <h1>Sites and&nbsp;AI that<br />pull their <em>weight.</em></h1>
             <p class="kicker">Shopify / AI / Custom solutions</p>
             <div class="chapter-actions">
-              <a class="pill" href="#work">View work <i>→</i></a>
+              <a class="pill" href="#resources">View resources <i>→</i></a>
               <a class="pill ghost" href="#contact">Let's talk</a>
             </div>
             <aside class="hud hud-a" aria-hidden="true">
@@ -222,8 +223,6 @@
       <section class="digital" id="digital" aria-label="Shopify, AI and custom systems">
         <div class="digital-stage">
           <canvas id="digital-canvas" aria-hidden="true"></canvas>
-          <div class="digital-flash" id="digital-flash"></div>
-          <img class="digital-from" id="digital-from" alt="" decoding="async" />
           <div class="digital-intro" id="digital-intro">
             <p class="eyebrow">Same terrain</p>
             <h2>Different <em>ideas.</em></h2>
@@ -235,6 +234,11 @@
           </div>
         </div>
       </section>
+
+      <!-- Film → terrain handoff, "snow turns into data": a fixed full-screen canvas (dissolve.js,
+           driven by digital.js) that pixelates the live film and breaks it into flakes over the swap,
+           so nothing has to line up pixel for pixel when in-app browsers resize mid-scroll. -->
+      <canvas class="dissolve" id="dissolve" aria-hidden="true"></canvas>
 
       <section class="section about" id="about">
         <picture class="section-bg">
@@ -249,11 +253,11 @@
         <div class="section-body reveal">
           <figure class="portrait">
             <img src="/img/kevin.webp" width="460" height="460" alt="Kevin Heidema, arms crossed, smiling" loading="lazy" />
-            <figcaption><b>Kevin Heidema</b>Surrey, BC</figcaption>
+            <figcaption><b>Kevin Heidema</b>Greater Vancouver, BC</figcaption>
           </figure>
-          <h2>Builder.<br />Rider.<br /><em>Problem solver.</em></h2>
-          <p>I'm Kevin — a Shopify developer based in Surrey, BC. I work across the full stack, from theme builds to custom Hydrogen storefronts, and lately the AI that runs alongside them: agentic workflows, content engines, and sites built to be understood by AI agents as well as people.</p>
-          <p>The difference: I think like a business owner, not just a developer. I care what converts, not just what ships. Off the screen I'm on a dirt bike, a mountain bike or chasing powder somewhere in BC. Same focus, different terrain.</p>
+          <h2 class="about-title"><span>Builder. Rider.</span> <em>Problem solver.</em></h2>
+          <p>I'm Kevin. I build Shopify stores out of the Greater Vancouver area, from quick theme builds to fully custom Hydrogen storefronts. Lately I'm also building the AI that runs alongside them: agents that take the busywork off your plate, content engines that keep your socials fed, and sites that AI assistants can actually read (and recommend).</p>
+          <p>The difference? I think like a business owner, not just a developer. I care about what makes you money, not just what ships. Off the screen I'm on a dirt bike, a mountain bike or chasing powder somewhere in BC. Same focus, different terrain.</p>
           <a class="pill" href="#contact">Work with me <i>→</i></a>
         </div>
         <p class="script">Same terrain.<br />Different ideas.<br /><span>— K</span></p>
@@ -263,12 +267,12 @@
         <div class="section-side">
           <p class="num">03</p>
           <p class="label">Resources</p>
-          <ul><li>Instructions</li><li>Skills</li></ul>
+          <ul><li>Instructions</li><li>Education tools</li><li>Skills</li></ul>
         </div>
         <div class="section-body">
           <div class="reveal">
             <h2>Free stuff.<br /><em>No catch.</em></h2>
-            <p>The stuff I talk about on Instagram, written down so you can actually do it. You copy the prompts, an AI does the heavy lifting, and you don't need to know what a terminal is.</p>
+            <p>The stuff I talk about on Instagram, made hands-on. Guides where you copy the prompts and an AI does the setup, and lessons where a real AI runs in your browser so you can watch how it works. No sign-up, and you don't need to know what a terminal is.</p>
           </div>
           <div class="res-grid">
             <a class="res-card reveal" href="/instructions/local-models/">
@@ -279,6 +283,15 @@
                 <ul class="tags"><li>Local AI</li><li>Ollama</li><li>10 steps</li></ul>
               </div>
               <span class="pill">Read the guide <i>→</i></span>
+            </a>
+            <a class="res-card reveal" href="/education/">
+              <div>
+                <p class="eyebrow"><b>002</b> Education tools</p>
+                <h3>See how AI actually works. In your browser.</h3>
+                <p>Interactive lessons that run a real AI model on your own device and show every step it takes: what it reads, what it searches for, the exact prompt and the answer. No sign-up, no API keys, and your questions never leave your computer.</p>
+                <ul class="tags"><li>RAG</li><li>Agents</li><li>Runs in your browser</li></ul>
+              </div>
+              <span class="pill">Try the tools <i>→</i></span>
             </a>
           </div>
         </div>
@@ -304,6 +317,7 @@
                 <li><b>Custom Shopify apps</b> Purpose-built on Shopify's APIs when nothing in the App Store fits.</li>
                 <li><b>Speed &amp; performance</b> Slow stores lose sales. I find the bottleneck and fix it.</li>
                 <li><b>Migration to Shopify</b> From WooCommerce, Squarespace or anywhere else. Clean and complete.</li>
+                <li><b>Store audits</b> A one-off review of speed, SEO, accessibility and conversion, with a prioritized fix list.</li>
               </ul>
             </article>
             <article class="card reveal">
@@ -312,12 +326,19 @@
                 <li><b>AI automation &amp; agentic workflows</b> Agents that handle repetitive work, wired into the tools you already use.</li>
                 <li><b>Social content engine</b> An automated pipeline that generates, schedules and posts on-brand content.</li>
                 <li><b>AI-ready websites</b> WebMCP, structured data and llms.txt so AI agents can understand, use and recommend your site.</li>
+                <li><b>AI customer support</b> A support bot trained on your products, policies and order data. It answers the routine questions and hands the rest to you.</li>
+                <li><b>Product content at scale</b> Descriptions, alt text and SEO meta for hundreds of products, written in your brand voice.</li>
+                <li><b>Private / local AI</b> Models that run on your own machines or in the browser. Your data stays yours.</li>
               </ul>
             </article>
             <article class="card reveal">
               <h3><i>◆</i>Integrations &amp; support</h3>
               <ul>
                 <li><b>App integration</b> Third-party tools, CRMs, fulfillment systems — connected and working.</li>
+                <li><b>Workflow automation</b> Zapier, Make or n8n flows (or custom code) that move data between your tools so nobody copy-pastes.</li>
+                <li><b>Analytics &amp; tracking</b> GA4, Meta pixel and server-side tracking set up properly, so the numbers can be trusted.</li>
+                <li><b>Email &amp; SMS</b> Klaviyo flows, segments and templates connected to your store data.</li>
+                <li><b>AI audit &amp; roadmap</b> I look at how your team works and point out where AI actually saves time. No hype.</li>
                 <li><b>Maintenance &amp; support</b> Ongoing support so your store stays fast, updated and live.</li>
               </ul>
             </article>
@@ -425,7 +446,7 @@
         </div>
         <div class="section-body reveal">
           <h2>Have a project<br /><em>in mind?</em></h2>
-          <p>Let's build something great — whether it's a Shopify store, an AI solution, or just a conversation about bikes and tech. I reply within one business day.</p>
+          <p>Let's build something great — whether it's a Shopify store, an AI solution, or just a conversation about bikes and tech.</p>
           <form id="contact-form" class="form" novalidate>
             <label>Name<input name="name" autocomplete="name" maxlength="100" required /></label>
             <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required /></label>

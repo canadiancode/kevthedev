@@ -1,0 +1,464 @@
+{
+ "version": 1,
+ "lesson": "tool-calling",
+ "example": "percent",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:16:07.241Z",
+ "input": {
+  "question": "What is 17.5% of 2,340?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "question": "What is 17.5% of 2,340?",
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ]
+  },
+  {
+   "t": 0,
+   "type": "request",
+   "round": 1,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant. Use the tools when they help. Keep answers short and friendly.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"calculate\",\"description\":\"Work out an arithmetic expression exactly, like (12.5 * 3) + 4.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"expression\":{\"type\":\"string\"}},\"required\":[\"expression\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"add_to_shopping_list\",\"description\":\"Add an item to the user's shopping list.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"item\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"item\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "What is 17.5% of 2,340?"
+    },
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"calculate\", \"arguments\": {\"expression\": \"17.5 * 2340\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"expression\":\"17.5 * 2340\",\"result\":40950}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 2663,
+   "type": "token",
+   "round": 1,
+   "text": "<tool_call>"
+  },
+  {
+   "t": 2695,
+   "type": "token",
+   "round": 1,
+   "text": "\n"
+  },
+  {
+   "t": 2719,
+   "type": "token",
+   "round": 1,
+   "text": "{\""
+  },
+  {
+   "t": 2749,
+   "type": "token",
+   "round": 1,
+   "text": "name"
+  },
+  {
+   "t": 2773,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 2803,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 2830,
+   "type": "token",
+   "round": 1,
+   "text": "calculate"
+  },
+  {
+   "t": 2857,
+   "type": "token",
+   "round": 1,
+   "text": "\","
+  },
+  {
+   "t": 2886,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 2910,
+   "type": "token",
+   "round": 1,
+   "text": "arguments"
+  },
+  {
+   "t": 2941,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 2964,
+   "type": "token",
+   "round": 1,
+   "text": " {\""
+  },
+  {
+   "t": 2994,
+   "type": "token",
+   "round": 1,
+   "text": "expression"
+  },
+  {
+   "t": 3023,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 3048,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 3104,
+   "type": "token",
+   "round": 1,
+   "text": "1"
+  },
+  {
+   "t": 3123,
+   "type": "token",
+   "round": 1,
+   "text": "7"
+  },
+  {
+   "t": 3153,
+   "type": "token",
+   "round": 1,
+   "text": "."
+  },
+  {
+   "t": 3200,
+   "type": "token",
+   "round": 1,
+   "text": "5"
+  },
+  {
+   "t": 3225,
+   "type": "token",
+   "round": 1,
+   "text": " *"
+  },
+  {
+   "t": 3262,
+   "type": "token",
+   "round": 1,
+   "text": " "
+  },
+  {
+   "t": 3304,
+   "type": "token",
+   "round": 1,
+   "text": "2"
+  },
+  {
+   "t": 3355,
+   "type": "token",
+   "round": 1,
+   "text": "3"
+  },
+  {
+   "t": 3379,
+   "type": "token",
+   "round": 1,
+   "text": "4"
+  },
+  {
+   "t": 3403,
+   "type": "token",
+   "round": 1,
+   "text": "0"
+  },
+  {
+   "t": 3431,
+   "type": "token",
+   "round": 1,
+   "text": "\"}}\n"
+  },
+  {
+   "t": 3464,
+   "type": "token",
+   "round": 1,
+   "text": "</tool_call>"
+  },
+  {
+   "t": 3498,
+   "type": "reply",
+   "round": 1,
+   "raw": "<tool_call>\n{\"name\": \"calculate\", \"arguments\": {\"expression\": \"17.5 * 2340\"}}\n</tool_call>",
+   "calls": [
+    {
+     "name": "calculate",
+     "arguments": {
+      "expression": "17.5 * 2340"
+     },
+     "raw": "{\"name\": \"calculate\", \"arguments\": {\"expression\": \"17.5 * 2340\"}}"
+    }
+   ],
+   "ms": 3497,
+   "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 282,
+    "total_tokens": 310,
+    "extra": {
+     "e2e_latency_s": 3.497,
+     "prefill_tokens_per_s": 106.02699552391032,
+     "decode_tokens_per_s": 33.31276990982552,
+     "time_to_first_token_s": 2.6597000000476836,
+     "time_per_output_token_s": 0.030018518505273036
+    }
+   }
+  },
+  {
+   "t": 3498,
+   "type": "run",
+   "round": 1,
+   "name": "calculate",
+   "args": {
+    "expression": "17.5 * 2340"
+   },
+   "result": "{\"expression\":\"17.5 * 2340\",\"result\":40950}",
+   "error": false,
+   "shopping": []
+  },
+  {
+   "t": 3498,
+   "type": "request",
+   "round": 2,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"calculate\", \"arguments\": {\"expression\": \"17.5 * 2340\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"expression\":\"17.5 * 2340\",\"result\":40950}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 3620,
+   "type": "token",
+   "round": 2,
+   "text": "The"
+  },
+  {
+   "t": 3649,
+   "type": "token",
+   "round": 2,
+   "text": " calculation"
+  },
+  {
+   "t": 3678,
+   "type": "token",
+   "round": 2,
+   "text": " is"
+  },
+  {
+   "t": 3705,
+   "type": "token",
+   "round": 2,
+   "text": " complete"
+  },
+  {
+   "t": 3735,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 3764,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 3798,
+   "type": "token",
+   "round": 2,
+   "text": "1"
+  },
+  {
+   "t": 3823,
+   "type": "token",
+   "round": 2,
+   "text": "7"
+  },
+  {
+   "t": 3863,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 3887,
+   "type": "token",
+   "round": 2,
+   "text": "5"
+  },
+  {
+   "t": 3915,
+   "type": "token",
+   "round": 2,
+   "text": "%"
+  },
+  {
+   "t": 3943,
+   "type": "token",
+   "round": 2,
+   "text": " of"
+  },
+  {
+   "t": 3971,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 4000,
+   "type": "token",
+   "round": 2,
+   "text": "2"
+  },
+  {
+   "t": 4030,
+   "type": "token",
+   "round": 2,
+   "text": ","
+  },
+  {
+   "t": 4066,
+   "type": "token",
+   "round": 2,
+   "text": "3"
+  },
+  {
+   "t": 4087,
+   "type": "token",
+   "round": 2,
+   "text": "4"
+  },
+  {
+   "t": 4129,
+   "type": "token",
+   "round": 2,
+   "text": "0"
+  },
+  {
+   "t": 4159,
+   "type": "token",
+   "round": 2,
+   "text": " is"
+  },
+  {
+   "t": 4188,
+   "type": "token",
+   "round": 2,
+   "text": " approximately"
+  },
+  {
+   "t": 4206,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 4243,
+   "type": "token",
+   "round": 2,
+   "text": "4"
+  },
+  {
+   "t": 4269,
+   "type": "token",
+   "round": 2,
+   "text": "0"
+  },
+  {
+   "t": 4300,
+   "type": "token",
+   "round": 2,
+   "text": "9"
+  },
+  {
+   "t": 4318,
+   "type": "token",
+   "round": 2,
+   "text": "5"
+  },
+  {
+   "t": 4352,
+   "type": "token",
+   "round": 2,
+   "text": "0"
+  },
+  {
+   "t": 4375,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 4405,
+   "type": "reply",
+   "round": 2,
+   "raw": "The calculation is complete. 17.5% of 2,340 is approximately 40950.",
+   "calls": [],
+   "ms": 906,
+   "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 38,
+    "total_tokens": 66,
+    "extra": {
+     "e2e_latency_s": 0.906,
+     "prefill_tokens_per_s": 315.8769740432811,
+     "decode_tokens_per_s": 34.98315626566267,
+     "time_to_first_token_s": 0.12030000007152557,
+     "time_per_output_token_s": 0.02858518517900396
+    }
+   }
+  },
+  {
+   "t": 4405,
+   "type": "done",
+   "answer": "The calculation is complete. 17.5% of 2,340 is approximately 40950.",
+   "rounds": 2,
+   "shopping": [],
+   "ms": 4405
+  }
+ ]
+}

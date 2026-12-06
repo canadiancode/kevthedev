@@ -1,0 +1,23 @@
+/* Thinking models lesson */
+.th-askrow { margin-top: 12px; }
+.th-small { margin: 0; font-size: 0.85rem; color: var(--dim); }
+.th-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.th-col { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-3); min-width: 0; }
+.th-k { margin: 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); font-weight: 700; }
+.th-think { font-size: 0.85rem; color: var(--muted); }
+.th-think summary { cursor: pointer; color: var(--dim); }
+.th-think-text {
+  margin-top: 8px;
+  padding: 10px 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  border-left: 2px solid rgb(210 154 108 / 0.5);
+  background: var(--bg);
+  border-radius: 0 8px 8px 0;
+  font: 0.8rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.th-bubble { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.th-meta { margin: 0; font-size: 0.82rem; color: var(--dim); }
+.th-meta b { color: var(--fg); }

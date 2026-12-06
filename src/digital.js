@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { createDissolve } from './dissolve.js'
 
 // The film ends in a wall of powder. Here the snow becomes data: white flakes
 // settle into the points of a wireframe mountain range, the red route line
@@ -62,8 +63,7 @@ const TAIL = 250 / 320
 export function initDigital() {
   const section = document.getElementById('digital')
   const canvas = document.getElementById('digital-canvas')
-  const flash = document.getElementById('digital-flash')
-  const from = document.getElementById('digital-from')
+  const dissolve = createDissolve(document.getElementById('dissolve'), document.getElementById('film-canvas'))
   const intro = document.getElementById('digital-intro')
   const labels = [...section.querySelectorAll('.peak-label')]
   const mobile = matchMedia('(max-width: 760px)').matches
@@ -198,15 +198,9 @@ export function initDigital() {
       else renderer.setAnimationLoop(null)
     },
   })
-  // The section overlaps the film's last screen; only show it once it has
-  // locked into place, exactly where the film stage lets go.
+  // The section overlaps the film's last screen; it's only shown once it has locked into
+  // place (see updateHandoff, which reads the live position rather than cached offsets).
   const stage = section.querySelector('.digital-stage')
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: 'bottom top',
-    onToggle: (self) => stage.classList.toggle('live', self.isActive),
-  })
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
@@ -225,12 +219,34 @@ export function initDigital() {
   addEventListener('resize', resize)
   resize()
 
+  // "Snow turns into data" over the handoff (dissolve.js). As the powder peaks, a fixed layer
+  // pixelates the live film and breaks it into drifting dots on black; it's fully opaque
+  // while the terrain locks in underneath (the `live` swap at top ≈ 0), then fades out over
+  // the Three.js flakes. Because it's one fixed layer over everything, the two scenes never
+  // need to line up, whatever the viewport does. u and v read the section's live position
+  // (not ScrollTrigger's cached/smoothed values), so a toolbar resize or a fast flick can't
+  // desync it.
+  //   u: 0 → 1 as top/h goes 0.45 → 0 (film's last frames → lock)
+  //   v: 0 → 1 as p goes 0 → 0.12 (first part of the terrain's scroll; layer gone by 0.12)
+  function updateHandoff() {
+    const h = stage.clientHeight || innerHeight
+    const rect = section.getBoundingClientRect()
+    const top = rect.top
+    stage.classList.toggle('live', top <= 1 && rect.bottom > 0)
+    const run = Math.max(1, section.offsetHeight - h)
+    const p = clamp(-top / run) * TAIL
+    const u = clamp((0.45 - top / h) / 0.45)
+    const v = clamp(p / 0.12)
+    dissolve.render(u, v)
+  }
+  addEventListener('scroll', updateHandoff, { passive: true })
+  updateHandoff()
+
   function render() {
     const t = clock.getElapsedTime()
     const p = progress
 
-    from.style.opacity = 1 - smooth(0.01, 0.07, p)
-    flash.style.opacity = 1 - smooth(0.07, 0.17, p)
+    updateHandoff()
     intro.style.opacity = smooth(0.14, 0.2, p) * (1 - smooth(0.3, 0.38, p))
 
     pointsMat.uniforms.uTime.value = t
@@ -270,7 +286,8 @@ export function initDigital() {
       el.style.transform = `translate3d(0, ${(1 - show) * 24}px, 0)`
     })
 
-    renderer.render(scene, camera)
+    // Until the stage locks in it's hidden under the dissolve layer: skip the GPU work.
+    if (stage.classList.contains('live')) renderer.render(scene, camera)
   }
   look.set(0, 0.5, -4)
   render()
@@ -280,6 +297,8 @@ function smooth(a, b, v) {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
+
+const clamp = (v) => Math.min(1, Math.max(0, v))
 
 function glowTexture() {
   const c = document.createElement('canvas')

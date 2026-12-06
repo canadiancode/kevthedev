@@ -1,0 +1,130 @@
+/* Shared styles for the "Running AI at home" lessons (model-size, will-it-fit, local-vs-cloud).
+   Classes start with "ra-". Builds on lesson.css (e- classes) and guide.css variables. */
+
+/* Segmented picker: a row of buttons, one selected */
+.ra-seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 10px; }
+.ra-seg-k { font-size: 0.85rem; color: var(--dim); margin-right: 4px; min-width: 100%; }
+.ra-seg button {
+  font: 500 0.86rem/1 var(--body);
+  color: var(--muted);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.5em 0.85em;
+  cursor: pointer;
+}
+.ra-seg button:hover { color: var(--fg); border-color: rgb(255 255 255 / 0.25); }
+.ra-seg button.is-on { color: var(--bg); background: var(--copper); border-color: var(--copper); font-weight: 600; }
+.ra-seg button:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+
+.ra-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 20px; margin: 6px 0 4px; }
+.ra-small { font-size: 0.85rem; color: var(--dim); }
+.ra-small b { color: var(--muted); }
+.ra-mono { font-family: var(--mono); }
+
+/* Verdict banner */
+.ra-verdict { border-radius: 12px; padding: 12px 16px; margin: 14px 0 6px; border: 1.5px solid var(--line); background: var(--bg-3); }
+.ra-verdict b { display: block; color: var(--fg); font-size: 1.02rem; }
+.ra-verdict p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+.ra-verdict.is-good { border-color: rgb(127 209 139 / 0.6); background: rgb(127 209 139 / 0.07); }
+.ra-verdict.is-warn { border-color: rgb(255 138 61 / 0.6); background: rgb(255 138 61 / 0.07); }
+.ra-verdict.is-bad { border-color: rgb(229 50 45 / 0.6); background: rgb(229 50 45 / 0.08); }
+
+/* Big formula line */
+.ra-formula {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  font-family: var(--mono); font-size: 0.95rem; color: var(--muted);
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); margin: 10px 0;
+}
+.ra-formula b { color: var(--fg); font-weight: 600; }
+.ra-formula .is-result { color: var(--copper); font-family: var(--display); font-weight: 800; font-size: 1.35rem; }
+
+/* Quantization chart */
+.ra-qsvg { display: block; width: 100%; height: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; }
+.ra-qgrid { stroke: rgb(255 255 255 / 0.08); stroke-width: 1; }
+.ra-qline { fill: none; stroke: var(--copper); stroke-width: 2; }
+.ra-qerr { stroke: var(--red); stroke-width: 2; opacity: 0.75; }
+.ra-qorig { fill: var(--fg); }
+.ra-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--dim); margin: 8px 0 0; }
+.ra-legend i { display: inline-block; width: 18px; height: 8px; border-radius: 3px; margin-right: 6px; vertical-align: middle; font-style: normal; }
+.ra-legend .is-orig { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); }
+.ra-legend .is-q { background: var(--copper); height: 3px; }
+.ra-legend .is-err { background: var(--red); width: 3px; height: 12px; }
+.ra-legend .is-w { background: var(--copper); }
+.ra-legend .is-kv { background: var(--amber); opacity: 0.75; }
+.ra-legend .is-ov { background: var(--dim); }
+
+/* Stacked memory bar with a limit line */
+.ra-fitbar { position: relative; display: flex; height: 32px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); margin: 30px 0 6px; }
+.ra-fitbar > span { height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; font-size: 0.78rem; font-weight: 600; }
+.ra-fitbar .is-w { background: var(--copper); color: var(--bg); padding-left: 8px; border-radius: 9px 0 0 9px; }
+.ra-fitbar .is-kv { background: var(--amber); opacity: 0.75; }
+.ra-fitbar .is-ov { background: var(--dim); }
+.ra-fitline { position: absolute; top: -8px; bottom: -8px; width: 0; border-left: 2px dashed var(--red); }
+.ra-fitline em { position: absolute; top: -20px; font-size: 0.75rem; font-style: normal; color: #ff7a72; white-space: nowrap; font-weight: 600; transform: translateX(-50%); }
+
+/* Tables */
+.ra-table-wrap + .e-cols { margin-top: 12px; }
+.ra-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+.ra-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.ra-table th, .ra-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ra-table tr:last-child td { border-bottom: 0; }
+.ra-table th { font-weight: 600; color: var(--dim); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg-2); }
+.ra-table td { color: var(--muted); }
+.ra-table td b { color: var(--fg); font-weight: 600; }
+.ra-table td small { display: block; color: var(--dim); font-size: 0.76rem; }
+.ra-table .is-num { font-family: var(--mono); white-space: nowrap; }
+.ra-table .is-good { color: var(--green); }
+.ra-table .is-warn { color: var(--amber); }
+.ra-table .is-bad { color: #ff7a72; }
+.ra-cell { font-family: var(--mono); white-space: nowrap; font-size: 0.8rem; text-align: center; }
+.ra-cell.is-good { background: rgb(127 209 139 / 0.12); color: var(--green); }
+.ra-cell.is-warn { background: rgb(255 138 61 / 0.12); color: var(--amber); }
+.ra-cell.is-slow { background: rgb(210 154 108 / 0.08); color: var(--copper); }
+.ra-cell.is-bad { background: transparent; color: rgb(255 255 255 / 0.28); }
+.ra-table th.ra-cell { text-align: center; }
+
+/* Key/value list (this browser) */
+.ra-kv { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 8px 16px; margin: 8px 0; font-size: 0.9rem; }
+.ra-kv dt { color: var(--dim); }
+.ra-kv dd { margin: 0; color: var(--fg); }
+.ra-kv dd small { display: block; color: var(--dim); font-size: 0.8rem; margin-top: 2px; }
+
+/* Where-does-it-go diagram */
+.ra-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.ra-flow .ra-nd { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); font-size: 0.88rem; color: var(--muted); }
+.ra-flow .ra-nd.is-hl { border-color: var(--copper); background: rgb(210 154 108 / 0.1); color: var(--fg); }
+.ra-flow .ra-nd.is-ghost { opacity: 0.45; text-decoration: line-through; }
+.ra-flow i { font-style: normal; color: var(--dim); }
+
+/* Two big numbers side by side */
+.ra-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.ra-big { font-family: var(--display); font-weight: 800; font-size: 1.9rem; color: var(--copper); margin: 4px 0 2px; }
+
+/* Speed test output */
+.ra-speed-text { white-space: pre-wrap; font-size: 0.9rem; color: var(--muted); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); min-height: 3em; margin-top: 10px; }
+
+@media (max-width: 600px) {
+  .ra-kv { grid-template-columns: 1fr; gap: 2px; }
+  .ra-kv dd { margin-bottom: 8px; }
+  .ra-table { font-size: 0.8rem; }
+  .ra-table th, .ra-table td { padding: 7px 7px; }
+}
+
+/* Clickable cells in the fit table */
+.ra-table td.ra-cell { padding: 0; }
+.ra-cellbtn { display: block; width: 100%; padding: 8px 8px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.ra-cellbtn:hover { background: rgb(255 255 255 / 0.06); }
+.ra-cellbtn:focus-visible { outline: 2px solid var(--copper); outline-offset: -2px; }
+.ra-small .ra-cell { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 0.76rem; }
+.ra-small .ra-cell.is-bad { border: 1px solid var(--line); }
+.ra-table td a { color: inherit; text-decoration: none; }
+.ra-table td a:hover b { text-decoration: underline; }
+.ra-run { margin-top: 12px; }
+.ra-controls.is-tight { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+.ra-controls.is-tight .e-slider, .ra-controls .e-slider { min-width: 0; }
+.ra-fit-table td:first-child { min-width: 130px; }
+@media (max-width: 600px) {
+  .ra-cellbtn { padding: 8px 5px; }
+  .ra-fit-table .ra-cell { font-size: 0.74rem; }
+}

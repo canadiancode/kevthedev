@@ -6,3 +6,21 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Education lessons run small AI models in the visitor's browser (see src/education/README.md and
+# Abliterated/education/WEBSITE_TECH_STACK.md, section 7). On top of the strict policy above:
+#   'wasm-unsafe-eval'  lets WebAssembly run (ONNX Runtime, WebLLM). Not 'unsafe-eval'.
+#   worker-src blob:    the models run in Web Workers.
+#   connect-src         model files download from Hugging Face (huggingface.co redirects to *.hf.co storage).
+# ONNX Runtime's .wasm (/ort/) and WebLLM's model libraries (/webllm/) are served from this site.
+/education/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Lesson workers (WebLLM, Transformers.js, sql.js) get their policy from their own script's
+# response, not from the page, so give the worker scripts the same limits: this site plus
+# Hugging Face for model files, and WebAssembly allowed. A CSP on ordinary scripts, styles and images is ignored, so this only affects the workers.
+/assets/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'

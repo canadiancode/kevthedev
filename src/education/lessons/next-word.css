@@ -1,0 +1,39 @@
+/* Next word lesson */
+.nw-ask { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.nw-ask .e-input { flex: 1 1 260px; }
+
+.nw-sent {
+  margin: 16px 0 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 1.05rem/1.6 var(--body);
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nw-add { color: var(--copper); background: rgb(210 154 108 / 0.12); border-radius: 4px; }
+.nw-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--copper);
+  animation: nw-blink 1s steps(1) infinite;
+}
+@keyframes nw-blink { 50% { opacity: 0; } }
+
+.nw-bars .e-bar { cursor: pointer; }
+.nw-bars .e-bar:hover:not(:disabled) { background: var(--bg-3); }
+.nw-bars .e-bar:disabled { cursor: default; }
+.nw-bars .nw-rest .e-bar-label { color: var(--dim); font-family: var(--body); font-style: italic; }
+.nw-bars .nw-rest .e-bar-fill { background: var(--dim); opacity: 0.5; }
+.nw-note { min-height: 1.4em; margin: 10px 0 0; font-size: 0.85rem; color: var(--dim); }
+.nw-actions { margin-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-caret { animation: none; }
+}
+.nw-small { margin: 8px 0; font-size: 0.85rem; color: var(--dim); }

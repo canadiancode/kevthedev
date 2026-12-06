@@ -1,0 +1,356 @@
+{
+ "version": 1,
+ "lesson": "tool-calling",
+ "example": "rome-or-oslo",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:16:03.659Z",
+ "input": {
+  "question": "Is it warmer in Rome or Oslo right now?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "question": "Is it warmer in Rome or Oslo right now?",
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ]
+  },
+  {
+   "t": 0,
+   "type": "request",
+   "round": 1,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant. Use the tools when they help. Keep answers short and friendly.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"calculate\",\"description\":\"Work out an arithmetic expression exactly, like (12.5 * 3) + 4.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"expression\":{\"type\":\"string\"}},\"required\":[\"expression\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"add_to_shopping_list\",\"description\":\"Add an item to the user's shopping list.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"item\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"item\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "Is it warmer in Rome or Oslo right now?"
+    },
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Rome\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"city\":\"Rome\",\"temperature_c\":7,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 394,
+   "type": "token",
+   "round": 1,
+   "text": "<tool_call>"
+  },
+  {
+   "t": 424,
+   "type": "token",
+   "round": 1,
+   "text": "\n"
+  },
+  {
+   "t": 450,
+   "type": "token",
+   "round": 1,
+   "text": "{\""
+  },
+  {
+   "t": 477,
+   "type": "token",
+   "round": 1,
+   "text": "name"
+  },
+  {
+   "t": 498,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 526,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 548,
+   "type": "token",
+   "round": 1,
+   "text": "get"
+  },
+  {
+   "t": 571,
+   "type": "token",
+   "round": 1,
+   "text": "_weather"
+  },
+  {
+   "t": 602,
+   "type": "token",
+   "round": 1,
+   "text": "\","
+  },
+  {
+   "t": 625,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 650,
+   "type": "token",
+   "round": 1,
+   "text": "arguments"
+  },
+  {
+   "t": 669,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 695,
+   "type": "token",
+   "round": 1,
+   "text": " {\""
+  },
+  {
+   "t": 726,
+   "type": "token",
+   "round": 1,
+   "text": "city"
+  },
+  {
+   "t": 760,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 802,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 835,
+   "type": "token",
+   "round": 1,
+   "text": "R"
+  },
+  {
+   "t": 867,
+   "type": "token",
+   "round": 1,
+   "text": "ome"
+  },
+  {
+   "t": 894,
+   "type": "token",
+   "round": 1,
+   "text": "\"}}\n"
+  },
+  {
+   "t": 919,
+   "type": "token",
+   "round": 1,
+   "text": "</tool_call>"
+  },
+  {
+   "t": 942,
+   "type": "reply",
+   "round": 1,
+   "raw": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Rome\"}}\n</tool_call>",
+   "calls": [
+    {
+     "name": "get_weather",
+     "arguments": {
+      "city": "Rome"
+     },
+     "raw": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Rome\"}}"
+    }
+   ],
+   "ms": 940,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 276,
+    "total_tokens": 297,
+    "extra": {
+     "e2e_latency_s": 0.94,
+     "prefill_tokens_per_s": 708.2371055957328,
+     "decode_tokens_per_s": 37.75009437013948,
+     "time_to_first_token_s": 0.3896999999284744,
+     "time_per_output_token_s": 0.026490000003576285
+    }
+   }
+  },
+  {
+   "t": 943,
+   "type": "run",
+   "round": 1,
+   "name": "get_weather",
+   "args": {
+    "city": "Rome"
+   },
+   "result": "{\"city\":\"Rome\",\"temperature_c\":7,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}",
+   "error": false,
+   "shopping": []
+  },
+  {
+   "t": 943,
+   "type": "request",
+   "round": 2,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Rome\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"city\":\"Rome\",\"temperature_c\":7,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 1059,
+   "type": "token",
+   "round": 2,
+   "text": "The"
+  },
+  {
+   "t": 1086,
+   "type": "token",
+   "round": 2,
+   "text": " current"
+  },
+  {
+   "t": 1109,
+   "type": "token",
+   "round": 2,
+   "text": " temperature"
+  },
+  {
+   "t": 1138,
+   "type": "token",
+   "round": 2,
+   "text": " in"
+  },
+  {
+   "t": 1164,
+   "type": "token",
+   "round": 2,
+   "text": " Rome"
+  },
+  {
+   "t": 1186,
+   "type": "token",
+   "round": 2,
+   "text": " is"
+  },
+  {
+   "t": 1217,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 1239,
+   "type": "token",
+   "round": 2,
+   "text": "7"
+  },
+  {
+   "t": 1271,
+   "type": "token",
+   "round": 2,
+   "text": " degrees"
+  },
+  {
+   "t": 1303,
+   "type": "token",
+   "round": 2,
+   "text": " Celsius"
+  },
+  {
+   "t": 1339,
+   "type": "token",
+   "round": 2,
+   "text": ","
+  },
+  {
+   "t": 1361,
+   "type": "token",
+   "round": 2,
+   "text": " and"
+  },
+  {
+   "t": 1381,
+   "type": "token",
+   "round": 2,
+   "text": " it"
+  },
+  {
+   "t": 1407,
+   "type": "token",
+   "round": 2,
+   "text": "'s"
+  },
+  {
+   "t": 1435,
+   "type": "token",
+   "round": 2,
+   "text": " sunny"
+  },
+  {
+   "t": 1471,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 1502,
+   "type": "reply",
+   "round": 2,
+   "raw": "The current temperature in Rome is 7 degrees Celsius, and it's sunny.",
+   "calls": [],
+   "ms": 558,
+   "usage": {
+    "completion_tokens": 17,
+    "prompt_tokens": 41,
+    "total_tokens": 58,
+    "extra": {
+     "e2e_latency_s": 0.558,
+     "prefill_tokens_per_s": 361.8711383417207,
+     "decode_tokens_per_s": 36.951501154734395,
+     "time_to_first_token_s": 0.11330000007152558,
+     "time_per_output_token_s": 0.02706250000000001
+    }
+   }
+  },
+  {
+   "t": 1502,
+   "type": "done",
+   "answer": "The current temperature in Rome is 7 degrees Celsius, and it's sunny.",
+   "rounds": 2,
+   "shopping": [],
+   "ms": 1502
+  }
+ ]
+}

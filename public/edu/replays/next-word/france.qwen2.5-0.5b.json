@@ -1,0 +1,164 @@
+{
+ "version": 1,
+ "lesson": "next-word",
+ "example": "france",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:20:48.788Z",
+ "input": {
+  "text": "The capital of France is"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "text": "The capital of France is"
+  },
+  {
+   "t": 713,
+   "type": "odds",
+   "text": "The capital of France is",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "Paris",
+     "p": 0.5570054054260254
+    },
+    {
+     "token": "L",
+     "p": 0.3355332016944885
+    },
+    {
+     "token": "R",
+     "p": 0.034018438309431076
+    },
+    {
+     "token": "par",
+     "p": 0.012481767684221273
+    },
+    {
+     "token": "l",
+     "p": 0.01044147089123726
+    }
+   ],
+   "rest": 0.05051971599459648,
+   "picked": null,
+   "ms": 692
+  },
+  {
+   "t": 2453,
+   "type": "odds",
+   "text": "The capital of France is",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "Paris",
+     "p": 0.5570054054260254
+    },
+    {
+     "token": "L",
+     "p": 0.3355332016944885
+    },
+    {
+     "token": "R",
+     "p": 0.034018438309431076
+    },
+    {
+     "token": "par",
+     "p": 0.012481767684221273
+    },
+    {
+     "token": "l",
+     "p": 0.01044147089123726
+    }
+   ],
+   "rest": 0.05051971599459648,
+   "picked": "L",
+   "ms": 217
+  },
+  {
+   "t": 2910,
+   "type": "add",
+   "piece": " L",
+   "by": "model"
+  },
+  {
+   "t": 2910,
+   "type": "odds",
+   "text": "The capital of France is L",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "yon",
+     "p": 0.5387659072875977
+    },
+    {
+     "token": "ille",
+     "p": 0.2512112259864807
+    },
+    {
+     "token": "is",
+     "p": 0.1914059817790985
+    },
+    {
+     "token": "'",
+     "p": 0.0036386190913617615
+    },
+    {
+     "token": "av",
+     "p": 0.002457087859511376
+    }
+   ],
+   "rest": 0.012521177995949984,
+   "picked": "yon",
+   "ms": null
+  },
+  {
+   "t": 3362,
+   "type": "add",
+   "piece": "yon",
+   "by": "model"
+  },
+  {
+   "t": 3492,
+   "type": "odds",
+   "text": "The capital of France is Lyon",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "<|im_end|>",
+     "p": 0.9917647838592529
+    },
+    {
+     "token": ".",
+     "p": 0.002733109984546899
+    },
+    {
+     "token": "\n",
+     "p": 0.002106616040691733
+    },
+    {
+     "token": ",",
+     "p": 0.0015800836263224478
+    },
+    {
+     "token": " and",
+     "p": 0.0013690758496522903
+    }
+   ],
+   "rest": 0.00044633063953369856,
+   "picked": "<|im_end|>",
+   "ms": null
+  },
+  {
+   "t": 3845,
+   "type": "end",
+   "reason": "end"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+/* Shared styles for the "Reaching outside info" lessons: tool-calling, ask-a-database, mcp.
+   Every class starts with "oi-". Builds on lesson.css (e- classes) and guide.css tokens. */
+
+/* The little pipeline under the idea box: "You ask → Model … → App runs it → …" */
+.oi-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -6px 0 4px; font-size: 0.82rem; color: var(--muted); }
+.oi-pipe span { padding: 0.45em 0.8em; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); }
+.oi-pipe i { font-style: normal; color: var(--copper); }
+
+/* Ask row */
+.oi-ask { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.oi-ask .e-input { flex: 1 1 240px; min-width: 0; }
+.oi-ask .e-btn { flex: none; }
+.oi-ask .e-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.oi-ask + .e-examples { margin-top: 10px; }
+.oi-status { margin: 10px 0 0; font-size: 0.85rem; color: var(--dim); min-height: 1.2em; }
+
+/* Tool / server checkboxes */
+.oi-tools { display: flex; flex-direction: column; gap: 8px; }
+.oi-tool { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); cursor: pointer; }
+.oi-tool input { margin-top: 4px; accent-color: var(--copper); flex: none; }
+.oi-tool > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.oi-tool b { font: 600 0.86rem/1.4 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.oi-tool small { color: var(--muted); font-size: 0.86rem; }
+.oi-tool .e-details { margin-top: 6px; }
+
+/* The back-and-forth: one card per message */
+.oi-log { display: flex; flex-direction: column; gap: 10px; }
+.oi-flow { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); }
+.oi-flow > div { min-width: 0; }
+.oi-flow p { margin: 0 0 6px; font-size: 0.92rem; color: var(--muted); }
+.oi-flow p:last-child { margin-bottom: 0; }
+.oi-who { align-self: start; justify-self: start; padding: 0.4em 0.7em; border-radius: 999px; font: 700 0.64rem/1.2 var(--body); letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--line); color: var(--dim); text-align: center; }
+.oi-flow.is-app .oi-who { color: var(--muted); }
+.oi-flow.is-model { border-color: rgb(210 154 108 / 0.35); }
+.oi-flow.is-model .oi-who { color: var(--copper); border-color: rgb(210 154 108 / 0.45); }
+.oi-flow.is-code { border-style: dashed; border-color: rgb(127 209 139 / 0.35); }
+.oi-flow.is-code .oi-who { color: var(--green); border-color: rgb(127 209 139 / 0.45); }
+.oi-flow.is-wait .oi-who { animation: oi-pulse 1.2s ease-in-out infinite; }
+.oi-raw { margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: #0e0d0c; border: 1px solid var(--line); font: 0.8rem/1.55 var(--mono); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+.oi-raw.is-err { color: #ffb3ad; border-color: rgb(229 50 45 / 0.4); }
+.oi-query { display: inline-block; margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; background: rgb(210 154 108 / 0.12); font: 600 0.84rem/1.45 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.oi-meta { font-size: 0.78rem; color: var(--dim); }
+.oi-err { color: #ff9b94; }
+.oi-ok { color: var(--green); }
+.oi-tag { display: inline-block; margin-left: 6px; padding: 0.25em 0.6em; border-radius: 999px; font: 700 0.62rem/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--line); color: var(--dim); vertical-align: 0.1em; }
+.oi-tag.is-ok { color: var(--green); border-color: rgb(127 209 139 / 0.4); }
+.oi-tag.is-bad { color: #ff9b94; border-color: rgb(229 50 45 / 0.45); }
+.oi-tag.is-now { color: var(--amber); border-color: rgb(255 138 61 / 0.45); }
+
+/* Result tables (database) */
+.oi-table-wrap { max-width: 100%; overflow: auto; max-height: 360px; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.oi-table { width: 100%; border-collapse: collapse; font: 0.8rem/1.4 var(--mono); }
+.oi-table th, .oi-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.oi-table th { position: sticky; top: 0; background: var(--bg-3); color: var(--copper); font-weight: 600; }
+.oi-table td { color: var(--fg); }
+.oi-table tr:last-child td { border-bottom: 0; }
+.oi-sql { color: var(--fg); }
+.oi-sql b { color: var(--copper); font-weight: 600; }
+
+/* Database tables overview */
+.oi-dbt { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.oi-dbtable { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-3); padding: 12px 14px; min-width: 0; }
+.oi-dbtable[open] { grid-column: 1 / -1; }
+.oi-dbtable summary { cursor: pointer; list-style: none; }
+.oi-dbtable summary::-webkit-details-marker { display: none; }
+.oi-dbtable summary b { font: 600 0.92rem/1.3 var(--mono); color: var(--fg); }
+.oi-dbtable summary small { display: block; margin: 4px 0 6px; font-size: 0.84rem; color: var(--muted); }
+.oi-cols { display: flex; flex-wrap: wrap; gap: 4px; }
+.oi-cols span { padding: 2px 6px; border-radius: 6px; background: rgb(255 255 255 / 0.05); font: 0.74rem/1.4 var(--mono); color: var(--muted); }
+.oi-small { font-size: 0.84rem; color: var(--dim); }
+.oi-small a { color: var(--copper); }
+
+/* MCP: messages on the wire */
+.oi-wire { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-3); }
+.oi-wire + .oi-wire { margin-top: 6px; }
+.oi-wire summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px; cursor: pointer; font-size: 0.84rem; color: var(--muted); }
+.oi-wire summary code { font: 600 0.8rem/1.4 var(--mono); color: var(--fg); }
+.oi-wire .oi-dir { font: 700 0.64rem/1.4 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); min-width: 13em; }
+.oi-wire.is-out .oi-dir { color: var(--copper); }
+.oi-wire.is-in .oi-dir { color: var(--green); }
+.oi-wire .oi-raw { margin: 0 8px 8px; }
+.oi-wire-ms { margin-left: auto; font-size: 0.76rem; color: var(--dim); }
+.oi-sub { margin: 14px 0 6px; font: 700 0.66rem/1.2 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.oi-tool-list { display: flex; flex-direction: column; gap: 6px; }
+.oi-tool-row { display: grid; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 2fr); gap: 4px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.86rem; color: var(--muted); }
+.oi-tool-row b { font: 600 0.82rem/1.4 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.oi-tool-row code { grid-column: 2; font: 0.76rem/1.4 var(--mono); color: var(--dim); }
+
+.oi-shop { margin: 8px 0 0; padding-left: 1.2em; color: var(--fg); font-size: 0.92rem; }
+.oi-used { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.oi-used span { padding: 0.3em 0.7em; border-radius: 999px; border: 1px solid rgb(127 209 139 / 0.35); font: 0.74rem/1.3 var(--mono); color: var(--green); }
+
+@keyframes oi-pulse { 50% { opacity: 0.45; } }
+
+@media (max-width: 640px) {
+  .oi-flow { grid-template-columns: 1fr; gap: 6px; }
+  .oi-tool-row { grid-template-columns: 1fr; }
+  .oi-tool-row code { grid-column: 1; }
+  .oi-wire .oi-dir { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-flow.is-wait .oi-who { animation: none; }
+}

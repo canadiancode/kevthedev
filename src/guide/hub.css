@@ -1,0 +1,57 @@
+/* Hub pages (/instructions/, /education/): an intro plus a list of cards.
+   Builds on guide.css tokens; cards use the same language as the home page's Resources. */
+
+.h-section { max-width: var(--col); margin: 0 auto; padding: 64px 0; border-top: 1px solid var(--line); }
+.h-section > .eyebrow { margin-bottom: 0.7em; }
+.h-section > h2 { margin-bottom: 0.4em; }
+.h-section > p { max-width: 62ch; }
+
+.h-grid { display: grid; gap: 16px; margin-top: 28px; padding: 0; list-style: none; }
+
+.h-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: radial-gradient(120% 160% at 100% 0%, rgb(229 50 45 / 0.12), transparent 60%), var(--bg-2);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.3s, transform 0.3s;
+}
+a.h-card:hover { border-color: rgb(255 255 255 / 0.3); transform: translateY(-3px); color: inherit; }
+a.h-card:hover .pill { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+a.h-card:hover .pill i { transform: translateX(3px); }
+.h-card > div { max-width: 600px; }
+.h-card h3 { font-size: 1.35rem; margin-bottom: 0.5em; }
+.h-card p:last-child, .h-card .h-tags:last-child { margin-bottom: 0; }
+.h-card .pill { flex: none; }
+
+/* Not built yet: quieter card, no hover lift, a status chip instead of a button. */
+.h-card.is-soon { background: var(--bg-2); }
+.h-card.is-soon h3 { color: var(--muted); }
+.h-soon {
+  flex: none;
+  padding: 0.6em 1em;
+  border: 1px dashed rgb(255 255 255 / 0.22);
+  border-radius: 999px;
+  font: 600 0.66rem/1 var(--body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.h-soon.is-next { border-style: solid; border-color: rgb(210 154 108 / 0.5); color: var(--copper); }
+
+.h-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 1em; list-style: none; }
+.h-tags li { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.68rem; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .h-card { flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px; }
+}
+
+/* Coming-soon groups: two cards across on wide screens, chip under the text. */
+.h-grid.is-cols { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.h-grid.is-cols .h-card { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 20px; height: 100%; }
+.h-grid.is-cols .h-card h3 { font-size: 1.2rem; }

@@ -10,13 +10,9 @@ Let's Talk →
 
 # About
 
-I'm Kevin — a Shopify developer based in Surrey, BC. I work across the full stack, from theme builds to custom Hydrogen storefronts.
+I'm Kevin. I build Shopify stores out of the Greater Vancouver area, from quick theme builds to fully custom Hydrogen storefronts. Lately I'm also building the AI that runs alongside them: agents that take the busywork off your plate, content engines that keep your socials fed, and sites that AI assistants can actually read (and recommend).
 
-Lately that work has moved into AI: agentic workflows that take busywork off a team's plate, content engines that keep social channels fed, and sites built to be understood by AI agents as well as people.
-
-The difference: I think like a business owner, not just a developer. I care what converts, not just what ships.
-
-Off the screen I'm on a mountain bike or chasing powder somewhere in BC. Same focus, different terrain.
+The difference? I think like a business owner, not just a developer. I care about what makes you money, not just what ships. Off the screen I'm on a dirt bike, a mountain bike or chasing powder somewhere in BC. Same focus, different terrain.
 
 ---
 
@@ -52,7 +48,7 @@ Off the screen I'm on a mountain bike or chasing powder somewhere in BC. Same fo
 
 **Let's Build Something.**
 
-Got a project? Send me a message. I reply within one business day.
+Got a project? Send me a message.
 
 No sales calls. No fluff. Just a straight conversation.
 

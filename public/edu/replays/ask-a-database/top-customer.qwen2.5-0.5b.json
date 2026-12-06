@@ -1,0 +1,377 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "top-customer",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:24:50.244Z",
+ "input": {
+  "question": "Which customer has placed the most orders?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 230,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\n"
+  },
+  {
+   "t": 243,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 260,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 274,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 287,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 301,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 316,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 333,
+   "type": "token",
+   "attempt": 1,
+   "text": " customer"
+  },
+  {
+   "t": 347,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 367,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 388,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 403,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 421,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 437,
+   "type": "token",
+   "attempt": 1,
+   "text": " customer"
+  },
+  {
+   "t": 453,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 470,
+   "type": "token",
+   "attempt": 1,
+   "text": " ORDER"
+  },
+  {
+   "t": 488,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 510,
+   "type": "token",
+   "attempt": 1,
+   "text": " COUNT"
+  },
+  {
+   "t": 529,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 554,
+   "type": "token",
+   "attempt": 1,
+   "text": " DESC"
+  },
+  {
+   "t": 575,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 595,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 612,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 633,
+   "type": "token",
+   "attempt": 1,
+   "text": "\",\n"
+  },
+  {
+   "t": 654,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 672,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 690,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 719,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 752,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 772,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 787,
+   "type": "token",
+   "attempt": 1,
+   "text": " customer"
+  },
+  {
+   "t": 804,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 820,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 838,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 859,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 880,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 895,
+   "type": "token",
+   "attempt": 1,
+   "text": " customer"
+  },
+  {
+   "t": 929,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 955,
+   "type": "token",
+   "attempt": 1,
+   "text": " ORDER"
+  },
+  {
+   "t": 974,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 993,
+   "type": "token",
+   "attempt": 1,
+   "text": " COUNT"
+  },
+  {
+   "t": 1010,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 1025,
+   "type": "token",
+   "attempt": 1,
+   "text": " DESC"
+  },
+  {
+   "t": 1048,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 1094,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1151,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 1179,
+   "type": "token",
+   "attempt": 1,
+   "text": "\"\n"
+  },
+  {
+   "t": 1200,
+   "type": "token",
+   "attempt": 1,
+   "text": "}"
+  },
+  {
+   "t": 1221,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1",
+   "explain": "SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1",
+   "raw": "{\n  \"explain\": \"SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1\",\n  \"sql\": \"SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1\"\n}",
+   "ms": 1221
+  },
+  {
+   "t": 1233,
+   "type": "result",
+   "attempt": 1,
+   "columns": [
+    "customer_id"
+   ],
+   "rows": [
+    [
+     22
+    ]
+   ],
+   "truncated": false,
+   "ms": 6.7
+  },
+  {
+   "t": 1234,
+   "type": "answer_start"
+  },
+  {
+   "t": 1640,
+   "type": "answer_token",
+   "text": "{\""
+  },
+  {
+   "t": 1651,
+   "type": "answer_token",
+   "text": "answer"
+  },
+  {
+   "t": 1662,
+   "type": "answer_token",
+   "text": "\":"
+  },
+  {
+   "t": 1675,
+   "type": "answer_token",
+   "text": " \""
+  },
+  {
+   "t": 1691,
+   "type": "answer_token",
+   "text": "2"
+  },
+  {
+   "t": 1704,
+   "type": "answer_token",
+   "text": "2"
+  },
+  {
+   "t": 1717,
+   "type": "answer_token",
+   "text": "\"}"
+  },
+  {
+   "t": 1738,
+   "type": "done",
+   "answer": "22",
+   "attempts": 1,
+   "ms": 1738
+  }
+ ]
+}

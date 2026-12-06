@@ -1,0 +1,363 @@
+{
+ "version": 1,
+ "lesson": "better-prompts",
+ "example": "explain",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:25:22.061Z",
+ "input": {
+  "set": "explain",
+  "prompts": [
+   "Explain tokens.",
+   "You are a friendly teacher. Explain what a token is in AI to a 12-year-old, in 3 short sentences.",
+   "You are a friendly teacher. Explain what a token is in AI to a 12-year-old, in 3 short sentences.\n\nHere's an example of the style I like:\n\"A recipe is like a list of instructions for a robot chef: it follows each step in order.\"",
+   "You are a friendly teacher. Explain what a token is in AI to a 12-year-old.\n\nFormat:\n1. One-sentence definition.\n2. A comparison to something from everyday life.\n3. One surprising fact.\nKeep it under 70 words."
+  ]
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompts",
+   "set": "explain",
+   "prompts": [
+    "Explain tokens.",
+    "You are a friendly teacher. Explain what a token is in AI to a 12-year-old, in 3 short sentences.",
+    "You are a friendly teacher. Explain what a token is in AI to a 12-year-old, in 3 short sentences.\n\nHere's an example of the style I like:\n\"A recipe is like a list of instructions for a robot chef: it follows each step in order.\"",
+    "You are a friendly teacher. Explain what a token is in AI to a 12-year-old.\n\nFormat:\n1. One-sentence definition.\n2. A comparison to something from everyday life.\n3. One surprising fact.\nKeep it under 70 words."
+   ]
+  },
+  {
+   "t": 0,
+   "type": "start",
+   "i": 0
+  },
+  {
+   "t": 670,
+   "type": "token",
+   "i": 0,
+   "text": "Tokens"
+  },
+  {
+   "t": 803,
+   "type": "token",
+   "i": 0,
+   "text": " are a fundamental concept in the"
+  },
+  {
+   "t": 925,
+   "type": "token",
+   "i": 0,
+   "text": " field of computer science, particularly in the"
+  },
+  {
+   "t": 1051,
+   "type": "token",
+   "i": 0,
+   "text": " study of programming languages and data structures. They"
+  },
+  {
+   "t": 1181,
+   "type": "token",
+   "i": 0,
+   "text": " are used to represent values or entities that can"
+  },
+  {
+   "t": 1314,
+   "type": "token",
+   "i": 0,
+   "text": " be assigned a specific value at runtime.\n\nIn"
+  },
+  {
+   "t": 1448,
+   "type": "token",
+   "i": 0,
+   "text": " other words, tokens are like placeholders for variables"
+  },
+  {
+   "t": 1586,
+   "type": "token",
+   "i": 0,
+   "text": ", constants, operators"
+  },
+  {
+   "t": 1715,
+   "type": "token",
+   "i": 0,
+   "text": ", etc., which allow programmers"
+  },
+  {
+   "t": 1853,
+   "type": "token",
+   "i": 0,
+   "text": " to define and manipulate expressions"
+  },
+  {
+   "t": 2189,
+   "type": "token",
+   "i": 0,
+   "text": " without worrying about"
+  },
+  {
+   "t": 2309,
+   "type": "token",
+   "i": 0,
+   "text": " their exact values. This"
+  },
+  {
+   "t": 2440,
+   "type": "token",
+   "i": 0,
+   "text": " makes it easier to write code that is more readable and"
+  },
+  {
+   "t": 2569,
+   "type": "token",
+   "i": 0,
+   "text": " maintainable, as well as making it possible to handle"
+  },
+  {
+   "t": 2694,
+   "type": "token",
+   "i": 0,
+   "text": " complex expressions with ease.\n\nTokens are typically identified by"
+  },
+  {
+   "t": 2822,
+   "type": "token",
+   "i": 0,
+   "text": " symbols such as parentheses, brackets, braces, etc"
+  },
+  {
+   "t": 2950,
+   "type": "token",
+   "i": 0,
+   "text": ". They also include keywords (such as \"int"
+  },
+  {
+   "t": 3079,
+   "type": "token",
+   "i": 0,
+   "text": "\", \"float\", etc.), identifiers (such"
+  },
+  {
+   "t": 3207,
+   "type": "token",
+   "i": 0,
+   "text": " as \"x\" and \"y\"), operators ("
+  },
+  {
+   "t": 3327,
+   "type": "token",
+   "i": 0,
+   "text": "such as \"+\", \"-\", \"*\", \"/\", \"=\", \"=="
+  },
+  {
+   "t": 3459,
+   "type": "token",
+   "i": 0,
+   "text": "\", etc.), and special characters (such as \"(\""
+  },
+  {
+   "t": 3515,
+   "type": "token",
+   "i": 0,
+   "text": " and \")\")."
+  },
+  {
+   "t": 3515,
+   "type": "result",
+   "i": 0,
+   "answer": "Tokens are a fundamental concept in the field of computer science, particularly in the study of programming languages and data structures. They are used to represent values or entities that can be assigned a specific value at runtime.\n\nIn other words, tokens are like placeholders for variables, constants, operators, etc., which allow programmers to define and manipulate expressions without worrying about their exact values. This makes it easier to write code that is more readable and maintainable, as well as making it possible to handle complex expressions with ease.\n\nTokens are typically identified by symbols such as parentheses, brackets, braces, etc. They also include keywords (such as \"int\", \"float\", etc.), identifiers (such as \"x\" and \"y\"), operators (such as \"+\", \"-\", \"*\", \"/\", \"=\", \"==\", etc.), and special characters (such as \"(\" and \")\").",
+   "words": 134,
+   "ms": 3514,
+   "cut": false
+  },
+  {
+   "t": 3515,
+   "type": "start",
+   "i": 1
+  },
+  {
+   "t": 3580,
+   "type": "token",
+   "i": 1,
+   "text": "A"
+  },
+  {
+   "t": 3708,
+   "type": "token",
+   "i": 1,
+   "text": " token is like a special code that helps AI programs remember"
+  },
+  {
+   "t": 3829,
+   "type": "token",
+   "i": 1,
+   "text": " and use information. It's like having a secret word"
+  },
+  {
+   "t": 3954,
+   "type": "token",
+   "i": 1,
+   "text": " or phrase that the program remembers so it can"
+  },
+  {
+   "t": 4074,
+   "type": "token",
+   "i": 1,
+   "text": " find what it needs to do next without looking at"
+  },
+  {
+   "t": 4163,
+   "type": "token",
+   "i": 1,
+   "text": " all the other words first."
+  },
+  {
+   "t": 4163,
+   "type": "result",
+   "i": 1,
+   "answer": "A token is like a special code that helps AI programs remember and use information. It's like having a secret word or phrase that the program remembers so it can find what it needs to do next without looking at all the other words first.",
+   "words": 45,
+   "ms": 647,
+   "cut": false
+  },
+  {
+   "t": 4163,
+   "type": "start",
+   "i": 2
+  },
+  {
+   "t": 4236,
+   "type": "token",
+   "i": 2,
+   "text": "A"
+  },
+  {
+   "t": 4357,
+   "type": "token",
+   "i": 2,
+   "text": " token in AI, like a recipe for a computer"
+  },
+  {
+   "t": 4490,
+   "type": "token",
+   "i": 2,
+   "text": " scientist, is the basic building block of an algorithm."
+  },
+  {
+   "t": 4610,
+   "type": "token",
+   "i": 2,
+   "text": " It's what defines how the machine works together to"
+  },
+  {
+   "t": 4701,
+   "type": "token",
+   "i": 2,
+   "text": " solve problems or complete tasks."
+  },
+  {
+   "t": 4702,
+   "type": "result",
+   "i": 2,
+   "answer": "A token in AI, like a recipe for a computer scientist, is the basic building block of an algorithm. It's what defines how the machine works together to solve problems or complete tasks.",
+   "words": 33,
+   "ms": 539,
+   "cut": false
+  },
+  {
+   "t": 4702,
+   "type": "start",
+   "i": 3
+  },
+  {
+   "t": 4777,
+   "type": "token",
+   "i": 3,
+   "text": "A"
+  },
+  {
+   "t": 4903,
+   "type": "token",
+   "i": 3,
+   "text": " token is like a special number or word that represents"
+  },
+  {
+   "t": 5027,
+   "type": "token",
+   "i": 3,
+   "text": " something important in an AI system. It's like"
+  },
+  {
+   "t": 5258,
+   "type": "token",
+   "i": 3,
+   "text": " having a secret code that"
+  },
+  {
+   "t": 6590,
+   "type": "token",
+   "i": 3,
+   "text": " helps"
+  },
+  {
+   "t": 6715,
+   "type": "token",
+   "i": 3,
+   "text": " the AI understand and respond to specific commands"
+  },
+  {
+   "t": 6841,
+   "type": "token",
+   "i": 3,
+   "text": " or prompts. For example, imagine you're playing"
+  },
+  {
+   "t": 6971,
+   "type": "token",
+   "i": 3,
+   "text": " a game where you need to"
+  },
+  {
+   "t": 7092,
+   "type": "token",
+   "i": 3,
+   "text": " find a treasure chest. The token here would be your"
+  },
+  {
+   "t": 7213,
+   "type": "token",
+   "i": 3,
+   "text": " guess about what it might look like. This idea of"
+  },
+  {
+   "t": 7336,
+   "type": "token",
+   "i": 3,
+   "text": " using tokens helps AI systems remember their instructions and behave correctly"
+  },
+  {
+   "t": 7463,
+   "type": "token",
+   "i": 3,
+   "text": ", just like knowing which treasure chest to look for when"
+  },
+  {
+   "t": 7496,
+   "type": "token",
+   "i": 3,
+   "text": " playing."
+  },
+  {
+   "t": 7496,
+   "type": "result",
+   "i": 3,
+   "answer": "A token is like a special number or word that represents something important in an AI system. It's like having a secret code that helps the AI understand and respond to specific commands or prompts. For example, imagine you're playing a game where you need to find a treasure chest. The token here would be your guess about what it might look like. This idea of using tokens helps AI systems remember their instructions and behave correctly, just like knowing which treasure chest to look for when playing.",
+   "words": 88,
+   "ms": 2794,
+   "cut": false
+  }
+ ]
+}

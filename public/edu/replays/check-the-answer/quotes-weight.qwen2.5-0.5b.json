@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "lesson": "check-the-answer",
+ "example": "quotes-weight",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:22:01.628Z",
+ "input": {
+  "question": "How much does the Atlas 14 Pro weigh, and how long does the battery last?"
+ },
+ "events": [
+  {
+   "t": 2,
+   "type": "q-begin",
+   "question": "How much does the Atlas 14 Pro weigh, and how long does the battery last?",
+   "sections": [
+    "1. Overview",
+    "11. Battery and charging",
+    "14. Camera, microphones and speakers",
+    "17. Operating system and software",
+    "22. Certifications and compliance"
+   ]
+  },
+  {
+   "t": 1681,
+   "type": "tok",
+   "tag": "q",
+   "text": "{\""
+  },
+  {
+   "t": 1779,
+   "type": "tok",
+   "tag": "q",
+   "text": "answer\": \""
+  },
+  {
+   "t": 1874,
+   "type": "tok",
+   "tag": "q",
+   "text": "The Atlas 1"
+  },
+  {
+   "t": 1967,
+   "type": "tok",
+   "tag": "q",
+   "text": "4 Pro weighs up"
+  },
+  {
+   "t": 2061,
+   "type": "tok",
+   "tag": "q",
+   "text": " to 12"
+  },
+  {
+   "t": 2153,
+   "type": "tok",
+   "tag": "q",
+   "text": "0 grams and lasts"
+  },
+  {
+   "t": 2248,
+   "type": "tok",
+   "tag": "q",
+   "text": " for about 9"
+  },
+  {
+   "t": 2342,
+   "type": "tok",
+   "tag": "q",
+   "text": "5 minutes on the"
+  },
+  {
+   "t": 2440,
+   "type": "tok",
+   "tag": "q",
+   "text": " battery.\", \"quotes"
+  },
+  {
+   "t": 2536,
+   "type": "tok",
+   "tag": "q",
+   "text": "\": [\"<exact"
+  },
+  {
+   "t": 2631,
+   "type": "tok",
+   "tag": "q",
+   "text": " quote>\", \"The"
+  },
+  {
+   "t": 2726,
+   "type": "tok",
+   "tag": "q",
+   "text": " battery is an "
+  },
+  {
+   "t": 2821,
+   "type": "tok",
+   "tag": "q",
+   "text": "84 watt-hour"
+  },
+  {
+   "t": 2919,
+   "type": "tok",
+   "tag": "q",
+   "text": " lithium-polymer"
+  },
+  {
+   "t": 3016,
+   "type": "tok",
+   "tag": "q",
+   "text": " battery. It is"
+  },
+  {
+   "t": 3114,
+   "type": "tok",
+   "tag": "q",
+   "text": " not user-replace"
+  },
+  {
+   "t": 3209,
+   "type": "tok",
+   "tag": "q",
+   "text": "able, but it"
+  },
+  {
+   "t": 3305,
+   "type": "tok",
+   "tag": "q",
+   "text": " can be replaced by"
+  },
+  {
+   "t": 3403,
+   "type": "tok",
+   "tag": "q",
+   "text": " a Norrland"
+  },
+  {
+   "t": 3500,
+   "type": "tok",
+   "tag": "q",
+   "text": " Authorized Service Provider.\""
+  },
+  {
+   "t": 3550,
+   "type": "tok",
+   "tag": "q",
+   "text": "]}"
+  },
+  {
+   "t": 3550,
+   "type": "q-result",
+   "answer": "The Atlas 14 Pro weighs up to 120 grams and lasts for about 95 minutes on the battery.",
+   "quotes": [
+    "<exact quote>",
+    "The battery is an 84 watt-hour lithium-polymer battery. It is not user-replaceable, but it can be replaced by a Norrland Authorized Service Provider."
+   ],
+   "raw": "{\"answer\": \"The Atlas 14 Pro weighs up to 120 grams and lasts for about 95 minutes on the battery.\", \"quotes\": [\"<exact quote>\", \"The battery is an 84 watt-hour lithium-polymer battery. It is not user-replaceable, but it can be replaced by a Norrland Authorized Service Provider.\"]}",
+   "ms": 3548
+  }
+ ]
+}

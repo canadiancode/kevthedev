@@ -1,0 +1,969 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "coffee-or-tea",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:26:12.183Z",
+ "input": {
+  "question": "Do people buy more coffee or tea?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 1821,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\n"
+  },
+  {
+   "t": 1861,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1884,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 1902,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 1981,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 2014,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 2075,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 2096,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 2123,
+   "type": "token",
+   "attempt": 1,
+   "text": "(C"
+  },
+  {
+   "t": 2173,
+   "type": "token",
+   "attempt": 1,
+   "text": "ASE"
+  },
+  {
+   "t": 2212,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHEN"
+  },
+  {
+   "t": 2231,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 2295,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2314,
+   "type": "token",
+   "attempt": 1,
+   "text": ".name"
+  },
+  {
+   "t": 2332,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2352,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 2377,
+   "type": "token",
+   "attempt": 1,
+   "text": "coffee"
+  },
+  {
+   "t": 2395,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 2414,
+   "type": "token",
+   "attempt": 1,
+   "text": " THEN"
+  },
+  {
+   "t": 2440,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2460,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2478,
+   "type": "token",
+   "attempt": 1,
+   "text": " ELSE"
+  },
+  {
+   "t": 2498,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2515,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 2536,
+   "type": "token",
+   "attempt": 1,
+   "text": " END"
+  },
+  {
+   "t": 2560,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 2585,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 2603,
+   "type": "token",
+   "attempt": 1,
+   "text": " coffee"
+  },
+  {
+   "t": 2628,
+   "type": "token",
+   "attempt": 1,
+   "text": ","
+  },
+  {
+   "t": 2645,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 2664,
+   "type": "token",
+   "attempt": 1,
+   "text": "(C"
+  },
+  {
+   "t": 2693,
+   "type": "token",
+   "attempt": 1,
+   "text": "ASE"
+  },
+  {
+   "t": 2707,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHEN"
+  },
+  {
+   "t": 2722,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 2736,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2752,
+   "type": "token",
+   "attempt": 1,
+   "text": ".name"
+  },
+  {
+   "t": 2770,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2784,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 2802,
+   "type": "token",
+   "attempt": 1,
+   "text": "tea"
+  },
+  {
+   "t": 2815,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 2829,
+   "type": "token",
+   "attempt": 1,
+   "text": " THEN"
+  },
+  {
+   "t": 2844,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2857,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2872,
+   "type": "token",
+   "attempt": 1,
+   "text": " ELSE"
+  },
+  {
+   "t": 2890,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2911,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 2925,
+   "type": "token",
+   "attempt": 1,
+   "text": " END"
+  },
+  {
+   "t": 2939,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 2954,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 2969,
+   "type": "token",
+   "attempt": 1,
+   "text": " tea"
+  },
+  {
+   "t": 2983,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 2997,
+   "type": "token",
+   "attempt": 1,
+   "text": " customers"
+  },
+  {
+   "t": 3016,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 3035,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 3064,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3080,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 3101,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 3117,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3132,
+   "type": "token",
+   "attempt": 1,
+   "text": ".city"
+  },
+  {
+   "t": 3148,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 3165,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 3183,
+   "type": "token",
+   "attempt": 1,
+   "text": "New"
+  },
+  {
+   "t": 3199,
+   "type": "token",
+   "attempt": 1,
+   "text": " York"
+  },
+  {
+   "t": 3214,
+   "type": "token",
+   "attempt": 1,
+   "text": "'\",\n"
+  },
+  {
+   "t": 3230,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3251,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 3267,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 3288,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 3308,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 3326,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 3375,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 3391,
+   "type": "token",
+   "attempt": 1,
+   "text": "(C"
+  },
+  {
+   "t": 3405,
+   "type": "token",
+   "attempt": 1,
+   "text": "ASE"
+  },
+  {
+   "t": 3423,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHEN"
+  },
+  {
+   "t": 3440,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 3457,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3476,
+   "type": "token",
+   "attempt": 1,
+   "text": ".name"
+  },
+  {
+   "t": 3491,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 3507,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 3524,
+   "type": "token",
+   "attempt": 1,
+   "text": "coffee"
+  },
+  {
+   "t": 3537,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 3552,
+   "type": "token",
+   "attempt": 1,
+   "text": " THEN"
+  },
+  {
+   "t": 3566,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3582,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3609,
+   "type": "token",
+   "attempt": 1,
+   "text": " ELSE"
+  },
+  {
+   "t": 3625,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3644,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 3659,
+   "type": "token",
+   "attempt": 1,
+   "text": " END"
+  },
+  {
+   "t": 3675,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 3690,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 3707,
+   "type": "token",
+   "attempt": 1,
+   "text": " coffee"
+  },
+  {
+   "t": 3721,
+   "type": "token",
+   "attempt": 1,
+   "text": ","
+  },
+  {
+   "t": 3737,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 3758,
+   "type": "token",
+   "attempt": 1,
+   "text": "(C"
+  },
+  {
+   "t": 3775,
+   "type": "token",
+   "attempt": 1,
+   "text": "ASE"
+  },
+  {
+   "t": 3790,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHEN"
+  },
+  {
+   "t": 3807,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 3824,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3841,
+   "type": "token",
+   "attempt": 1,
+   "text": ".name"
+  },
+  {
+   "t": 3858,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 3885,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 3904,
+   "type": "token",
+   "attempt": 1,
+   "text": "tea"
+  },
+  {
+   "t": 3934,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 3952,
+   "type": "token",
+   "attempt": 1,
+   "text": " THEN"
+  },
+  {
+   "t": 3989,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 4055,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 4074,
+   "type": "token",
+   "attempt": 1,
+   "text": " ELSE"
+  },
+  {
+   "t": 4093,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 4109,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 4136,
+   "type": "token",
+   "attempt": 1,
+   "text": " END"
+  },
+  {
+   "t": 4157,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 4177,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 4193,
+   "type": "token",
+   "attempt": 1,
+   "text": " tea"
+  },
+  {
+   "t": 4208,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 4395,
+   "type": "token",
+   "attempt": 1,
+   "text": " customers"
+  },
+  {
+   "t": 4414,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 4432,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 4453,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 4473,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 4490,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 4508,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 4525,
+   "type": "token",
+   "attempt": 1,
+   "text": ".city"
+  },
+  {
+   "t": 4544,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 4562,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 4581,
+   "type": "token",
+   "attempt": 1,
+   "text": "New"
+  },
+  {
+   "t": 4600,
+   "type": "token",
+   "attempt": 1,
+   "text": " York"
+  },
+  {
+   "t": 4620,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 4643,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 4660,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 4675,
+   "type": "token",
+   "attempt": 1,
+   "text": " T"
+  },
+  {
+   "t": 4690,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 4705,
+   "type": "token",
+   "attempt": 1,
+   "text": ".city"
+  },
+  {
+   "t": 4723,
+   "type": "token",
+   "attempt": 1,
+   "text": " ORDER"
+  },
+  {
+   "t": 4739,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 4756,
+   "type": "token",
+   "attempt": 1,
+   "text": " COUNT"
+  },
+  {
+   "t": 4772,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 4795,
+   "type": "token",
+   "attempt": 1,
+   "text": " DESC"
+  },
+  {
+   "t": 4810,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 4827,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 4843,
+   "type": "token",
+   "attempt": 1,
+   "text": "5"
+  },
+  {
+   "t": 4859,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 4874,
+   "type": "token",
+   "attempt": 1,
+   "text": "\"\n"
+  },
+  {
+   "t": 4889,
+   "type": "token",
+   "attempt": 1,
+   "text": "}"
+  },
+  {
+   "t": 4906,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "SELECT SUM(CASE WHEN T1.name = 'coffee' THEN 1 ELSE 0 END) AS coffee, SUM(CASE WHEN T1.name = 'tea' THEN 1 ELSE 0 END) AS tea FROM customers AS T1 WHERE T1.city = 'New York' GROUP BY T1.city ORDER BY COUNT(*) DESC LIMIT 50",
+   "explain": "SELECT SUM(CASE WHEN T1.name = 'coffee' THEN 1 ELSE 0 END) AS coffee, SUM(CASE WHEN T1.name = 'tea' THEN 1 ELSE 0 END) AS tea FROM customers AS T1 WHERE T1.city = 'New York'",
+   "raw": "{\n  \"explain\": \"SELECT SUM(CASE WHEN T1.name = 'coffee' THEN 1 ELSE 0 END) AS coffee, SUM(CASE WHEN T1.name = 'tea' THEN 1 ELSE 0 END) AS tea FROM customers AS T1 WHERE T1.city = 'New York'\",\n  \"sql\": \"SELECT SUM(CASE WHEN T1.name = 'coffee' THEN 1 ELSE 0 END) AS coffee, SUM(CASE WHEN T1.name = 'tea' THEN 1 ELSE 0 END) AS tea FROM customers AS T1 WHERE T1.city = 'New York' GROUP BY T1.city ORDER BY COUNT(*) DESC LIMIT 50\"\n}",
+   "ms": 4905
+  },
+  {
+   "t": 4919,
+   "type": "result",
+   "attempt": 1,
+   "columns": [
+    "coffee",
+    "tea"
+   ],
+   "rows": [],
+   "truncated": false,
+   "ms": 10.1
+  },
+  {
+   "t": 4920,
+   "type": "answer_start"
+  },
+  {
+   "t": 5275,
+   "type": "answer_token",
+   "text": "{\""
+  },
+  {
+   "t": 5288,
+   "type": "answer_token",
+   "text": "answer"
+  },
+  {
+   "t": 5301,
+   "type": "answer_token",
+   "text": "\":"
+  },
+  {
+   "t": 5313,
+   "type": "answer_token",
+   "text": " \""
+  },
+  {
+   "t": 5325,
+   "type": "answer_token",
+   "text": "People"
+  },
+  {
+   "t": 5339,
+   "type": "answer_token",
+   "text": " buy"
+  },
+  {
+   "t": 5352,
+   "type": "answer_token",
+   "text": " more"
+  },
+  {
+   "t": 5364,
+   "type": "answer_token",
+   "text": " coffee"
+  },
+  {
+   "t": 5377,
+   "type": "answer_token",
+   "text": " than"
+  },
+  {
+   "t": 5389,
+   "type": "answer_token",
+   "text": " tea"
+  },
+  {
+   "t": 5403,
+   "type": "answer_token",
+   "text": ".\""
+  },
+  {
+   "t": 5415,
+   "type": "answer_token",
+   "text": "}"
+  },
+  {
+   "t": 5428,
+   "type": "done",
+   "answer": "People buy more coffee than tea.",
+   "attempts": 1,
+   "ms": 5428
+  }
+ ]
+}

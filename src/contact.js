@@ -1,4 +1,4 @@
-// Contact form → Web3Forms → heidemakevin@gmail.com. No server code needed.
+// Contact form → Web3Forms → hello@kevthedev.site (the delivery address is set on the key in the Web3Forms dashboard). No server code needed.
 // The access key is public by design (it's an alias for the inbox, not a secret).
 const WEB3FORMS_KEY = '506962dd-ef70-495f-93a7-e5993274d55c'
 
@@ -43,7 +43,7 @@ export function initContactForm(form) {
     try {
       await sendMessage(data)
       form.reset()
-      setStatus("Thanks — your message is on its way. I'll reply within one business day.", 'ok')
+      setStatus("Thanks — your message is on its way. I'll get back to you soon.", 'ok')
     } catch (err) {
       setStatus(err.message, 'error')
     } finally {

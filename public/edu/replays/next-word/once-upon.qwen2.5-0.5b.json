@@ -1,0 +1,545 @@
+{
+ "version": 1,
+ "lesson": "next-word",
+ "example": "once-upon",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:20:54.148Z",
+ "input": {
+  "text": "Once upon a time, there was a"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "text": "Once upon a time, there was a"
+  },
+  {
+   "t": 672,
+   "type": "odds",
+   "text": "Once upon a time, there was a",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " young",
+     "p": 0.15095911920070648
+    },
+    {
+     "token": " man",
+     "p": 0.08181528002023696
+    },
+    {
+     "token": " farmer",
+     "p": 0.07626672089099884
+    },
+    {
+     "token": " old",
+     "p": 0.03803098946809769
+    },
+    {
+     "token": " famous",
+     "p": 0.03567513823509216
+    }
+   ],
+   "rest": 0.6172527521848679,
+   "picked": null,
+   "ms": 671
+  },
+  {
+   "t": 2821,
+   "type": "odds",
+   "text": "Once upon a time, there was a",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " young",
+     "p": 0.15095911920070648
+    },
+    {
+     "token": " man",
+     "p": 0.08181528002023696
+    },
+    {
+     "token": " farmer",
+     "p": 0.07626672089099884
+    },
+    {
+     "token": " old",
+     "p": 0.03803098946809769
+    },
+    {
+     "token": " famous",
+     "p": 0.03567513823509216
+    }
+   ],
+   "rest": 0.6172527521848679,
+   "picked": " man",
+   "ms": 594
+  },
+  {
+   "t": 3273,
+   "type": "add",
+   "piece": " man",
+   "by": "model"
+  },
+  {
+   "t": 3273,
+   "type": "odds",
+   "text": "Once upon a time, there was a man",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " who",
+     "p": 0.675173819065094
+    },
+    {
+     "token": ",",
+     "p": 0.2350697070360184
+    },
+    {
+     "token": " named",
+     "p": 0.03503627330064774
+    },
+    {
+     "token": " in",
+     "p": 0.030033420771360394
+    },
+    {
+     "token": " by",
+     "p": 0.0058033554814755925
+    }
+   ],
+   "rest": 0.01888342434540391,
+   "picked": " who",
+   "ms": null
+  },
+  {
+   "t": 3751,
+   "type": "add",
+   "piece": " who",
+   "by": "model"
+  },
+  {
+   "t": 3751,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " lived",
+     "p": 0.5840097665786743
+    },
+    {
+     "token": " had",
+     "p": 0.1672414392232895
+    },
+    {
+     "token": " was",
+     "p": 0.05513428524136542
+    },
+    {
+     "token": " built",
+     "p": 0.03347079455852509
+    },
+    {
+     "token": " went",
+     "p": 0.027946127578616142
+    }
+   ],
+   "rest": 0.13219758681952953,
+   "picked": " lived",
+   "ms": null
+  },
+  {
+   "t": 4203,
+   "type": "add",
+   "piece": " lived",
+   "by": "model"
+  },
+  {
+   "t": 4204,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " in",
+     "p": 0.8036324977874756
+    },
+    {
+     "token": " on",
+     "p": 0.05753809958696365
+    },
+    {
+     "token": " with",
+     "p": 0.03789209574460984
+    },
+    {
+     "token": " a",
+     "p": 0.02928928658366203
+    },
+    {
+     "token": " near",
+     "p": 0.026323204860091213
+    }
+   ],
+   "rest": 0.045324815437197685,
+   "picked": " in",
+   "ms": null
+  },
+  {
+   "t": 4655,
+   "type": "add",
+   "piece": " in",
+   "by": "model"
+  },
+  {
+   "t": 4655,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " a",
+     "p": 0.9207749366760254
+    },
+    {
+     "token": " the",
+     "p": 0.06889511644840239
+    },
+    {
+     "token": " an",
+     "p": 0.004969150759279726
+    },
+    {
+     "token": " this",
+     "p": 0.0009866928448900576
+    },
+    {
+     "token": " our",
+     "p": 0.0008013910264708098
+    }
+   ],
+   "rest": 0.0035727122449316084,
+   "picked": " a",
+   "ms": null
+  },
+  {
+   "t": 5107,
+   "type": "add",
+   "piece": " a",
+   "by": "model"
+  },
+  {
+   "t": 5107,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " small",
+     "p": 0.5730400085449219
+    },
+    {
+     "token": " village",
+     "p": 0.10615559667348862
+    },
+    {
+     "token": " cottage",
+     "p": 0.06221318617463113
+    },
+    {
+     "token": " quaint",
+     "p": 0.051607813686132424
+    },
+    {
+     "token": " cozy",
+     "p": 0.043465755879879
+    }
+   ],
+   "rest": 0.16351763904094696,
+   "picked": " small",
+   "ms": null
+  },
+  {
+   "t": 5561,
+   "type": "add",
+   "piece": " small",
+   "by": "model"
+  },
+  {
+   "t": 5562,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " village",
+     "p": 0.7294426560401917
+    },
+    {
+     "token": " town",
+     "p": 0.18191987276077273
+    },
+    {
+     "token": " cottage",
+     "p": 0.05006948858499526
+    },
+    {
+     "token": " house",
+     "p": 0.0182413775473833
+    },
+    {
+     "token": ",",
+     "p": 0.010155955329537395
+    }
+   ],
+   "rest": 0.010170649737119675,
+   "picked": " village",
+   "ms": null
+  },
+  {
+   "t": 6014,
+   "type": "add",
+   "piece": " village",
+   "by": "model"
+  },
+  {
+   "t": 6014,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": ",",
+     "p": 0.3875245153903961
+    },
+    {
+     "token": " by",
+     "p": 0.27269265055656433
+    },
+    {
+     "token": ".",
+     "p": 0.1912439614534378
+    },
+    {
+     "token": " with",
+     "p": 0.04064946249127387
+    },
+    {
+     "token": " on",
+     "p": 0.030622489750385277
+    }
+   ],
+   "rest": 0.07726692035794258,
+   "picked": ",",
+   "ms": null
+  },
+  {
+   "t": 6491,
+   "type": "add",
+   "piece": ",",
+   "by": "model"
+  },
+  {
+   "t": 6491,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village,",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " and",
+     "p": 0.5012891292572021
+    },
+    {
+     "token": " who",
+     "p": 0.3305084705352784
+    },
+    {
+     "token": " but",
+     "p": 0.014878698624670502
+    },
+    {
+     "token": " where",
+     "p": 0.014293992891907692
+    },
+    {
+     "token": " named",
+     "p": 0.01174203399568796
+    }
+   ],
+   "rest": 0.12728767469525337,
+   "picked": " and",
+   "ms": null
+  },
+  {
+   "t": 6981,
+   "type": "add",
+   "piece": " and",
+   "by": "model"
+  },
+  {
+   "t": 6981,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village, and",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " he",
+     "p": 0.6653711795806885
+    },
+    {
+     "token": " his",
+     "p": 0.12196361273527148
+    },
+    {
+     "token": " every",
+     "p": 0.0864507555961609
+    },
+    {
+     "token": " one",
+     "p": 0.030352367088198655
+    },
+    {
+     "token": " there",
+     "p": 0.013329157605767252
+    }
+   ],
+   "rest": 0.08253292739391327,
+   "picked": " his",
+   "ms": null
+  },
+  {
+   "t": 7433,
+   "type": "add",
+   "piece": " his",
+   "by": "model"
+  },
+  {
+   "t": 7433,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village, and his",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " name",
+     "p": 0.7654603719711304
+    },
+    {
+     "token": " daughter",
+     "p": 0.05941982194781304
+    },
+    {
+     "token": " wife",
+     "p": 0.05357488989830018
+    },
+    {
+     "token": " family",
+     "p": 0.04769618436694145
+    },
+    {
+     "token": " neighbors",
+     "p": 0.013832358643412587
+    }
+   ],
+   "rest": 0.06001637317240238,
+   "picked": " name",
+   "ms": null
+  },
+  {
+   "t": 7888,
+   "type": "add",
+   "piece": " name",
+   "by": "model"
+  },
+  {
+   "t": 7889,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village, and his name",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " was",
+     "p": 0.9994632005691528
+    },
+    {
+     "token": " is",
+     "p": 0.0001911623548949138
+    },
+    {
+     "token": " I",
+     "p": 0.0000478583970107138
+    },
+    {
+     "token": " always",
+     "p": 0.00003927470970666039
+    },
+    {
+     "token": ",",
+     "p": 0.0000333623611368239
+    }
+   ],
+   "rest": 0.00022514160809805617,
+   "picked": " was",
+   "ms": null
+  },
+  {
+   "t": 8341,
+   "type": "add",
+   "piece": " was",
+   "by": "model"
+  },
+  {
+   "t": 8342,
+   "type": "odds",
+   "text": "Once upon a time, there was a man who lived in a small village, and his name was",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " Bob",
+     "p": 0.19271908700466156
+    },
+    {
+     "token": " John",
+     "p": 0.11099157482385633
+    },
+    {
+     "token": " Tom",
+     "p": 0.0928558334708214
+    },
+    {
+     "token": " Juan",
+     "p": 0.07012432813644408
+    },
+    {
+     "token": " Jack",
+     "p": 0.0364018976688385
+    }
+   ],
+   "rest": 0.4969072788953781,
+   "picked": null,
+   "ms": null
+  },
+  {
+   "t": 8342,
+   "type": "end",
+   "reason": "steps",
+   "steps": 12
+  }
+ ]
+}

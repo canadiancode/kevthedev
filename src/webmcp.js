@@ -14,7 +14,7 @@ function profile() {
     name: 'Kevin Heidema',
     brand: 'KevTheDev',
     role: 'Shopify developer and AI automation specialist',
-    location: 'Surrey, BC, Canada',
+    location: 'Greater Vancouver area, BC, Canada',
     url: 'https://kevthedev.site/',
     photo: new URL('/img/kevin.jpg', location.origin).href,
     github: 'https://github.com/canadiancode',
@@ -110,7 +110,7 @@ const tools = [
     name: 'contact_kevin',
     title: 'Contact Kevin',
     description:
-      "Send Kevin a message on the visitor's behalf (same as the contact form). Only call this when the visitor has asked to get in touch and provided their real name and email. Kevin replies by email within one business day.",
+      "Send Kevin a message on the visitor's behalf (same as the contact form). Only call this when the visitor has asked to get in touch and provided their real name and email.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -126,7 +126,7 @@ const tools = [
         return 'A name, a valid email and a message are all required.'
       }
       await sendMessage({ name: name.trim(), email: email.trim(), message: message.trim() })
-      return 'Message sent. Kevin will reply to that email within one business day.'
+      return 'Message sent. Kevin will reply to that email.'
     },
   },
 ]

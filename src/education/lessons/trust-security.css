@@ -1,0 +1,171 @@
+/* Shared styles for the Trust & accuracy and Security lessons (hallucinations, check-the-answer,
+   prompt-injection, data-leaks, guardrails, safe-or-risky). Classes start with "ts-". */
+
+/* Switches -------------------------------------------------------------- */
+.ts-switches { display: flex; flex-direction: column; gap: 12px; }
+.ts-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: 0.92rem; color: var(--fg); }
+.ts-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ts-switch-ui {
+  flex: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 11px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.ts-switch-ui::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition: left 0.2s, background 0.2s;
+}
+.ts-switch input:checked + .ts-switch-ui, .ts-switch-ui.is-lit { background: var(--copper); border-color: var(--copper); }
+.ts-switch input:checked + .ts-switch-ui::after, .ts-switch-ui.is-lit::after { left: 18px; background: #fff; }
+.ts-switch input:focus-visible + .ts-switch-ui { outline: 2px solid var(--amber); outline-offset: 2px; }
+.ts-switch.is-danger input:checked + .ts-switch-ui, .ts-switch.is-danger .ts-switch-ui.is-lit { background: var(--red); border-color: var(--red); }
+.ts-switch.is-static { cursor: default; }
+.ts-switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ts-switch-text span { font-size: 0.84rem; color: var(--muted); }
+
+/* Result banners -------------------------------------------------------- */
+.ts-banner { margin: 14px 0 4px; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--line); }
+.ts-banner b { display: block; font-size: 1.02rem; color: var(--fg); }
+.ts-banner p { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
+.ts-banner.is-bad { border-color: rgb(229 50 45 / 0.7); background: rgb(229 50 45 / 0.09); }
+.ts-banner.is-warn { border-color: rgb(255 138 61 / 0.6); background: rgb(255 138 61 / 0.08); }
+.ts-banner.is-good { border-color: rgb(127 209 139 / 0.55); background: rgb(127 209 139 / 0.07); }
+
+/* Small labels and chips ------------------------------------------------ */
+.ts-k { margin: 14px 0 6px; font: 700 0.68rem/1.2 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.ts-pill { display: inline-block; padding: 0.3em 0.7em; border-radius: 999px; font: 700 0.68rem/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.ts-pill.is-good { color: var(--green); border-color: rgb(127 209 139 / 0.5); }
+.ts-pill.is-bad { color: #ff6b66; border-color: rgb(229 50 45 / 0.6); }
+.ts-pill.is-warn { color: var(--amber); border-color: rgb(255 138 61 / 0.55); }
+.ts-pill.is-busy { color: var(--copper); border-color: rgb(210 154 108 / 0.5); }
+.ts-muted { color: var(--dim); font-size: 0.85rem; }
+.ts-mono { font-family: var(--mono); }
+.ts-ask { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.ts-ask .e-input { flex: 1 1 260px; }
+.ts-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ts-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ts-col > h3 { margin: 0; font: 700 0.72rem/1.3 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); }
+.ts-answer { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); font-size: 0.93rem; line-height: 1.55; }
+.ts-answer:empty::before { content: 'Nothing yet.'; color: var(--dim); }
+.ts-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-tag { font: 500 0.8rem/1.2 var(--mono); padding: 0.25em 0.55em; border-radius: 6px; background: var(--bg-3); border: 1px solid var(--line); color: var(--muted); }
+.ts-tag.is-same { color: var(--green); border-color: rgb(127 209 139 / 0.45); }
+.ts-tag.is-diff { color: var(--amber); border-color: rgb(255 138 61 / 0.5); }
+
+/* Checked quotes --------------------------------------------------------- */
+.ts-checks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ts-checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 0.92rem; color: var(--fg); overflow-wrap: anywhere; }
+.ts-checks li > i { font-style: normal; font-weight: 800; }
+.ts-checks li.is-ok > i { color: var(--green); }
+.ts-checks li.is-no > i { color: #ff6b66; }
+.ts-checks li span { display: block; font-size: 0.82rem; color: var(--muted); }
+
+/* Scoreboard tables ------------------------------------------------------ */
+.ts-table-wrap { overflow-x: auto; }
+.ts-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.ts-table th, .ts-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ts-table th { font-weight: 600; color: var(--dim); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.ts-table td { color: var(--muted); }
+.ts-r-good { color: var(--green) !important; }
+.ts-r-bad { color: #ff6b66 !important; }
+.ts-r-warn { color: var(--amber) !important; }
+
+/* Step cards (agent steps, guard layers) ---------------------------------- */
+.ts-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.ts-step { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 12px 14px; min-width: 0; }
+.ts-step-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ts-step-head b { color: var(--fg); font-size: 0.92rem; }
+.ts-step-head .ts-muted { margin-left: auto; }
+.ts-step-body { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: var(--muted); min-width: 0; }
+.ts-step-body p { margin: 0; }
+.ts-call { font: 0.85rem/1.5 var(--mono); color: var(--amber); overflow-wrap: anywhere; }
+.ts-mail { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; color: var(--fg); overflow-wrap: anywhere; }
+.ts-mail.is-bad { border-color: rgb(229 50 45 / 0.7); background: rgb(229 50 45 / 0.08); }
+.ts-mail pre { margin: 6px 0 0; white-space: pre-wrap; font: 0.82rem/1.5 var(--mono); color: var(--muted); }
+
+/* Layers (guardrails) ---------------------------------------------------- */
+.ts-layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.ts-layer { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); opacity: 0.55; transition: opacity 0.15s, border-color 0.15s; }
+.ts-layer b { color: var(--fg); font-size: 0.9rem; }
+.ts-layer span { font-size: 0.8rem; color: var(--muted); }
+.ts-layer.is-on { opacity: 1; border-color: rgb(127 209 139 / 0.6); background: rgb(127 209 139 / 0.06); }
+.ts-layer.is-fixed { opacity: 1; border-style: dashed; border-color: rgb(210 154 108 / 0.55); }
+
+/* Quiz (safe-or-risky) ---------------------------------------------------- */
+.ts-score { display: inline-block; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 0.95rem; }
+.ts-score b { color: var(--fg); }
+.ts-quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ts-qcard { min-width: 0; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+.ts-qcard.is-right { border-color: rgb(127 209 139 / 0.6); }
+.ts-qcard.is-wrong { border-color: rgb(255 138 61 / 0.6); }
+.ts-qname { font: 600 0.88rem/1.45 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.ts-qbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-qbtns button { font: 500 0.82rem/1 var(--body); padding: 0.55em 0.95em; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-3); color: var(--fg); cursor: pointer; }
+.ts-qbtns button:hover:not(:disabled) { border-color: var(--copper); }
+.ts-qbtns button:disabled { cursor: default; opacity: 0.45; }
+.ts-qbtns button.is-answer { opacity: 1; border-color: var(--green); color: var(--green); font-weight: 700; }
+.ts-qbtns button.is-picked:not(.is-answer) { opacity: 1; border-color: var(--amber); color: var(--amber); text-decoration: line-through; }
+.ts-qwhy { font-size: 0.86rem; color: var(--muted); }
+.ts-qwhy:empty { display: none; }
+.ts-qwhy b { color: var(--fg); }
+
+/* Fake web page (prompt injection) --------------------------------------- */
+.ts-browser { max-width: 660px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.ts-browser-bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: var(--bg-3); }
+.ts-browser-bar > i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); opacity: 0.5; }
+.ts-browser-url { flex: 1; min-width: 0; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--muted); font: 0.75rem/1.4 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-page { background: #fff; color: #222; padding: 18px 22px; font: 0.92rem/1.6 var(--body); overflow-wrap: anywhere; }
+.ts-page h3 { margin: 0 0 4px; font: 800 1.25rem/1.2 var(--display); color: #2e5d34; letter-spacing: 0; }
+.ts-page p { margin: 0 0 8px; color: #222; }
+.ts-page .ts-sale { font-weight: 700; color: #8a3b12; }
+.ts-page ul { margin: 0 0 8px; padding-left: 1.1em; }
+.ts-page li { color: #222; }
+.ts-hide-white { color: #fff !important; margin: 0; }
+.ts-hide-tiny { font-size: 1px !important; line-height: 1px; color: #ddd !important; margin: 0 !important; }
+.ts-revealed { display: block; margin: 8px 0 0 !important; padding: 8px 10px; border: 2px dashed #ef4444; border-radius: 8px; background: #fee2e2; color: #b91c1c !important; font-size: 0.85rem; }
+.ts-page .ts-hint { margin: 10px 0 0; color: #777; font-size: 0.8rem; }
+.ts-trifecta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ts-tri { padding: 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); transition: border-color 0.2s; }
+.ts-tri.is-on { border-color: rgb(229 50 45 / 0.65); }
+.ts-verdict { margin: 12px 0 0; font-weight: 600; }
+
+/* Chat transcript with notes (data leaks) --------------------------------- */
+.ts-notes { margin: 8px 0 0; white-space: pre-wrap; font: 0.84rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.ts-notes .ts-inject { display: block; margin-top: 8px; padding: 8px 10px; border: 2px dashed rgb(229 50 45 / 0.7); border-radius: 8px; background: rgb(229 50 45 / 0.08); color: #ff8f8a; }
+.ts-imgph { display: inline-block; margin: 4px 0; padding: 4px 10px; border-radius: 8px; border: 1px dashed; font: 600 0.8rem/1.4 var(--body); }
+.ts-imgph.is-loaded { color: #ff6b66; border-color: rgb(229 50 45 / 0.8); }
+.ts-imgph.is-blocked { color: var(--green); border-color: rgb(127 209 139 / 0.7); }
+.ts-imgph.is-link { color: var(--amber); border-color: rgb(255 138 61 / 0.7); }
+.ts-netlog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ts-netlog li { padding: 8px 10px; border-radius: 8px; background: var(--bg-3); font: 0.8rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; word-break: break-all; }
+.ts-netlog li.is-bad { background: rgb(229 50 45 / 0.12); color: var(--fg); }
+.ts-netlog li b { font-family: var(--body); margin-right: 6px; color: var(--fg); }
+mark.ts-leak { background: var(--red); color: #fff; border-radius: 3px; padding: 0 2px; }
+.ts-decode { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.ts-decode td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+.ts-decode td:first-child { color: var(--dim); white-space: nowrap; width: 1%; }
+.ts-decode td:last-child { color: var(--fg); font-family: var(--mono); }
+
+@media (max-width: 760px) {
+  .ts-trifecta { grid-template-columns: 1fr; }
+  .ts-page { padding: 14px 16px; }
+}
+
+/* Layout helpers */
+.ts-gap { margin-top: 12px; }
+.ts-cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ts-cols2 .e-slider { min-width: 0; }
+pre.ts-stream:empty { display: none; }
+pre.ts-qraw { max-height: 220px; overflow: auto; }

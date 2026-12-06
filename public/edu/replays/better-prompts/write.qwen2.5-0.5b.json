@@ -1,0 +1,627 @@
+{
+ "version": 1,
+ "lesson": "better-prompts",
+ "example": "write",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:25:37.117Z",
+ "input": {
+  "set": "write",
+  "prompts": [
+   "Write a post about our pumpkin muffins.",
+   "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins.",
+   "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins.\n\nHere's a past post we liked:\n\"☕ Cinnamon buns are back! Warm, sticky and baked every morning at 7. See you soon!\"",
+   "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins ($3.40, baked daily, only until November).\n\nRules: under 40 words, one emoji at the start, mention the price, end with \"See you soon!\", no hashtags."
+  ]
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompts",
+   "set": "write",
+   "prompts": [
+    "Write a post about our pumpkin muffins.",
+    "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins.",
+    "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins.\n\nHere's a past post we liked:\n\"☕ Cinnamon buns are back! Warm, sticky and baked every morning at 7. See you soon!\"",
+    "You write social media posts for the Corner Café, a cozy neighborhood café. Write a post about our new pumpkin muffins ($3.40, baked daily, only until November).\n\nRules: under 40 words, one emoji at the start, mention the price, end with \"See you soon!\", no hashtags."
+   ]
+  },
+  {
+   "t": 0,
+   "type": "start",
+   "i": 0
+  },
+  {
+   "t": 51,
+   "type": "token",
+   "i": 0,
+   "text": "Hello"
+  },
+  {
+   "t": 176,
+   "type": "token",
+   "i": 0,
+   "text": ", I'm here to share with you about our pumpkin muff"
+  },
+  {
+   "t": 303,
+   "type": "token",
+   "i": 0,
+   "text": "ins. These are a delicious and nutritious treat that is perfect"
+  },
+  {
+   "t": 427,
+   "type": "token",
+   "i": 0,
+   "text": " for any occasion or meal of the week.\n\nIngredients:\n-"
+  },
+  {
+   "t": 550,
+   "type": "token",
+   "i": 0,
+   "text": " 1 cup of pumpkin puree\n- 2 eggs"
+  },
+  {
+   "t": 677,
+   "type": "token",
+   "i": 0,
+   "text": "\n- 1 teaspoon of baking powder\n- 1"
+  },
+  {
+   "t": 804,
+   "type": "token",
+   "i": 0,
+   "text": "/4 teaspoon of salt\n- 1 tablespoon of cinnamon"
+  },
+  {
+   "t": 928,
+   "type": "token",
+   "i": 0,
+   "text": "\n- 1 teaspoon of nutmeg\n- 1"
+  },
+  {
+   "t": 1052,
+   "type": "token",
+   "i": 0,
+   "text": " teaspoon of ginger\n- 1/4 teaspoon of garlic"
+  },
+  {
+   "t": 1180,
+   "type": "token",
+   "i": 0,
+   "text": " powder\n\nInstructions:\n\n1. Preheat your oven to "
+  },
+  {
+   "t": 1308,
+   "type": "token",
+   "i": 0,
+   "text": "350 degrees Fahrenheit (17"
+  },
+  {
+   "t": 1438,
+   "type": "token",
+   "i": 0,
+   "text": "5 Celsius).\n\n2. In a large mixing bowl, beat"
+  },
+  {
+   "t": 1568,
+   "type": "token",
+   "i": 0,
+   "text": " together the pumpkin puree, eggs, baking powder, salt"
+  },
+  {
+   "t": 1689,
+   "type": "token",
+   "i": 0,
+   "text": ", cinnamon, nutmeg, ginger, and garlic powder"
+  },
+  {
+   "t": 1812,
+   "type": "token",
+   "i": 0,
+   "text": " until well combined.\n\n3. Pour the batter into a"
+  },
+  {
+   "t": 1939,
+   "type": "token",
+   "i": 0,
+   "text": " loaf pan (about 9x9 inch) and"
+  },
+  {
+   "t": 2066,
+   "type": "token",
+   "i": 0,
+   "text": " bake for about 30 minutes or until a tooth"
+  },
+  {
+   "t": 2195,
+   "type": "token",
+   "i": 0,
+   "text": "pick inserted in the center comes out clean.\n\n4."
+  },
+  {
+   "t": 2323,
+   "type": "token",
+   "i": 0,
+   "text": " Remove from the oven and let cool for about 1"
+  },
+  {
+   "t": 2455,
+   "type": "token",
+   "i": 0,
+   "text": "0 minutes before slicing and serving.\n\nThese pumpkin muffins"
+  },
+  {
+   "t": 2587,
+   "type": "token",
+   "i": 0,
+   "text": " are packed with nutrients and are high in fiber, protein"
+  },
+  {
+   "t": 2718,
+   "type": "token",
+   "i": 0,
+   "text": ", and antioxidants. They are also gluten-free, low"
+  },
+  {
+   "t": 2840,
+   "type": "token",
+   "i": 0,
+   "text": "-fat, and contain no added sugars or artificial flavors"
+  },
+  {
+   "t": 2966,
+   "type": "token",
+   "i": 0,
+   "text": ".\n\nYou can serve these muffins as a breakfast"
+  },
+  {
+   "t": 3096,
+   "type": "token",
+   "i": 0,
+   "text": " dish, lunch, or dinner for a variety"
+  },
+  {
+   "t": 3222,
+   "type": "token",
+   "i": 0,
+   "text": " of recipes. You can also use them as a"
+  },
+  {
+   "t": 3351,
+   "type": "token",
+   "i": 0,
+   "text": " snack on their own or pair them with some fresh"
+  },
+  {
+   "t": 3491,
+   "type": "token",
+   "i": 0,
+   "text": " fruits and vegetables for an extra healthy boost.\n\n"
+  },
+  {
+   "t": 3517,
+   "type": "token",
+   "i": 0,
+   "text": "In conclusion"
+  },
+  {
+   "t": 3517,
+   "type": "result",
+   "i": 0,
+   "answer": "Hello, I'm here to share with you about our pumpkin muffins. These are a delicious and nutritious treat that is perfect for any occasion or meal of the week.\n\nIngredients:\n- 1 cup of pumpkin puree\n- 2 eggs\n- 1 teaspoon of baking powder\n- 1/4 teaspoon of salt\n- 1 tablespoon of cinnamon\n- 1 teaspoon of nutmeg\n- 1 teaspoon of ginger\n- 1/4 teaspoon of garlic powder\n\nInstructions:\n\n1. Preheat your oven to 350 degrees Fahrenheit (175 Celsius).\n\n2. In a large mixing bowl, beat together the pumpkin puree, eggs, baking powder, salt, cinnamon, nutmeg, ginger, and garlic powder until well combined.\n\n3. Pour the batter into a loaf pan (about 9x9 inch) and bake for about 30 minutes or until a toothpick inserted in the center comes out clean.\n\n4. Remove from the oven and let cool for about 10 minutes before slicing and serving.\n\nThese pumpkin muffins are packed with nutrients and are high in fiber, protein, and antioxidants. They are also gluten-free, low-fat, and contain no added sugars or artificial flavors.\n\nYou can serve these muffins as a breakfast dish, lunch, or dinner for a variety of recipes. You can also use them as a snack on their own or pair them with some fresh fruits and vegetables for an extra healthy boost.\n\nIn conclusion",
+   "words": 222,
+   "ms": 3517,
+   "cut": true
+  },
+  {
+   "t": 3517,
+   "type": "start",
+   "i": 1
+  },
+  {
+   "t": 3570,
+   "type": "token",
+   "i": 1,
+   "text": "Hey"
+  },
+  {
+   "t": 3696,
+   "type": "token",
+   "i": 1,
+   "text": " everyone! 🎁\n\nWe're excited to share our"
+  },
+  {
+   "t": 3844,
+   "type": "token",
+   "i": 1,
+   "text": " newest creation with you: the perfect pumpkin muffins! 🥦"
+  },
+  {
+   "t": 3967,
+   "type": "token",
+   "i": 1,
+   "text": "\n\n✨ Perfect Pumpkin Muffins 💕\n\n"
+  },
+  {
+   "t": 4095,
+   "type": "token",
+   "i": 1,
+   "text": "Did you know that pumpkin is actually a fruit? It's"
+  },
+  {
+   "t": 4216,
+   "type": "token",
+   "i": 1,
+   "text": " packed with nutrients and antioxidants, making it an excellent snack"
+  },
+  {
+   "t": 4350,
+   "type": "token",
+   "i": 1,
+   "text": " or dessert. Plus, it's super easy to"
+  },
+  {
+   "t": 4474,
+   "type": "token",
+   "i": 1,
+   "text": " make!\n\nIngredients:\n- 1 cup of pumpkin\n"
+  },
+  {
+   "t": 4596,
+   "type": "token",
+   "i": 1,
+   "text": "- 2 tablespoons of butter\n- 1 teaspoon"
+  },
+  {
+   "t": 4717,
+   "type": "token",
+   "i": 1,
+   "text": " of cinnamon\n- 1/4 teaspoon of nut"
+  },
+  {
+   "t": 4847,
+   "type": "token",
+   "i": 1,
+   "text": "meg (optional)\n- 1/4 teaspoon of salt"
+  },
+  {
+   "t": 4970,
+   "type": "token",
+   "i": 1,
+   "text": " (optional)\n\nInstructions:\n\n1. Preheat your oven"
+  },
+  {
+   "t": 5096,
+   "type": "token",
+   "i": 1,
+   "text": " to 350°F.\n2. In a"
+  },
+  {
+   "t": 5226,
+   "type": "token",
+   "i": 1,
+   "text": " large mixing bowl, combine the pumpkin, butter,"
+  },
+  {
+   "t": 5367,
+   "type": "token",
+   "i": 1,
+   "text": " cinnamon,"
+  },
+  {
+   "t": 5497,
+   "type": "token",
+   "i": 1,
+   "text": " and nutmeg ("
+  },
+  {
+   "t": 5631,
+   "type": "token",
+   "i": 1,
+   "text": "or optional) if desired"
+  },
+  {
+   "t": 5784,
+   "type": "token",
+   "i": 1,
+   "text": ".\n3. Mix until"
+  },
+  {
+   "t": 5914,
+   "type": "token",
+   "i": 1,
+   "text": " well combined, then fold in the melted chocolate"
+  },
+  {
+   "t": 6277,
+   "type": "token",
+   "i": 1,
+   "text": " chips (optional).\n4. Pour mixture"
+  },
+  {
+   "t": 6417,
+   "type": "token",
+   "i": 1,
+   "text": " into a muffin tin"
+  },
+  {
+   "t": 6539,
+   "type": "token",
+   "i": 1,
+   "text": ".\n5. Bake for about 25"
+  },
+  {
+   "t": 6668,
+   "type": "token",
+   "i": 1,
+   "text": " minutes or until a toothpick inserted comes out"
+  },
+  {
+   "t": 6799,
+   "type": "token",
+   "i": 1,
+   "text": " clean from the center of the muffins.\n\n"
+  },
+  {
+   "t": 6929,
+   "type": "token",
+   "i": 1,
+   "text": "And there you have it! 🌈"
+  },
+  {
+   "t": 7053,
+   "type": "token",
+   "i": 1,
+   "text": "\n\n✨ Enjoy your delicious pumpkin muffins!"
+  },
+  {
+   "t": 7181,
+   "type": "token",
+   "i": 1,
+   "text": " 🌋️\n\n#CornerCaf"
+  },
+  {
+   "t": 7306,
+   "type": "token",
+   "i": 1,
+   "text": "é #PumpkinMuffins #"
+  },
+  {
+   "t": 7411,
+   "type": "token",
+   "i": 1,
+   "text": "SweetSoul #HealthyEats"
+  },
+  {
+   "t": 7411,
+   "type": "result",
+   "i": 1,
+   "answer": "Hey everyone! 🎁\n\nWe're excited to share our newest creation with you: the perfect pumpkin muffins! 🥦\n\n✨ Perfect Pumpkin Muffins 💕\n\nDid you know that pumpkin is actually a fruit? It's packed with nutrients and antioxidants, making it an excellent snack or dessert. Plus, it's super easy to make!\n\nIngredients:\n- 1 cup of pumpkin\n- 2 tablespoons of butter\n- 1 teaspoon of cinnamon\n- 1/4 teaspoon of nutmeg (optional)\n- 1/4 teaspoon of salt (optional)\n\nInstructions:\n\n1. Preheat your oven to 350°F.\n2. In a large mixing bowl, combine the pumpkin, butter, cinnamon, and nutmeg (or optional) if desired.\n3. Mix until well combined, then fold in the melted chocolate chips (optional).\n4. Pour mixture into a muffin tin.\n5. Bake for about 25 minutes or until a toothpick inserted comes out clean from the center of the muffins.\n\nAnd there you have it! 🌈\n\n✨ Enjoy your delicious pumpkin muffins! 🌋️\n\n#CornerCafé #PumpkinMuffins #SweetSoul #HealthyEats",
+   "words": 159,
+   "ms": 3893,
+   "cut": false
+  },
+  {
+   "t": 7411,
+   "type": "start",
+   "i": 2
+  },
+  {
+   "t": 7485,
+   "type": "token",
+   "i": 2,
+   "text": "\""
+  },
+  {
+   "t": 7607,
+   "type": "token",
+   "i": 2,
+   "text": "☕️ Oh, the joys of pumpkin muffins"
+  },
+  {
+   "t": 7730,
+   "type": "token",
+   "i": 2,
+   "text": "! 🎂 Perfect for any time of day"
+  },
+  {
+   "t": 7857,
+   "type": "token",
+   "i": 2,
+   "text": " or occasion. Here's to our new batch of delicious"
+  },
+  {
+   "t": 7993,
+   "type": "token",
+   "i": 2,
+   "text": ", comforting pumpkin muffins!\"\n\nDid you know"
+  },
+  {
+   "t": 8113,
+   "type": "token",
+   "i": 2,
+   "text": "? Pumpkin is a nutrient-dense food"
+  },
+  {
+   "t": 8235,
+   "type": "token",
+   "i": 2,
+   "text": " that can help boost your immune system and provide energy"
+  },
+  {
+   "t": 8360,
+   "type": "token",
+   "i": 2,
+   "text": " throughout the day. Plus, it's super easy"
+  },
+  {
+   "t": 8489,
+   "type": "token",
+   "i": 2,
+   "text": " to make!\n\nIngredients:\n- 1 cup pumpkin"
+  },
+  {
+   "t": 8620,
+   "type": "token",
+   "i": 2,
+   "text": "\n- 2 tablespoons almond flour (or any"
+  },
+  {
+   "t": 8744,
+   "type": "token",
+   "i": 2,
+   "text": " other dry ingredients you like)\n- 1"
+  },
+  {
+   "t": 8875,
+   "type": "token",
+   "i": 2,
+   "text": " teaspoon baking powder (optional)\n- 1/"
+  },
+  {
+   "t": 9007,
+   "type": "token",
+   "i": 2,
+   "text": "4 teaspoon salt\n\nInstructions:\n\n1. Preheat"
+  },
+  {
+   "t": 9138,
+   "type": "token",
+   "i": 2,
+   "text": " oven to 350°F.\n\n2."
+  },
+  {
+   "t": 9262,
+   "type": "token",
+   "i": 2,
+   "text": " In a large mixing bowl, combine pumpkin,"
+  },
+  {
+   "t": 9383,
+   "type": "token",
+   "i": 2,
+   "text": " almond flour, baking powder (if using),"
+  },
+  {
+   "t": 9516,
+   "type": "token",
+   "i": 2,
+   "text": " and salt.\n\n3. Mix until just combined.\n\n"
+  },
+  {
+   "t": 9647,
+   "type": "token",
+   "i": 2,
+   "text": "4. Pour mixture into a greased muff"
+  },
+  {
+   "t": 9780,
+   "type": "token",
+   "i": 2,
+   "text": "in tins.\n\n5. Bake for about"
+  },
+  {
+   "t": 9904,
+   "type": "token",
+   "i": 2,
+   "text": " 25 minutes or until a toothpick"
+  },
+  {
+   "t": 10031,
+   "type": "token",
+   "i": 2,
+   "text": " inserted comes out clean from the center of the"
+  },
+  {
+   "t": 10164,
+   "type": "token",
+   "i": 2,
+   "text": " muffins.\n\n6. Remove from oven and let"
+  },
+  {
+   "t": 10291,
+   "type": "token",
+   "i": 2,
+   "text": " cool on wire rack for about 10"
+  },
+  {
+   "t": 10423,
+   "type": "token",
+   "i": 2,
+   "text": " minutes before serving.\n\nServe warm with butter,"
+  },
+  {
+   "t": 10554,
+   "type": "token",
+   "i": 2,
+   "text": " honey, cinnamon, and chocolate chips if desired"
+  },
+  {
+   "t": 10687,
+   "type": "token",
+   "i": 2,
+   "text": ".\n\nYou'll love this recipe because it's"
+  },
+  {
+   "t": 10818,
+   "type": "token",
+   "i": 2,
+   "text": " simple, healthy, and packed with flavor!"
+  },
+  {
+   "t": 10832,
+   "type": "result",
+   "i": 2,
+   "answer": "\"☕️ Oh, the joys of pumpkin muffins! 🎂 Perfect for any time of day or occasion. Here's to our new batch of delicious, comforting pumpkin muffins!\"\n\nDid you know? Pumpkin is a nutrient-dense food that can help boost your immune system and provide energy throughout the day. Plus, it's super easy to make!\n\nIngredients:\n- 1 cup pumpkin\n- 2 tablespoons almond flour (or any other dry ingredients you like)\n- 1 teaspoon baking powder (optional)\n- 1/4 teaspoon salt\n\nInstructions:\n\n1. Preheat oven to 350°F.\n\n2. In a large mixing bowl, combine pumpkin, almond flour, baking powder (if using), and salt.\n\n3. Mix until just combined.\n\n4. Pour mixture into a greased muffin tins.\n\n5. Bake for about 25 minutes or until a toothpick inserted comes out clean from the center of the muffins.\n\n6. Remove from oven and let cool on wire rack for about 10 minutes before serving.\n\nServe warm with butter, honey, cinnamon, and chocolate chips if desired.\n\nYou'll love this recipe because it's simple, healthy, and packed with flavor!",
+   "words": 174,
+   "ms": 3421,
+   "cut": false
+  },
+  {
+   "t": 10832,
+   "type": "start",
+   "i": 3
+  },
+  {
+   "t": 10914,
+   "type": "token",
+   "i": 3,
+   "text": "\""
+  },
+  {
+   "t": 11058,
+   "type": "token",
+   "i": 3,
+   "text": "Freshly baked, perfect for the fall season! 🌞"
+  },
+  {
+   "t": 11184,
+   "type": "token",
+   "i": 3,
+   "text": " Perfect for a cozy spot or brunch. #CornerCaf"
+  },
+  {
+   "t": 11314,
+   "type": "token",
+   "i": 3,
+   "text": "é #PumpkinMuffins #SunnyDays"
+  },
+  {
+   "t": 11340,
+   "type": "token",
+   "i": 3,
+   "text": "\""
+  },
+  {
+   "t": 11340,
+   "type": "result",
+   "i": 3,
+   "answer": "\"Freshly baked, perfect for the fall season! 🌞 Perfect for a cozy spot or brunch. #CornerCafé #PumpkinMuffins #SunnyDays\"",
+   "words": 18,
+   "ms": 508,
+   "cut": false
+  }
+ ]
+}

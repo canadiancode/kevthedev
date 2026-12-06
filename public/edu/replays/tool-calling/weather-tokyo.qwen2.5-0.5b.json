@@ -1,0 +1,356 @@
+{
+ "version": 1,
+ "lesson": "tool-calling",
+ "example": "weather-tokyo",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:15:56.224Z",
+ "input": {
+  "question": "What's the weather in Tokyo?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "question": "What's the weather in Tokyo?",
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ]
+  },
+  {
+   "t": 0,
+   "type": "request",
+   "round": 1,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant. Use the tools when they help. Keep answers short and friendly.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"calculate\",\"description\":\"Work out an arithmetic expression exactly, like (12.5 * 3) + 4.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"expression\":{\"type\":\"string\"}},\"required\":[\"expression\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"add_to_shopping_list\",\"description\":\"Add an item to the user's shopping list.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"item\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"item\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "What's the weather in Tokyo?"
+    },
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"city\":\"Tokyo\",\"temperature_c\":2,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 739,
+   "type": "token",
+   "round": 1,
+   "text": "<tool_call>"
+  },
+  {
+   "t": 793,
+   "type": "token",
+   "round": 1,
+   "text": "\n"
+  },
+  {
+   "t": 811,
+   "type": "token",
+   "round": 1,
+   "text": "{\""
+  },
+  {
+   "t": 828,
+   "type": "token",
+   "round": 1,
+   "text": "name"
+  },
+  {
+   "t": 844,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 861,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 876,
+   "type": "token",
+   "round": 1,
+   "text": "get"
+  },
+  {
+   "t": 893,
+   "type": "token",
+   "round": 1,
+   "text": "_weather"
+  },
+  {
+   "t": 908,
+   "type": "token",
+   "round": 1,
+   "text": "\","
+  },
+  {
+   "t": 931,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 946,
+   "type": "token",
+   "round": 1,
+   "text": "arguments"
+  },
+  {
+   "t": 962,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 978,
+   "type": "token",
+   "round": 1,
+   "text": " {\""
+  },
+  {
+   "t": 993,
+   "type": "token",
+   "round": 1,
+   "text": "city"
+  },
+  {
+   "t": 1013,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 1028,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 1041,
+   "type": "token",
+   "round": 1,
+   "text": "Tok"
+  },
+  {
+   "t": 1054,
+   "type": "token",
+   "round": 1,
+   "text": "yo"
+  },
+  {
+   "t": 1071,
+   "type": "token",
+   "round": 1,
+   "text": "\"}}\n"
+  },
+  {
+   "t": 1088,
+   "type": "token",
+   "round": 1,
+   "text": "</tool_call>"
+  },
+  {
+   "t": 1103,
+   "type": "reply",
+   "round": 1,
+   "raw": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+   "calls": [
+    {
+     "name": "get_weather",
+     "arguments": {
+      "city": "Tokyo"
+     },
+     "raw": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}"
+    }
+   ],
+   "ms": 1100,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 273,
+    "total_tokens": 294,
+    "extra": {
+     "e2e_latency_s": 1.099,
+     "prefill_tokens_per_s": 377.5933609958506,
+     "decode_tokens_per_s": 58.87547839631912,
+     "time_to_first_token_s": 0.723,
+     "time_per_output_token_s": 0.01698499999046326
+    }
+   }
+  },
+  {
+   "t": 1104,
+   "type": "run",
+   "round": 1,
+   "name": "get_weather",
+   "args": {
+    "city": "Tokyo"
+   },
+   "result": "{\"city\":\"Tokyo\",\"temperature_c\":2,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}",
+   "error": false,
+   "shopping": []
+  },
+  {
+   "t": 1104,
+   "type": "request",
+   "round": 2,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"city\":\"Tokyo\",\"temperature_c\":2,\"conditions\":\"sunny\",\"note\":\"made-up weather for this lesson\"}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 1191,
+   "type": "token",
+   "round": 2,
+   "text": "The"
+  },
+  {
+   "t": 1207,
+   "type": "token",
+   "round": 2,
+   "text": " current"
+  },
+  {
+   "t": 1225,
+   "type": "token",
+   "round": 2,
+   "text": " weather"
+  },
+  {
+   "t": 1242,
+   "type": "token",
+   "round": 2,
+   "text": " in"
+  },
+  {
+   "t": 1266,
+   "type": "token",
+   "round": 2,
+   "text": " Tokyo"
+  },
+  {
+   "t": 1287,
+   "type": "token",
+   "round": 2,
+   "text": " is"
+  },
+  {
+   "t": 1320,
+   "type": "token",
+   "round": 2,
+   "text": " sunny"
+  },
+  {
+   "t": 1336,
+   "type": "token",
+   "round": 2,
+   "text": " with"
+  },
+  {
+   "t": 1352,
+   "type": "token",
+   "round": 2,
+   "text": " a"
+  },
+  {
+   "t": 1368,
+   "type": "token",
+   "round": 2,
+   "text": " temperature"
+  },
+  {
+   "t": 1395,
+   "type": "token",
+   "round": 2,
+   "text": " of"
+  },
+  {
+   "t": 1411,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 1428,
+   "type": "token",
+   "round": 2,
+   "text": "2"
+  },
+  {
+   "t": 1443,
+   "type": "token",
+   "round": 2,
+   "text": " degrees"
+  },
+  {
+   "t": 1461,
+   "type": "token",
+   "round": 2,
+   "text": " Celsius"
+  },
+  {
+   "t": 1477,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 1492,
+   "type": "reply",
+   "round": 2,
+   "raw": "The current weather in Tokyo is sunny with a temperature of 2 degrees Celsius.",
+   "calls": [],
+   "ms": 387,
+   "usage": {
+    "completion_tokens": 17,
+    "prompt_tokens": 41,
+    "total_tokens": 58,
+    "extra": {
+     "e2e_latency_s": 0.388,
+     "prefill_tokens_per_s": 485.78199065855387,
+     "decode_tokens_per_s": 55.71030642055957,
+     "time_to_first_token_s": 0.08439999997615814,
+     "time_per_output_token_s": 0.017949999995529656
+    }
+   }
+  },
+  {
+   "t": 1493,
+   "type": "done",
+   "answer": "The current weather in Tokyo is sunny with a temperature of 2 degrees Celsius.",
+   "rounds": 2,
+   "shopping": [],
+   "ms": 1492
+  }
+ ]
+}

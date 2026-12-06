@@ -1,0 +1,11 @@
+/* Better prompts lesson */
+.bp-job { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.bp-status { margin: 0; font-size: 0.85rem; color: var(--dim); }
+.bp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+.bp-col { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-3); min-width: 0; }
+.bp-k { margin: 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); font-weight: 700; }
+.bp-in { font-size: 0.84rem; line-height: 1.45; resize: vertical; }
+.bp-out:empty { display: none; }
+.bp-answer { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 0.88rem; line-height: 1.5; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 340px; overflow-y: auto; }
+.bp-meta { margin: 0; font-size: 0.78rem; color: var(--dim); }
+.bp-meta:empty { display: none; }

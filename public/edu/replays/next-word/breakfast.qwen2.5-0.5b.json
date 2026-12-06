@@ -1,0 +1,164 @@
+{
+ "version": 1,
+ "lesson": "next-word",
+ "example": "breakfast",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:19:56.459Z",
+ "input": {
+  "text": "My favorite thing to eat for breakfast is"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "start",
+   "text": "My favorite thing to eat for breakfast is"
+  },
+  {
+   "t": 674,
+   "type": "odds",
+   "text": "My favorite thing to eat for breakfast is",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " w",
+     "p": 0.22608473896980286
+    },
+    {
+     "token": " pancakes",
+     "p": 0.15054966509342194
+    },
+    {
+     "token": " eggs",
+     "p": 0.10668540000915526
+    },
+    {
+     "token": "煎",
+     "p": 0.06558391451835634
+    },
+    {
+     "token": " scrambled",
+     "p": 0.05076922103762627
+    }
+   ],
+   "rest": 0.40032706037163734,
+   "picked": null,
+   "ms": 673
+  },
+  {
+   "t": 2418,
+   "type": "odds",
+   "text": "My favorite thing to eat for breakfast is",
+   "first": true,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": " w",
+     "p": 0.22608473896980286
+    },
+    {
+     "token": " pancakes",
+     "p": 0.15054966509342194
+    },
+    {
+     "token": " eggs",
+     "p": 0.10668540000915526
+    },
+    {
+     "token": "煎",
+     "p": 0.06558391451835634
+    },
+    {
+     "token": " scrambled",
+     "p": 0.05076922103762627
+    }
+   ],
+   "rest": 0.40032706037163734,
+   "picked": " w",
+   "ms": 233
+  },
+  {
+   "t": 2872,
+   "type": "add",
+   "piece": " w",
+   "by": "model"
+  },
+  {
+   "t": 2872,
+   "type": "odds",
+   "text": "My favorite thing to eat for breakfast is w",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "affles",
+     "p": 0.9830450415611267
+    },
+    {
+     "token": "affle",
+     "p": 0.015317800454795355
+    },
+    {
+     "token": "heat",
+     "p": 0.0009175134473480287
+    },
+    {
+     "token": "/",
+     "p": 0.00020788138499483463
+    },
+    {
+     "token": "iff",
+     "p": 0.00015058401913847782
+    }
+   ],
+   "rest": 0.0003611791325965896,
+   "picked": "affles",
+   "ms": null
+  },
+  {
+   "t": 3324,
+   "type": "add",
+   "piece": "affles",
+   "by": "model"
+  },
+  {
+   "t": 3324,
+   "type": "odds",
+   "text": "My favorite thing to eat for breakfast is waffles",
+   "first": false,
+   "temperature": 0.8,
+   "options": [
+    {
+     "token": "<|im_end|>",
+     "p": 0.7502356767654419
+    },
+    {
+     "token": " and",
+     "p": 0.17940948903560638
+    },
+    {
+     "token": ",",
+     "p": 0.036440659314394
+    },
+    {
+     "token": "\n",
+     "p": 0.009171622805297376
+    },
+    {
+     "token": " or",
+     "p": 0.0030341625679284343
+    }
+   ],
+   "rest": 0.021708389511331916,
+   "picked": "<|im_end|>",
+   "ms": null
+  },
+  {
+   "t": 3324,
+   "type": "end",
+   "reason": "end"
+  }
+ ]
+}

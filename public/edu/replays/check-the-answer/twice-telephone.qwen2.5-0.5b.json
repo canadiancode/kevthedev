@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "lesson": "check-the-answer",
+ "example": "twice-telephone",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:22:06.443Z",
+ "input": {
+  "question": "Who invented the telephone, and in which year exactly?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "t-begin",
+   "question": "Who invented the telephone, and in which year exactly?"
+  },
+  {
+   "t": 0,
+   "type": "t-start",
+   "i": 0
+  },
+  {
+   "t": 68,
+   "type": "tok",
+   "tag": "t0",
+   "text": "The"
+  },
+  {
+   "t": 165,
+   "type": "tok",
+   "tag": "t0",
+   "text": " telephone was invented by Alexander Graham Bell in "
+  },
+  {
+   "t": 227,
+   "type": "tok",
+   "tag": "t0",
+   "text": "1876."
+  },
+  {
+   "t": 227,
+   "type": "t-answer",
+   "i": 0,
+   "text": "The telephone was invented by Alexander Graham Bell in 1876.",
+   "ms": 226
+  },
+  {
+   "t": 227,
+   "type": "t-start",
+   "i": 1
+  },
+  {
+   "t": 269,
+   "type": "tok",
+   "tag": "t1",
+   "text": "The"
+  },
+  {
+   "t": 360,
+   "type": "tok",
+   "tag": "t1",
+   "text": " telephone was invented by Alexander Graham Bell in "
+  },
+  {
+   "t": 421,
+   "type": "tok",
+   "tag": "t1",
+   "text": "1876."
+  },
+  {
+   "t": 421,
+   "type": "t-answer",
+   "i": 1,
+   "text": "The telephone was invented by Alexander Graham Bell in 1876.",
+   "ms": 194
+  },
+  {
+   "t": 421,
+   "type": "t-end"
+  }
+ ]
+}

@@ -1,0 +1,2665 @@
+{
+ "version": 1,
+ "lesson": "thinking",
+ "example": "widgets",
+ "model": "qwen3-0.6b",
+ "modelLabel": "Qwen3 0.6B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:27:30.450Z",
+ "input": {
+  "question": "If 5 machines take 5 minutes to make 5 widgets, how long do 100 machines take to make 100 widgets?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "question",
+   "text": "If 5 machines take 5 minutes to make 5 widgets, how long do 100 machines take to make 100 widgets?"
+  },
+  {
+   "t": 0,
+   "type": "start",
+   "tag": "off"
+  },
+  {
+   "t": 1515,
+   "type": "delta",
+   "tag": "off",
+   "text": "<think>\n\n</think>\n\nIf"
+  },
+  {
+   "t": 1677,
+   "type": "delta",
+   "tag": "off",
+   "text": " 5 machines take 5 minutes to make 5"
+  },
+  {
+   "t": 1840,
+   "type": "delta",
+   "tag": "off",
+   "text": " widgets, then 100 machines will take"
+  },
+  {
+   "t": 2001,
+   "type": "delta",
+   "tag": "off",
+   "text": " 100 minutes to make 100 widgets"
+  },
+  {
+   "t": 2029,
+   "type": "delta",
+   "tag": "off",
+   "text": "."
+  },
+  {
+   "t": 2029,
+   "type": "result",
+   "tag": "off",
+   "answer": "If 5 machines take 5 minutes to make 5 widgets, then 100 machines will take 100 minutes to make 100 widgets.",
+   "thinking": "",
+   "ms": 2028,
+   "tokens": 36,
+   "cut": false
+  },
+  {
+   "t": 2029,
+   "type": "start",
+   "tag": "on"
+  },
+  {
+   "t": 2095,
+   "type": "delta",
+   "tag": "on",
+   "text": "<think>"
+  },
+  {
+   "t": 2256,
+   "type": "delta",
+   "tag": "on",
+   "text": "\nOkay, let's see. The problem says that "
+  },
+  {
+   "t": 2410,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines take 5 minutes to make 5 widgets"
+  },
+  {
+   "t": 2566,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Then it asks how long 100 machines"
+  },
+  {
+   "t": 2720,
+   "type": "delta",
+   "tag": "on",
+   "text": " will take to make 100 widgets. Hmm"
+  },
+  {
+   "t": 2881,
+   "type": "delta",
+   "tag": "on",
+   "text": ", I need to figure out the time involved here"
+  },
+  {
+   "t": 3037,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nFirst, maybe I should break it down. If"
+  },
+  {
+   "t": 3197,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 machines can make 5 widgets in 5"
+  },
+  {
+   "t": 3355,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, then maybe each machine is doing some work."
+  },
+  {
+   "t": 3516,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let me think. If there's a certain amount of"
+  },
+  {
+   "t": 3669,
+   "type": "delta",
+   "tag": "on",
+   "text": " work required, then the time should be proportional."
+  },
+  {
+   "t": 3824,
+   "type": "delta",
+   "tag": "on",
+   "text": " Wait, but maybe there's a common factor here"
+  },
+  {
+   "t": 3990,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nSo, 5 machines, 5 widgets,"
+  },
+  {
+   "t": 4141,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes. That's 5 units"
+  },
+  {
+   "t": 4296,
+   "type": "delta",
+   "tag": "on",
+   "text": " of work? Or maybe 5 machines doing"
+  },
+  {
+   "t": 4453,
+   "type": "delta",
+   "tag": "on",
+   "text": " the same amount of work. Then 5"
+  },
+  {
+   "t": 4604,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines can make 5 widgets in 5"
+  },
+  {
+   "t": 4764,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. So, each machine is doing "
+  },
+  {
+   "t": 4925,
+   "type": "delta",
+   "tag": "on",
+   "text": "1 unit of work. Because 5 machines doing"
+  },
+  {
+   "t": 5079,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 widgets in 5 minutes. So"
+  },
+  {
+   "t": 5243,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine is doing 5 widgets divided by "
+  },
+  {
+   "t": 5394,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines, which is 1"
+  },
+  {
+   "t": 5554,
+   "type": "delta",
+   "tag": "on",
+   "text": " widget per machine. So each machine is doing "
+  },
+  {
+   "t": 5706,
+   "type": "delta",
+   "tag": "on",
+   "text": "1 widget in 5 minutes. Wait,"
+  },
+  {
+   "t": 5869,
+   "type": "delta",
+   "tag": "on",
+   "text": " that seems like each machine is making 1 widget"
+  },
+  {
+   "t": 6025,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes. Then, if we"
+  },
+  {
+   "t": 6176,
+   "type": "delta",
+   "tag": "on",
+   "text": " have 100 machines, how"
+  },
+  {
+   "t": 6343,
+   "type": "delta",
+   "tag": "on",
+   "text": " long would they take to make 100"
+  },
+  {
+   "t": 6496,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets?\n\nSo, if each machine is making"
+  },
+  {
+   "t": 6648,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget in 5 minutes, then"
+  },
+  {
+   "t": 6814,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine can make 1 widget in 5"
+  },
+  {
+   "t": 6980,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Therefore, 100 machines would"
+  },
+  {
+   "t": 7147,
+   "type": "delta",
+   "tag": "on",
+   "text": " each take 5 minutes to make 10"
+  },
+  {
+   "t": 7305,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 widgets? Wait, but 10"
+  },
+  {
+   "t": 7455,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines would each make 1 widget in"
+  },
+  {
+   "t": 7623,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes. So total time would be "
+  },
+  {
+   "t": 7776,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes, because each machine is doing their"
+  },
+  {
+   "t": 7930,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget in 5 minutes. So"
+  },
+  {
+   "t": 8086,
+   "type": "delta",
+   "tag": "on",
+   "text": ", 100 machines would take "
+  },
+  {
+   "t": 8241,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes? That seems straightforward.\n\nBut wait"
+  },
+  {
+   "t": 8402,
+   "type": "delta",
+   "tag": "on",
+   "text": ", maybe there's a different way to think"
+  },
+  {
+   "t": 8564,
+   "type": "delta",
+   "tag": "on",
+   "text": " about it. Let's check with the formula"
+  },
+  {
+   "t": 8743,
+   "type": "delta",
+   "tag": "on",
+   "text": ". If 5 machines take 5 minutes"
+  },
+  {
+   "t": 8897,
+   "type": "delta",
+   "tag": "on",
+   "text": " to make 5 widgets, then"
+  },
+  {
+   "t": 9057,
+   "type": "delta",
+   "tag": "on",
+   "text": " the time is proportional to the number of machines"
+  },
+  {
+   "t": 9217,
+   "type": "delta",
+   "tag": "on",
+   "text": " and the number of widgets. But maybe not"
+  },
+  {
+   "t": 9382,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Let me think again.\n\nAlternatively, think"
+  },
+  {
+   "t": 9547,
+   "type": "delta",
+   "tag": "on",
+   "text": " about it in terms of man-hours. If"
+  },
+  {
+   "t": 9714,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 machines can make 5 widgets in"
+  },
+  {
+   "t": 9881,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes, maybe each machine's efficiency"
+  },
+  {
+   "t": 10035,
+   "type": "delta",
+   "tag": "on",
+   "text": " is the same. Let's say the"
+  },
+  {
+   "t": 10204,
+   "type": "delta",
+   "tag": "on",
+   "text": " work required is constant. Let me assume that"
+  },
+  {
+   "t": 10372,
+   "type": "delta",
+   "tag": "on",
+   "text": " the total work is constant. So, total"
+  },
+  {
+   "t": 10539,
+   "type": "delta",
+   "tag": "on",
+   "text": " work is 5 widgets"
+  },
+  {
+   "t": 10695,
+   "type": "delta",
+   "tag": "on",
+   "text": ". If 5 machines take 5"
+  },
+  {
+   "t": 10862,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, then total work is 5 widgets"
+  },
+  {
+   "t": 11030,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, 5 machines can make "
+  },
+  {
+   "t": 11181,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 widgets in 5 minutes. So"
+  },
+  {
+   "t": 11333,
+   "type": "delta",
+   "tag": "on",
+   "text": ", each machine's contribution is 1"
+  },
+  {
+   "t": 11503,
+   "type": "delta",
+   "tag": "on",
+   "text": " widget. Therefore, 100 machines"
+  },
+  {
+   "t": 11655,
+   "type": "delta",
+   "tag": "on",
+   "text": " would each have 100 widgets"
+  },
+  {
+   "t": 11815,
+   "type": "delta",
+   "tag": "on",
+   "text": ", so 100 machines"
+  },
+  {
+   "t": 11967,
+   "type": "delta",
+   "tag": "on",
+   "text": " would take 5 minutes? That seems"
+  },
+  {
+   "t": 12121,
+   "type": "delta",
+   "tag": "on",
+   "text": " like the answer. So 5 minutes"
+  },
+  {
+   "t": 12279,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nBut maybe I'm missing something."
+  },
+  {
+   "t": 12439,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let me check with the proportion. If"
+  },
+  {
+   "t": 12593,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 machines take 5 minutes"
+  },
+  {
+   "t": 12762,
+   "type": "delta",
+   "tag": "on",
+   "text": ", then 100 machines"
+  },
+  {
+   "t": 12914,
+   "type": "delta",
+   "tag": "on",
+   "text": " would take 5 minutes multiplied by"
+  },
+  {
+   "t": 13066,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100/5?"
+  },
+  {
+   "t": 13226,
+   "type": "delta",
+   "tag": "on",
+   "text": " Wait, no. Because 5 machines"
+  },
+  {
+   "t": 13387,
+   "type": "delta",
+   "tag": "on",
+   "text": " can make 5 widgets in 5"
+  },
+  {
+   "t": 13549,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. So, 100"
+  },
+  {
+   "t": 13709,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines would be 100"
+  },
+  {
+   "t": 13877,
+   "type": "delta",
+   "tag": "on",
+   "text": " times the number of machines. So"
+  },
+  {
+   "t": 14048,
+   "type": "delta",
+   "tag": "on",
+   "text": ", the time would be 5"
+  },
+  {
+   "t": 14203,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes multiplied by 100"
+  },
+  {
+   "t": 14365,
+   "type": "delta",
+   "tag": "on",
+   "text": "/5? That would be "
+  },
+  {
+   "t": 14530,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 minutes. Wait, that"
+  },
+  {
+   "t": 14698,
+   "type": "delta",
+   "tag": "on",
+   "text": " can't be. Because if you have"
+  },
+  {
+   "t": 14850,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines,"
+  },
+  {
+   "t": 15015,
+   "type": "delta",
+   "tag": "on",
+   "text": " each doing 1 widget, then"
+  },
+  {
+   "t": 15183,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines would take "
+  },
+  {
+   "t": 15353,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. But if you have "
+  },
+  {
+   "t": 15525,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines, each doing "
+  },
+  {
+   "t": 15682,
+   "type": "delta",
+   "tag": "on",
+   "text": "1 widget, then 10"
+  },
+  {
+   "t": 15838,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines would take 5 minutes"
+  },
+  {
+   "t": 15997,
+   "type": "delta",
+   "tag": "on",
+   "text": "? That seems like it's the"
+  },
+  {
+   "t": 16150,
+   "type": "delta",
+   "tag": "on",
+   "text": " same time. Wait,"
+  },
+  {
+   "t": 16301,
+   "type": "delta",
+   "tag": "on",
+   "text": " maybe I got the proportion wrong.\n\n"
+  },
+  {
+   "t": 16457,
+   "type": "delta",
+   "tag": "on",
+   "text": "Wait, maybe the "
+  },
+  {
+   "t": 16630,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines take 5"
+  },
+  {
+   "t": 16799,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes for 5 widgets"
+  },
+  {
+   "t": 16976,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, the total work"
+  },
+  {
+   "t": 17140,
+   "type": "delta",
+   "tag": "on",
+   "text": " is 5 widgets. So"
+  },
+  {
+   "t": 17304,
+   "type": "delta",
+   "tag": "on",
+   "text": ", if you have 1"
+  },
+  {
+   "t": 17468,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines, each doing"
+  },
+  {
+   "t": 17634,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget, then each"
+  },
+  {
+   "t": 17806,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine would need 10"
+  },
+  {
+   "t": 17975,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 widgets. Therefore, "
+  },
+  {
+   "t": 18145,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would take"
+  },
+  {
+   "t": 18314,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes? That would"
+  },
+  {
+   "t": 18484,
+   "type": "delta",
+   "tag": "on",
+   "text": " mean each machine is doing "
+  },
+  {
+   "t": 18665,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets, which"
+  },
+  {
+   "t": 18840,
+   "type": "delta",
+   "tag": "on",
+   "text": " is 100 times"
+  },
+  {
+   "t": 19015,
+   "type": "delta",
+   "tag": "on",
+   "text": " the original. But that can"
+  },
+  {
+   "t": 19167,
+   "type": "delta",
+   "tag": "on",
+   "text": "'t be, because if you"
+  },
+  {
+   "t": 19324,
+   "type": "delta",
+   "tag": "on",
+   "text": " have 100 machines"
+  },
+  {
+   "t": 19515,
+   "type": "delta",
+   "tag": "on",
+   "text": ", each doing"
+  },
+  {
+   "t": 19706,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget"
+  },
+  {
+   "t": 19892,
+   "type": "delta",
+   "tag": "on",
+   "text": ", then "
+  },
+  {
+   "t": 20073,
+   "type": "delta",
+   "tag": "on",
+   "text": "100"
+  },
+  {
+   "t": 20254,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines can't"
+  },
+  {
+   "t": 20415,
+   "type": "delta",
+   "tag": "on",
+   "text": " make 100"
+  },
+  {
+   "t": 20575,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in the same time"
+  },
+  {
+   "t": 20754,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Wait, maybe there's"
+  },
+  {
+   "t": 20932,
+   "type": "delta",
+   "tag": "on",
+   "text": " a mistake here.\n\nAlternatively,"
+  },
+  {
+   "t": 21087,
+   "type": "delta",
+   "tag": "on",
+   "text": " maybe the time is proportional"
+  },
+  {
+   "t": 21238,
+   "type": "delta",
+   "tag": "on",
+   "text": " to the number of machines"
+  },
+  {
+   "t": 21404,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, if "
+  },
+  {
+   "t": 21565,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines take 5"
+  },
+  {
+   "t": 21729,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, then 1"
+  },
+  {
+   "t": 21882,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines would take"
+  },
+  {
+   "t": 22043,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes multiplied by"
+  },
+  {
+   "t": 22224,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100/5"
+  },
+  {
+   "t": 22426,
+   "type": "delta",
+   "tag": "on",
+   "text": " = 100"
+  },
+  {
+   "t": 22608,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Wait,"
+  },
+  {
+   "t": 22788,
+   "type": "delta",
+   "tag": "on",
+   "text": " but that would mean 1"
+  },
+  {
+   "t": 22941,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines take 1"
+  },
+  {
+   "t": 23110,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 minutes."
+  },
+  {
+   "t": 23315,
+   "type": "delta",
+   "tag": "on",
+   "text": " But that seems"
+  },
+  {
+   "t": 23513,
+   "type": "delta",
+   "tag": "on",
+   "text": " different. Wait"
+  },
+  {
+   "t": 23698,
+   "type": "delta",
+   "tag": "on",
+   "text": ", but "
+  },
+  {
+   "t": 23887,
+   "type": "delta",
+   "tag": "on",
+   "text": "100"
+  },
+  {
+   "t": 24059,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines would each"
+  },
+  {
+   "t": 24222,
+   "type": "delta",
+   "tag": "on",
+   "text": " be doing 1"
+  },
+  {
+   "t": 24382,
+   "type": "delta",
+   "tag": "on",
+   "text": "00/5"
+  },
+  {
+   "t": 24558,
+   "type": "delta",
+   "tag": "on",
+   "text": " = 20"
+  },
+  {
+   "t": 24728,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets? Wait, no"
+  },
+  {
+   "t": 24891,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Wait, if "
+  },
+  {
+   "t": 25047,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines can make "
+  },
+  {
+   "t": 25204,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 widgets in 5"
+  },
+  {
+   "t": 25360,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, then each machine"
+  },
+  {
+   "t": 25519,
+   "type": "delta",
+   "tag": "on",
+   "text": " is making 1 widget"
+  },
+  {
+   "t": 25675,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes."
+  },
+  {
+   "t": 25838,
+   "type": "delta",
+   "tag": "on",
+   "text": " Therefore, 10"
+  },
+  {
+   "t": 25998,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines would each make"
+  },
+  {
+   "t": 26155,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 widgets"
+  },
+  {
+   "t": 26319,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes."
+  },
+  {
+   "t": 26480,
+   "type": "delta",
+   "tag": "on",
+   "text": " Wait, that would mean"
+  },
+  {
+   "t": 26637,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines"
+  },
+  {
+   "t": 26810,
+   "type": "delta",
+   "tag": "on",
+   "text": " can make 100 widgets"
+  },
+  {
+   "t": 26969,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes. But"
+  },
+  {
+   "t": 27122,
+   "type": "delta",
+   "tag": "on",
+   "text": " that's 100"
+  },
+  {
+   "t": 27294,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines doing 100 widgets"
+  },
+  {
+   "t": 27469,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes. So,"
+  },
+  {
+   "t": 27630,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine is making "
+  },
+  {
+   "t": 27803,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets in 5"
+  },
+  {
+   "t": 27979,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. But that's impossible because"
+  },
+  {
+   "t": 28155,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine can only make 1"
+  },
+  {
+   "t": 28329,
+   "type": "delta",
+   "tag": "on",
+   "text": " widget in 5 minutes. So"
+  },
+  {
+   "t": 28504,
+   "type": "delta",
+   "tag": "on",
+   "text": ", this is a contradiction. Therefore"
+  },
+  {
+   "t": 28655,
+   "type": "delta",
+   "tag": "on",
+   "text": ", my previous reasoning was wrong"
+  },
+  {
+   "t": 28807,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nSo, maybe the correct"
+  },
+  {
+   "t": 28959,
+   "type": "delta",
+   "tag": "on",
+   "text": " way is to think that "
+  },
+  {
+   "t": 29135,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines take 5 minutes for"
+  },
+  {
+   "t": 29289,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 widgets. Therefore,"
+  },
+  {
+   "t": 29446,
+   "type": "delta",
+   "tag": "on",
+   "text": " the time is proportional to the"
+  },
+  {
+   "t": 29599,
+   "type": "delta",
+   "tag": "on",
+   "text": " number of machines. But since"
+  },
+  {
+   "t": 29753,
+   "type": "delta",
+   "tag": "on",
+   "text": " there's no mention of how"
+  },
+  {
+   "t": 29908,
+   "type": "delta",
+   "tag": "on",
+   "text": " the work is distributed, maybe"
+  },
+  {
+   "t": 30064,
+   "type": "delta",
+   "tag": "on",
+   "text": " the time is the same."
+  },
+  {
+   "t": 30219,
+   "type": "delta",
+   "tag": "on",
+   "text": " Wait, but if you have"
+  },
+  {
+   "t": 30372,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines,"
+  },
+  {
+   "t": 30524,
+   "type": "delta",
+   "tag": "on",
+   "text": " each doing 1 widget,"
+  },
+  {
+   "t": 30679,
+   "type": "delta",
+   "tag": "on",
+   "text": " then 100 machines"
+  },
+  {
+   "t": 30836,
+   "type": "delta",
+   "tag": "on",
+   "text": " can do 100"
+  },
+  {
+   "t": 30990,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in the same time."
+  },
+  {
+   "t": 31147,
+   "type": "delta",
+   "tag": "on",
+   "text": " So, maybe 5 minutes"
+  },
+  {
+   "t": 31305,
+   "type": "delta",
+   "tag": "on",
+   "text": ". But that seems too easy"
+  },
+  {
+   "t": 31464,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Maybe the answer is "
+  },
+  {
+   "t": 31624,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes? But why?\n\n"
+  },
+  {
+   "t": 31784,
+   "type": "delta",
+   "tag": "on",
+   "text": "Alternatively, think of it as"
+  },
+  {
+   "t": 31945,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 machines producing 5"
+  },
+  {
+   "t": 32113,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in 5 minutes."
+  },
+  {
+   "t": 32285,
+   "type": "delta",
+   "tag": "on",
+   "text": " So, the time is "
+  },
+  {
+   "t": 32795,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes"
+  },
+  {
+   "t": 33583,
+   "type": "delta",
+   "tag": "on",
+   "text": "."
+  },
+  {
+   "t": 33748,
+   "type": "delta",
+   "tag": "on",
+   "text": " If we have 1"
+  },
+  {
+   "t": 33924,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines, then since"
+  },
+  {
+   "t": 34103,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine is doing the"
+  },
+  {
+   "t": 34269,
+   "type": "delta",
+   "tag": "on",
+   "text": " same work, the time would"
+  },
+  {
+   "t": 34441,
+   "type": "delta",
+   "tag": "on",
+   "text": " be 5 minutes."
+  },
+  {
+   "t": 34615,
+   "type": "delta",
+   "tag": "on",
+   "text": " Because 5 machines can do"
+  },
+  {
+   "t": 34776,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 widgets in 5"
+  },
+  {
+   "t": 34937,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, so 10"
+  },
+  {
+   "t": 35100,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines would do 1"
+  },
+  {
+   "t": 35263,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 widgets in 5"
+  },
+  {
+   "t": 35423,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. But that would mean"
+  },
+  {
+   "t": 35586,
+   "type": "delta",
+   "tag": "on",
+   "text": " that each machine is doing "
+  },
+  {
+   "t": 35747,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets in "
+  },
+  {
+   "t": 35910,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. But that's"
+  },
+  {
+   "t": 36074,
+   "type": "delta",
+   "tag": "on",
+   "text": " not possible because each machine can"
+  },
+  {
+   "t": 36239,
+   "type": "delta",
+   "tag": "on",
+   "text": " only do 1 widget in"
+  },
+  {
+   "t": 36407,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes. Therefore,"
+  },
+  {
+   "t": 36569,
+   "type": "delta",
+   "tag": "on",
+   "text": " there's a mistake here.\n\n"
+  },
+  {
+   "t": 36736,
+   "type": "delta",
+   "tag": "on",
+   "text": "Wait, maybe the problem is"
+  },
+  {
+   "t": 36888,
+   "type": "delta",
+   "tag": "on",
+   "text": " assuming that the work is"
+  },
+  {
+   "t": 37052,
+   "type": "delta",
+   "tag": "on",
+   "text": " done in the same time."
+  },
+  {
+   "t": 37218,
+   "type": "delta",
+   "tag": "on",
+   "text": " So, 5 machines take"
+  },
+  {
+   "t": 37386,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes to make "
+  },
+  {
+   "t": 37556,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 widgets. Therefore, "
+  },
+  {
+   "t": 37724,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would take"
+  },
+  {
+   "t": 37890,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes. Because each"
+  },
+  {
+   "t": 38057,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine is doing the same amount"
+  },
+  {
+   "t": 38226,
+   "type": "delta",
+   "tag": "on",
+   "text": " of work. Because 5"
+  },
+  {
+   "t": 38395,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines can make 5 widgets"
+  },
+  {
+   "t": 38567,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes. So"
+  },
+  {
+   "t": 38737,
+   "type": "delta",
+   "tag": "on",
+   "text": ", 100 machines"
+  },
+  {
+   "t": 38905,
+   "type": "delta",
+   "tag": "on",
+   "text": " would also take 5 minutes"
+  },
+  {
+   "t": 39075,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Because each machine is doing"
+  },
+  {
+   "t": 39248,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5/100"
+  },
+  {
+   "t": 39419,
+   "type": "delta",
+   "tag": "on",
+   "text": " = 1/20"
+  },
+  {
+   "t": 39592,
+   "type": "delta",
+   "tag": "on",
+   "text": " of the total work. So"
+  },
+  {
+   "t": 39764,
+   "type": "delta",
+   "tag": "on",
+   "text": ", 100 machines"
+  },
+  {
+   "t": 39936,
+   "type": "delta",
+   "tag": "on",
+   "text": " would take 5 minutes."
+  },
+  {
+   "t": 40109,
+   "type": "delta",
+   "tag": "on",
+   "text": " So, 100"
+  },
+  {
+   "t": 40281,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines would take 5 minutes"
+  },
+  {
+   "t": 40452,
+   "type": "delta",
+   "tag": "on",
+   "text": "? That seems possible.\n\nWait"
+  },
+  {
+   "t": 40627,
+   "type": "delta",
+   "tag": "on",
+   "text": ", maybe the answer is "
+  },
+  {
+   "t": 40802,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. Because 5"
+  },
+  {
+   "t": 40978,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines take 5 minutes for"
+  },
+  {
+   "t": 41154,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 widgets, so "
+  },
+  {
+   "t": 41329,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would take"
+  },
+  {
+   "t": 41504,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes. Because "
+  },
+  {
+   "t": 41680,
+   "type": "delta",
+   "tag": "on",
+   "text": "5:5 is 1"
+  },
+  {
+   "t": 41857,
+   "type": "delta",
+   "tag": "on",
+   "text": "00:100"
+  },
+  {
+   "t": 42036,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, the time is"
+  },
+  {
+   "t": 42215,
+   "type": "delta",
+   "tag": "on",
+   "text": " same. Because each machine is"
+  },
+  {
+   "t": 42389,
+   "type": "delta",
+   "tag": "on",
+   "text": " doing the same amount of work"
+  },
+  {
+   "t": 42564,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nBut maybe there's"
+  },
+  {
+   "t": 42723,
+   "type": "delta",
+   "tag": "on",
+   "text": " a different way."
+  },
+  {
+   "t": 42900,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let's think in terms of"
+  },
+  {
+   "t": 43077,
+   "type": "delta",
+   "tag": "on",
+   "text": " man-hours. If 5"
+  },
+  {
+   "t": 43255,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines take 5 minutes,"
+  },
+  {
+   "t": 43434,
+   "type": "delta",
+   "tag": "on",
+   "text": " then total man-hours is "
+  },
+  {
+   "t": 43616,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines * 5 minutes"
+  },
+  {
+   "t": 43767,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Then, 1"
+  },
+  {
+   "t": 43948,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines would take "
+  },
+  {
+   "t": 44128,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes * 10"
+  },
+  {
+   "t": 44307,
+   "type": "delta",
+   "tag": "on",
+   "text": "0/5 = 1"
+  },
+  {
+   "t": 44486,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 minutes. But that"
+  },
+  {
+   "t": 44640,
+   "type": "delta",
+   "tag": "on",
+   "text": "'s 100"
+  },
+  {
+   "t": 44792,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. But that would"
+  },
+  {
+   "t": 44970,
+   "type": "delta",
+   "tag": "on",
+   "text": " be if we have 5"
+  },
+  {
+   "t": 45121,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines doing 5 minutes"
+  },
+  {
+   "t": 45301,
+   "type": "delta",
+   "tag": "on",
+   "text": ", and 100"
+  },
+  {
+   "t": 45454,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines doing 5 minutes"
+  },
+  {
+   "t": 45605,
+   "type": "delta",
+   "tag": "on",
+   "text": ". But that's not"
+  },
+  {
+   "t": 45757,
+   "type": "delta",
+   "tag": "on",
+   "text": " the case. Because "
+  },
+  {
+   "t": 45940,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines doing 5 minutes"
+  },
+  {
+   "t": 46094,
+   "type": "delta",
+   "tag": "on",
+   "text": " would be 5*"
+  },
+  {
+   "t": 46250,
+   "type": "delta",
+   "tag": "on",
+   "text": "5=25 man"
+  },
+  {
+   "t": 46403,
+   "type": "delta",
+   "tag": "on",
+   "text": "-hours. Then, "
+  },
+  {
+   "t": 46558,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would"
+  },
+  {
+   "t": 46710,
+   "type": "delta",
+   "tag": "on",
+   "text": " take 25 man"
+  },
+  {
+   "t": 46867,
+   "type": "delta",
+   "tag": "on",
+   "text": "-hours / 10"
+  },
+  {
+   "t": 47022,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines = 0"
+  },
+  {
+   "t": 47176,
+   "type": "delta",
+   "tag": "on",
+   "text": ".25 man-hours"
+  },
+  {
+   "t": 47331,
+   "type": "delta",
+   "tag": "on",
+   "text": ", which would be "
+  },
+  {
+   "t": 47487,
+   "type": "delta",
+   "tag": "on",
+   "text": "0.25 man"
+  },
+  {
+   "t": 47667,
+   "type": "delta",
+   "tag": "on",
+   "text": "-hours. But that's"
+  },
+  {
+   "t": 47824,
+   "type": "delta",
+   "tag": "on",
+   "text": " 0.25"
+  },
+  {
+   "t": 47978,
+   "type": "delta",
+   "tag": "on",
+   "text": " man-hours. Wait,"
+  },
+  {
+   "t": 48134,
+   "type": "delta",
+   "tag": "on",
+   "text": " that seems possible. But"
+  },
+  {
+   "t": 48294,
+   "type": "delta",
+   "tag": "on",
+   "text": " if each machine is doing"
+  },
+  {
+   "t": 48449,
+   "type": "delta",
+   "tag": "on",
+   "text": " 0.25"
+  },
+  {
+   "t": 48607,
+   "type": "delta",
+   "tag": "on",
+   "text": " man-hours, then "
+  },
+  {
+   "t": 48767,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would"
+  },
+  {
+   "t": 48925,
+   "type": "delta",
+   "tag": "on",
+   "text": " take 100"
+  },
+  {
+   "t": 49082,
+   "type": "delta",
+   "tag": "on",
+   "text": "*0.25"
+  },
+  {
+   "t": 49240,
+   "type": "delta",
+   "tag": "on",
+   "text": "=25 man-hours"
+  },
+  {
+   "t": 49401,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Which is the same"
+  },
+  {
+   "t": 49564,
+   "type": "delta",
+   "tag": "on",
+   "text": " as 5 machines."
+  },
+  {
+   "t": 49725,
+   "type": "delta",
+   "tag": "on",
+   "text": " Therefore, 10"
+  },
+  {
+   "t": 49883,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines would take "
+  },
+  {
+   "t": 50043,
+   "type": "delta",
+   "tag": "on",
+   "text": "25 man-hours,"
+  },
+  {
+   "t": 50203,
+   "type": "delta",
+   "tag": "on",
+   "text": " which would take 2"
+  },
+  {
+   "t": 50365,
+   "type": "delta",
+   "tag": "on",
+   "text": "5/100"
+  },
+  {
+   "t": 50525,
+   "type": "delta",
+   "tag": "on",
+   "text": " = 0.2"
+  },
+  {
+   "t": 50687,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 man-hours. Wait"
+  },
+  {
+   "t": 50851,
+   "type": "delta",
+   "tag": "on",
+   "text": ", this is getting complicated"
+  },
+  {
+   "t": 51015,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nAlternatively, maybe the"
+  },
+  {
+   "t": 51177,
+   "type": "delta",
+   "tag": "on",
+   "text": " answer is 5 minutes"
+  },
+  {
+   "t": 51341,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Because 5:"
+  },
+  {
+   "t": 51503,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 is 10"
+  },
+  {
+   "t": 51667,
+   "type": "delta",
+   "tag": "on",
+   "text": "0:100"
+  },
+  {
+   "t": 51830,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, time is"
+  },
+  {
+   "t": 51993,
+   "type": "delta",
+   "tag": "on",
+   "text": " same. So, "
+  },
+  {
+   "t": 52157,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. But why"
+  },
+  {
+   "t": 52323,
+   "type": "delta",
+   "tag": "on",
+   "text": "? Because 5 machines"
+  },
+  {
+   "t": 52488,
+   "type": "delta",
+   "tag": "on",
+   "text": " can make 5 widgets"
+  },
+  {
+   "t": 52649,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes,"
+  },
+  {
+   "t": 52802,
+   "type": "delta",
+   "tag": "on",
+   "text": " so 10"
+  },
+  {
+   "t": 52969,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 machines can make "
+  },
+  {
+   "t": 53136,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets in"
+  },
+  {
+   "t": 53303,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes.\n\nBut"
+  },
+  {
+   "t": 53469,
+   "type": "delta",
+   "tag": "on",
+   "text": " why not? Because "
+  },
+  {
+   "t": 53636,
+   "type": "delta",
+   "tag": "on",
+   "text": "5:5 is "
+  },
+  {
+   "t": 53803,
+   "type": "delta",
+   "tag": "on",
+   "text": "100:1"
+  },
+  {
+   "t": 53969,
+   "type": "delta",
+   "tag": "on",
+   "text": "00. So,"
+  },
+  {
+   "t": 54136,
+   "type": "delta",
+   "tag": "on",
+   "text": " time is same. Therefore"
+  },
+  {
+   "t": 54307,
+   "type": "delta",
+   "tag": "on",
+   "text": ", answer is 5"
+  },
+  {
+   "t": 54474,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. But maybe I"
+  },
+  {
+   "t": 54640,
+   "type": "delta",
+   "tag": "on",
+   "text": "'m missing something here."
+  },
+  {
+   "t": 54809,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let me check with another"
+  },
+  {
+   "t": 54978,
+   "type": "delta",
+   "tag": "on",
+   "text": " approach.\n\nLet me think"
+  },
+  {
+   "t": 55145,
+   "type": "delta",
+   "tag": "on",
+   "text": " in terms of units."
+  },
+  {
+   "t": 55311,
+   "type": "delta",
+   "tag": "on",
+   "text": " Let's say that each"
+  },
+  {
+   "t": 55479,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine has a certain amount"
+  },
+  {
+   "t": 55643,
+   "type": "delta",
+   "tag": "on",
+   "text": " of work. Let's"
+  },
+  {
+   "t": 55811,
+   "type": "delta",
+   "tag": "on",
+   "text": " assume that the work required"
+  },
+  {
+   "t": 55978,
+   "type": "delta",
+   "tag": "on",
+   "text": " is 5 widgets."
+  },
+  {
+   "t": 56147,
+   "type": "delta",
+   "tag": "on",
+   "text": " So, 5 machines"
+  },
+  {
+   "t": 56315,
+   "type": "delta",
+   "tag": "on",
+   "text": " can do 5 widgets"
+  },
+  {
+   "t": 56486,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes."
+  },
+  {
+   "t": 56657,
+   "type": "delta",
+   "tag": "on",
+   "text": " Therefore, each machine contributes"
+  },
+  {
+   "t": 56826,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget in "
+  },
+  {
+   "t": 56995,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. Therefore,"
+  },
+  {
+   "t": 57164,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines"
+  },
+  {
+   "t": 57337,
+   "type": "delta",
+   "tag": "on",
+   "text": " would each contribute 1"
+  },
+  {
+   "t": 57508,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 widgets in "
+  },
+  {
+   "t": 57679,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. Therefore,"
+  },
+  {
+   "t": 57846,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100"
+  },
+  {
+   "t": 58013,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines would take 5"
+  },
+  {
+   "t": 58185,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes to make 1"
+  },
+  {
+   "t": 58355,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 widgets. Therefore"
+  },
+  {
+   "t": 58527,
+   "type": "delta",
+   "tag": "on",
+   "text": ", the answer is "
+  },
+  {
+   "t": 58697,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes.\n\nBut earlier"
+  },
+  {
+   "t": 58865,
+   "type": "delta",
+   "tag": "on",
+   "text": " I thought that 1"
+  },
+  {
+   "t": 59039,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines would each"
+  },
+  {
+   "t": 59213,
+   "type": "delta",
+   "tag": "on",
+   "text": " make 100"
+  },
+  {
+   "t": 59387,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in 5 minutes"
+  },
+  {
+   "t": 59559,
+   "type": "delta",
+   "tag": "on",
+   "text": ", which is possible."
+  },
+  {
+   "t": 59733,
+   "type": "delta",
+   "tag": "on",
+   "text": " Because each machine is doing"
+  },
+  {
+   "t": 59908,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 widgets"
+  },
+  {
+   "t": 60082,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes."
+  },
+  {
+   "t": 60256,
+   "type": "delta",
+   "tag": "on",
+   "text": " Wait, but each machine"
+  },
+  {
+   "t": 60430,
+   "type": "delta",
+   "tag": "on",
+   "text": " can only make 1"
+  },
+  {
+   "t": 60606,
+   "type": "delta",
+   "tag": "on",
+   "text": " widget in 5 minutes"
+  },
+  {
+   "t": 60783,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, 1"
+  },
+  {
+   "t": 60955,
+   "type": "delta",
+   "tag": "on",
+   "text": "00 machines would each"
+  },
+  {
+   "t": 61130,
+   "type": "delta",
+   "tag": "on",
+   "text": " make 100"
+  },
+  {
+   "t": 61305,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in 5 minutes"
+  },
+  {
+   "t": 61478,
+   "type": "delta",
+   "tag": "on",
+   "text": ". That's impossible."
+  },
+  {
+   "t": 61658,
+   "type": "delta",
+   "tag": "on",
+   "text": " There's a contradiction here"
+  },
+  {
+   "t": 61833,
+   "type": "delta",
+   "tag": "on",
+   "text": ".\n\nWait, there's"
+  },
+  {
+   "t": 62009,
+   "type": "delta",
+   "tag": "on",
+   "text": " a contradiction here. If"
+  },
+  {
+   "t": 62185,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 machines take "
+  },
+  {
+   "t": 62362,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes, then each"
+  },
+  {
+   "t": 62526,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine is doing "
+  },
+  {
+   "t": 62704,
+   "type": "delta",
+   "tag": "on",
+   "text": "1 widget. Therefore,"
+  },
+  {
+   "t": 62882,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100 machines"
+  },
+  {
+   "t": 63060,
+   "type": "delta",
+   "tag": "on",
+   "text": " would each be doing "
+  },
+  {
+   "t": 63238,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets."
+  },
+  {
+   "t": 63416,
+   "type": "delta",
+   "tag": "on",
+   "text": " That would take 5"
+  },
+  {
+   "t": 63599,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Because each machine"
+  },
+  {
+   "t": 63780,
+   "type": "delta",
+   "tag": "on",
+   "text": " is doing 10"
+  },
+  {
+   "t": 63960,
+   "type": "delta",
+   "tag": "on",
+   "text": "0 widgets in 5"
+  },
+  {
+   "t": 64142,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Therefore, "
+  },
+  {
+   "t": 64321,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would"
+  },
+  {
+   "t": 64501,
+   "type": "delta",
+   "tag": "on",
+   "text": " take 5 minutes."
+  },
+  {
+   "t": 64682,
+   "type": "delta",
+   "tag": "on",
+   "text": " That's possible. Because"
+  },
+  {
+   "t": 64861,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine is doing "
+  },
+  {
+   "t": 65045,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets."
+  },
+  {
+   "t": 65228,
+   "type": "delta",
+   "tag": "on",
+   "text": " But how? Each machine"
+  },
+  {
+   "t": 65406,
+   "type": "delta",
+   "tag": "on",
+   "text": " can only make "
+  },
+  {
+   "t": 65592,
+   "type": "delta",
+   "tag": "on",
+   "text": "1 widget in 5"
+  },
+  {
+   "t": 65773,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Therefore, "
+  },
+  {
+   "t": 65952,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines would"
+  },
+  {
+   "t": 66132,
+   "type": "delta",
+   "tag": "on",
+   "text": " take 5 minutes to"
+  },
+  {
+   "t": 66312,
+   "type": "delta",
+   "tag": "on",
+   "text": " make 100"
+  },
+  {
+   "t": 66479,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets. Because each"
+  },
+  {
+   "t": 66631,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine is"
+  },
+  {
+   "t": 66788,
+   "type": "delta",
+   "tag": "on",
+   "text": " doing "
+  },
+  {
+   "t": 67015,
+   "type": "delta",
+   "tag": "on",
+   "text": "100"
+  },
+  {
+   "t": 67179,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets,"
+  },
+  {
+   "t": 67389,
+   "type": "delta",
+   "tag": "on",
+   "text": " which is "
+  },
+  {
+   "t": 67555,
+   "type": "delta",
+   "tag": "on",
+   "text": "100"
+  },
+  {
+   "t": 67728,
+   "type": "delta",
+   "tag": "on",
+   "text": " times their capacity"
+  },
+  {
+   "t": 67918,
+   "type": "delta",
+   "tag": "on",
+   "text": ". So, "
+  },
+  {
+   "t": 68075,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines"
+  },
+  {
+   "t": 68233,
+   "type": "delta",
+   "tag": "on",
+   "text": " each working on "
+  },
+  {
+   "t": 68392,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets"
+  },
+  {
+   "t": 68549,
+   "type": "delta",
+   "tag": "on",
+   "text": ", which is "
+  },
+  {
+   "t": 68708,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 times"
+  },
+  {
+   "t": 68868,
+   "type": "delta",
+   "tag": "on",
+   "text": " their capacity. Therefore"
+  },
+  {
+   "t": 69026,
+   "type": "delta",
+   "tag": "on",
+   "text": ", the answer is"
+  },
+  {
+   "t": 69184,
+   "type": "delta",
+   "tag": "on",
+   "text": " 5 minutes."
+  },
+  {
+   "t": 69342,
+   "type": "delta",
+   "tag": "on",
+   "text": " \n\nSo, the"
+  },
+  {
+   "t": 69500,
+   "type": "delta",
+   "tag": "on",
+   "text": " answer is 5"
+  },
+  {
+   "t": 69663,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Because "
+  },
+  {
+   "t": 69823,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 machines take "
+  },
+  {
+   "t": 69984,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes, so"
+  },
+  {
+   "t": 70142,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100"
+  },
+  {
+   "t": 70300,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines take 5"
+  },
+  {
+   "t": 70460,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes. Because each"
+  },
+  {
+   "t": 70616,
+   "type": "delta",
+   "tag": "on",
+   "text": " machine is doing "
+  },
+  {
+   "t": 70778,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets"
+  },
+  {
+   "t": 70940,
+   "type": "delta",
+   "tag": "on",
+   "text": " in 5 minutes"
+  },
+  {
+   "t": 71103,
+   "type": "delta",
+   "tag": "on",
+   "text": ". Therefore, "
+  },
+  {
+   "t": 71264,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes.\n\nBut"
+  },
+  {
+   "t": 71424,
+   "type": "delta",
+   "tag": "on",
+   "text": " why is there a"
+  },
+  {
+   "t": 71585,
+   "type": "delta",
+   "tag": "on",
+   "text": " contradiction? Because if"
+  },
+  {
+   "t": 71744,
+   "type": "delta",
+   "tag": "on",
+   "text": " each machine is doing"
+  },
+  {
+   "t": 71920,
+   "type": "delta",
+   "tag": "on",
+   "text": " 100"
+  },
+  {
+   "t": 72082,
+   "type": "delta",
+   "tag": "on",
+   "text": " widgets in 5"
+  },
+  {
+   "t": 72262,
+   "type": "delta",
+   "tag": "on",
+   "text": " minutes, then "
+  },
+  {
+   "t": 72425,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines"
+  },
+  {
+   "t": 72590,
+   "type": "delta",
+   "tag": "on",
+   "text": " would each do "
+  },
+  {
+   "t": 72750,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 widgets"
+  },
+  {
+   "t": 72912,
+   "type": "delta",
+   "tag": "on",
+   "text": ". That's "
+  },
+  {
+   "t": 73076,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 times"
+  },
+  {
+   "t": 73236,
+   "type": "delta",
+   "tag": "on",
+   "text": " 1 widget,"
+  },
+  {
+   "t": 73399,
+   "type": "delta",
+   "tag": "on",
+   "text": " which would require "
+  },
+  {
+   "t": 73560,
+   "type": "delta",
+   "tag": "on",
+   "text": "100 machines"
+  },
+  {
+   "t": 73725,
+   "type": "delta",
+   "tag": "on",
+   "text": ". But 5"
+  },
+  {
+   "t": 73887,
+   "type": "delta",
+   "tag": "on",
+   "text": " machines can make "
+  },
+  {
+   "t": 74051,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 widgets in "
+  },
+  {
+   "t": 74217,
+   "type": "delta",
+   "tag": "on",
+   "text": "5 minutes. Therefore"
+  },
+  {
+   "t": 74300,
+   "type": "delta",
+   "tag": "on",
+   "text": ", "
+  },
+  {
+   "t": 74302,
+   "type": "result",
+   "tag": "on",
+   "answer": "",
+   "thinking": "Okay, let's see. The problem says that 5 machines take 5 minutes to make 5 widgets. Then it asks how long 100 machines will take to make 100 widgets. Hmm, I need to figure out the time involved here.\n\nFirst, maybe I should break it down. If 5 machines can make 5 widgets in 5 minutes, then maybe each machine is doing some work. Let me think. If there's a certain amount of work required, then the time should be proportional. Wait, but maybe there's a common factor here.\n\nSo, 5 machines, 5 widgets, 5 minutes. That's 5 units of work? Or maybe 5 machines doing the same amount of work. Then 5 machines can make 5 widgets in 5 minutes. So, each machine is doing 1 unit of work. Because 5 machines doing 5 widgets in 5 minutes. So each machine is doing 5 widgets divided by 5 machines, which is 1 widget per machine. So each machine is doing 1 widget in 5 minutes. Wait, that seems like each machine is making 1 widget in 5 minutes. Then, if we have 100 machines, how long would they take to make 100 widgets?\n\nSo, if each machine is making 1 widget in 5 minutes, then each machine can make 1 widget in 5 minutes. Therefore, 100 machines would each take 5 minutes to make 100 widgets? Wait, but 100 machines would each make 1 widget in 5 minutes. So total time would be 5 minutes, because each machine is doing their 1 widget in 5 minutes. So, 100 machines would take 5 minutes? That seems straightforward.\n\nBut wait, maybe there's a different way to think about it. Let's check with the formula. If 5 machines take 5 minutes to make 5 widgets, then the time is proportional to the number of machines and the number of widgets. But maybe not. Let me think again.\n\nAlternatively, think about it in terms of man-hours. If 5 machines can make 5 widgets in 5 minutes, maybe each machine's efficiency is the same. Let's say the work required is constant. Let me assume that the total work is constant. So, total work is 5 widgets. If 5 machines take 5 minutes, then total work is 5 widgets. So, 5 machines can make 5 widgets in 5 minutes. So, each machine's contribution is 1 widget. Therefore, 100 machines would each have 100 widgets, so 100 machines would take 5 minutes? That seems like the answer. So 5 minutes.\n\nBut maybe I'm missing something. Let me check with the proportion. If 5 machines take 5 minutes, then 100 machines would take 5 minutes multiplied by 100/5? Wait, no. Because 5 machines can make 5 widgets in 5 minutes. So, 100 machines would be 100 times the number of machines. So, the time would be 5 minutes multiplied by 100/5? That would be 100 minutes. Wait, that can't be. Because if you have 100 machines, each doing 1 widget, then 100 machines would take 5 minutes. But if you have 100 machines, each doing 1 widget, then 100 machines would take 5 minutes? That seems like it's the same time. Wait, maybe I got the proportion wrong.\n\nWait, maybe the 5 machines take 5 minutes for 5 widgets. So, the total work is 5 widgets. So, if you have 100 machines, each doing 1 widget, then each machine would need 100 widgets. Therefore, 100 machines would take 5 minutes? That would mean each machine is doing 100 widgets, which is 100 times the original. But that can't be, because if you have 100 machines, each doing 1 widget, then 100 machines can't make 100 widgets in the same time. Wait, maybe there's a mistake here.\n\nAlternatively, maybe the time is proportional to the number of machines. So, if 5 machines take 5 minutes, then 100 machines would take 5 minutes multiplied by 100/5 = 100 minutes. Wait, but that would mean 100 machines take 100 minutes. But that seems different. Wait, but 100 machines would each be doing 100/5 = 20 widgets? Wait, no. Wait, if 5 machines can make 5 widgets in 5 minutes, then each machine is making 1 widget in 5 minutes. Therefore, 100 machines would each make 100 widgets in 5 minutes. Wait, that would mean 100 machines can make 100 widgets in 5 minutes. But that's 100 machines doing 100 widgets in 5 minutes. So, each machine is making 100 widgets in 5 minutes. But that's impossible because each machine can only make 1 widget in 5 minutes. So, this is a contradiction. Therefore, my previous reasoning was wrong.\n\nSo, maybe the correct way is to think that 5 machines take 5 minutes for 5 widgets. Therefore, the time is proportional to the number of machines. But since there's no mention of how the work is distributed, maybe the time is the same. Wait, but if you have 100 machines, each doing 1 widget, then 100 machines can do 100 widgets in the same time. So, maybe 5 minutes. But that seems too easy. Maybe the answer is 5 minutes? But why?\n\nAlternatively, think of it as 5 machines producing 5 widgets in 5 minutes. So, the time is 5 minutes. If we have 100 machines, then since each machine is doing the same work, the time would be 5 minutes. Because 5 machines can do 5 widgets in 5 minutes, so 100 machines would do 100 widgets in 5 minutes. But that would mean that each machine is doing 100 widgets in 5 minutes. But that's not possible because each machine can only do 1 widget in 5 minutes. Therefore, there's a mistake here.\n\nWait, maybe the problem is assuming that the work is done in the same time. So, 5 machines take 5 minutes to make 5 widgets. Therefore, 100 machines would take 5 minutes. Because each machine is doing the same amount of work. Because 5 machines can make 5 widgets in 5 minutes. So, 100 machines would also take 5 minutes. Because each machine is doing 5/100 = 1/20 of the total work. So, 100 machines would take 5 minutes. So, 100 machines would take 5 minutes? That seems possible.\n\nWait, maybe the answer is 5 minutes. Because 5 machines take 5 minutes for 5 widgets, so 100 machines would take 5 minutes. Because 5:5 is 100:100. So, the time is same. Because each machine is doing the same amount of work.\n\nBut maybe there's a different way. Let's think in terms of man-hours. If 5 machines take 5 minutes, then total man-hours is 5 machines * 5 minutes. Then, 100 machines would take 5 minutes * 100/5 = 100 minutes. But that's 100 minutes. But that would be if we have 5 machines doing 5 minutes, and 100 machines doing 5 minutes. But that's not the case. Because 5 machines doing 5 minutes would be 5*5=25 man-hours. Then, 100 machines would take 25 man-hours / 100 machines = 0.25 man-hours, which would be 0.25 man-hours. But that's 0.25 man-hours. Wait, that seems possible. But if each machine is doing 0.25 man-hours, then 100 machines would take 100*0.25=25 man-hours. Which is the same as 5 machines. Therefore, 100 machines would take 25 man-hours, which would take 25/100 = 0.25 man-hours. Wait, this is getting complicated.\n\nAlternatively, maybe the answer is 5 minutes. Because 5:5 is 100:100. So, time is same. So, 5 minutes. But why? Because 5 machines can make 5 widgets in 5 minutes, so 100 machines can make 100 widgets in 5 minutes.\n\nBut why not? Because 5:5 is 100:100. So, time is same. Therefore, answer is 5 minutes. But maybe I'm missing something here. Let me check with another approach.\n\nLet me think in terms of units. Let's say that each machine has a certain amount of work. Let's assume that the work required is 5 widgets. So, 5 machines can do 5 widgets in 5 minutes. Therefore, each machine contributes 1 widget in 5 minutes. Therefore, 100 machines would each contribute 100 widgets in 5 minutes. Therefore, 100 machines would take 5 minutes to make 100 widgets. Therefore, the answer is 5 minutes.\n\nBut earlier I thought that 100 machines would each make 100 widgets in 5 minutes, which is possible. Because each machine is doing 100 widgets in 5 minutes. Wait, but each machine can only make 1 widget in 5 minutes. So, 100 machines would each make 100 widgets in 5 minutes. That's impossible. There's a contradiction here.\n\nWait, there's a contradiction here. If 5 machines take 5 minutes, then each machine is doing 1 widget. Therefore, 100 machines would each be doing 100 widgets. That would take 5 minutes. Because each machine is doing 100 widgets in 5 minutes. Therefore, 100 machines would take 5 minutes. That's possible. Because each machine is doing 100 widgets. But how? Each machine can only make 1 widget in 5 minutes. Therefore, 100 machines would take 5 minutes to make 100 widgets. Because each machine is doing 100 widgets, which is 100 times their capacity. So, 100 machines each working on 100 widgets, which is 100 times their capacity. Therefore, the answer is 5 minutes. \n\nSo, the answer is 5 minutes. Because 5 machines take 5 minutes, so 100 machines take 5 minutes. Because each machine is doing 100 widgets in 5 minutes. Therefore, 5 minutes.\n\nBut why is there a contradiction? Because if each machine is doing 100 widgets in 5 minutes, then 100 machines would each do 100 widgets. That's 100 times 1 widget, which would require 100 machines. But 5 machines can make 5 widgets in 5 minutes. Therefore,",
+   "ms": 72271,
+   "tokens": 2500,
+   "cut": true
+  }
+ ]
+}

@@ -155,6 +155,7 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
 .chapter h1, .chapter h2, .chapter p { text-shadow: 0 2px 24px rgb(0 0 0 / 0.45); }
 .chapter p { color: rgb(241 236 229 / 0.88); font-size: 1.05rem; }
 .chapter h2 { font-size: clamp(2.4rem, 5.4vw, 5rem); }
+@media (min-width: 761px) { .chapter h2 { white-space: nowrap; } }
 .chapter-hero { top: 17vh; margin-top: 0; max-width: none; }
 .chapter-hero h1 { max-width: 16ch; }
 .kicker {
@@ -427,15 +428,26 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
   /* 250vh of pinned scroll: ends just after the last peak label lands, so
      there's no dead scroll before About (see TAIL in digital.js). */
   height: 350vh;
-  /* Start on top of the film's last screen so the handoff has no seam. */
+  /* Start on top of the film's last screen; the fixed .dissolve layer hides the swap. */
   margin-top: -100vh;
   margin-top: -100svh;
 }
 .digital-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); visibility: hidden; }
 .digital-stage.live { visibility: visible; }
 #digital-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.digital-flash { position: absolute; inset: 0; background: #f4f6fa; pointer-events: none; }
-.digital-from { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* Covers the film → terrain swap ("snow turns into data", see dissolve.js). position: fixed
+   always fills the real viewport, even while Instagram's or Safari's toolbars resize it
+   mid-scroll, so there's never an edge to see. Above both scenes, below the nav (z-index 50). */
+.dissolve {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 .digital-intro {
   position: absolute;
   inset: 0;
@@ -531,7 +543,12 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
 .script span { display: block; color: var(--copper); }
 
 .about { min-height: 92vh; align-items: center; }
-.about .section-body { max-width: 640px; }
+.about .section-body { max-width: 640px; container-type: inline-size; }
+/* Always exactly two lines: each line never wraps, and the size scales with the column
+   so "Problem solver." (the longer line) always fits. */
+.about-title > span, .about-title > em { display: block; white-space: nowrap; }
+/* "PROBLEM SOLVER." is ~9.8em wide in Archivo 800, so 9.8cqi fills the column with a little room to spare. */
+.about-title { font-size: min(4.2rem, 9.8cqi); }
 .about .pill { margin-top: 12px; }
 .portrait { display: flex; align-items: flex-end; gap: 18px; margin: 0 0 36px; }
 .portrait img {
@@ -868,6 +885,7 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
   .script { position: relative; right: auto; bottom: auto; justify-self: end; margin-top: 12px; font-size: 1.3rem; }
   .work-grid { grid-template-columns: 1fr; }
   .work-nda { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .cards { grid-template-columns: 1fr; }
   .res-card { flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px; }
   .hobby-strip {
     grid-template-columns: 1fr;

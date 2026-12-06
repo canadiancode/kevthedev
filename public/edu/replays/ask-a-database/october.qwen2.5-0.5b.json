@@ -1,0 +1,2108 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "october",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:24:42.161Z",
+ "input": {
+  "question": "How much money did the café make in October?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 441,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\""
+  },
+  {
+   "t": 456,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 490,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 523,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 549,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 585,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 611,
+   "type": "token",
+   "attempt": 1,
+   "text": "("
+  },
+  {
+   "t": 637,
+   "type": "token",
+   "attempt": 1,
+   "text": "orders"
+  },
+  {
+   "t": 669,
+   "type": "token",
+   "attempt": 1,
+   "text": "."
+  },
+  {
+   "t": 689,
+   "type": "token",
+   "attempt": 1,
+   "text": "ordered"
+  },
+  {
+   "t": 703,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 717,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 1027,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 1066,
+   "type": "token",
+   "attempt": 1,
+   "text": " total"
+  },
+  {
+   "t": 1090,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 1129,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 1161,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 1183,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 1204,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 1220,
+   "type": "token",
+   "attempt": 1,
+   "text": ".quantity"
+  },
+  {
+   "t": 1250,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 1274,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1297,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 1330,
+   "type": "token",
+   "attempt": 1,
+   "text": " AND"
+  },
+  {
+   "t": 1354,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 1375,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 1391,
+   "type": "token",
+   "attempt": 1,
+   "text": ".product"
+  },
+  {
+   "t": 1414,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 1440,
+   "type": "token",
+   "attempt": 1,
+   "text": " IN"
+  },
+  {
+   "t": 1469,
+   "type": "token",
+   "attempt": 1,
+   "text": " ("
+  },
+  {
+   "t": 1493,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 1511,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 1536,
+   "type": "token",
+   "attempt": 1,
+   "text": ".id"
+  },
+  {
+   "t": 1562,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 1583,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 1609,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 1634,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 1657,
+   "type": "token",
+   "attempt": 1,
+   "text": ".category"
+  },
+  {
+   "t": 1684,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 1711,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 1734,
+   "type": "token",
+   "attempt": 1,
+   "text": "s"
+  },
+  {
+   "t": 1748,
+   "type": "token",
+   "attempt": 1,
+   "text": "ushi"
+  },
+  {
+   "t": 1765,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 1779,
+   "type": "token",
+   "attempt": 1,
+   "text": " AND"
+  },
+  {
+   "t": 1795,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 1809,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 1828,
+   "type": "token",
+   "attempt": 1,
+   "text": ".quantity"
+  },
+  {
+   "t": 1842,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 1858,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1878,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 1892,
+   "type": "token",
+   "attempt": 1,
+   "text": ")\","
+  },
+  {
+   "t": 1908,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 1937,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 1951,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 1967,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 1982,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 1995,
+   "type": "token",
+   "attempt": 1,
+   "text": " SUM"
+  },
+  {
+   "t": 2018,
+   "type": "token",
+   "attempt": 1,
+   "text": "("
+  },
+  {
+   "t": 2032,
+   "type": "token",
+   "attempt": 1,
+   "text": "orders"
+  },
+  {
+   "t": 2046,
+   "type": "token",
+   "attempt": 1,
+   "text": "."
+  },
+  {
+   "t": 2062,
+   "type": "token",
+   "attempt": 1,
+   "text": "ordered"
+  },
+  {
+   "t": 2076,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 2094,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 2108,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 2122,
+   "type": "token",
+   "attempt": 1,
+   "text": " total"
+  },
+  {
+   "t": 2146,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 2159,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 2176,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 2200,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 2217,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 2234,
+   "type": "token",
+   "attempt": 1,
+   "text": ".quantity"
+  },
+  {
+   "t": 2254,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2269,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2286,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2301,
+   "type": "token",
+   "attempt": 1,
+   "text": " AND"
+  },
+  {
+   "t": 2324,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 2346,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 2369,
+   "type": "token",
+   "attempt": 1,
+   "text": ".product"
+  },
+  {
+   "t": 2392,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 2413,
+   "type": "token",
+   "attempt": 1,
+   "text": " IN"
+  },
+  {
+   "t": 2446,
+   "type": "token",
+   "attempt": 1,
+   "text": " ("
+  },
+  {
+   "t": 2467,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 2488,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 2511,
+   "type": "token",
+   "attempt": 1,
+   "text": ".id"
+  },
+  {
+   "t": 2527,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 2550,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 2568,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 2588,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 2613,
+   "type": "token",
+   "attempt": 1,
+   "text": ".category"
+  },
+  {
+   "t": 2632,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2648,
+   "type": "token",
+   "attempt": 1,
+   "text": " '"
+  },
+  {
+   "t": 2668,
+   "type": "token",
+   "attempt": 1,
+   "text": "s"
+  },
+  {
+   "t": 2685,
+   "type": "token",
+   "attempt": 1,
+   "text": "ushi"
+  },
+  {
+   "t": 2709,
+   "type": "token",
+   "attempt": 1,
+   "text": "'"
+  },
+  {
+   "t": 2724,
+   "type": "token",
+   "attempt": 1,
+   "text": " AND"
+  },
+  {
+   "t": 2739,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 2756,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 2770,
+   "type": "token",
+   "attempt": 1,
+   "text": ".quantity"
+  },
+  {
+   "t": 2784,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2810,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2825,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2845,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 2862,
+   "type": "token",
+   "attempt": 1,
+   "text": " AND"
+  },
+  {
+   "t": 2880,
+   "type": "token",
+   "attempt": 1,
+   "text": " strftime"
+  },
+  {
+   "t": 2925,
+   "type": "token",
+   "attempt": 1,
+   "text": "('%"
+  },
+  {
+   "t": 2946,
+   "type": "token",
+   "attempt": 1,
+   "text": "Y"
+  },
+  {
+   "t": 2986,
+   "type": "token",
+   "attempt": 1,
+   "text": "-%"
+  },
+  {
+   "t": 3007,
+   "type": "token",
+   "attempt": 1,
+   "text": "m"
+  },
+  {
+   "t": 3027,
+   "type": "token",
+   "attempt": 1,
+   "text": "-%"
+  },
+  {
+   "t": 3055,
+   "type": "token",
+   "attempt": 1,
+   "text": "d"
+  },
+  {
+   "t": 3078,
+   "type": "token",
+   "attempt": 1,
+   "text": "',"
+  },
+  {
+   "t": 3096,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 3119,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 3142,
+   "type": "token",
+   "attempt": 1,
+   "text": ".order"
+  },
+  {
+   "t": 3159,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 3181,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 3204,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIKE"
+  },
+  {
+   "t": 3227,
+   "type": "token",
+   "attempt": 1,
+   "text": " '%"
+  },
+  {
+   "t": 3242,
+   "type": "token",
+   "attempt": 1,
+   "text": "October"
+  },
+  {
+   "t": 3267,
+   "type": "token",
+   "attempt": 1,
+   "text": "%'"
+  },
+  {
+   "t": 3283,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 3300,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3325,
+   "type": "token",
+   "attempt": 1,
+   "text": "5"
+  },
+  {
+   "t": 3345,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 3368,
+   "type": "token",
+   "attempt": 1,
+   "text": "\"}"
+  },
+  {
+   "t": 3387,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) AND strftime('%Y-%m-%d', order_items.order_id) LIKE '%October%' LIMIT 50",
+   "explain": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)",
+   "raw": "{\"explain\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)\", \"sql\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) AND strftime('%Y-%m-%d', order_items.order_id) LIKE '%October%' LIMIT 50\"}",
+   "ms": 3387
+  },
+  {
+   "t": 3389,
+   "type": "sql_error",
+   "attempt": 1,
+   "error": "no such column: order_items.quantity",
+   "blocked": false
+  },
+  {
+   "t": 3456,
+   "type": "token",
+   "attempt": 2,
+   "text": "{\""
+  },
+  {
+   "t": 3470,
+   "type": "token",
+   "attempt": 2,
+   "text": "explain"
+  },
+  {
+   "t": 3492,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 3509,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 3528,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 3560,
+   "type": "token",
+   "attempt": 2,
+   "text": " SUM"
+  },
+  {
+   "t": 3579,
+   "type": "token",
+   "attempt": 2,
+   "text": "("
+  },
+  {
+   "t": 3596,
+   "type": "token",
+   "attempt": 2,
+   "text": "orders"
+  },
+  {
+   "t": 3612,
+   "type": "token",
+   "attempt": 2,
+   "text": "."
+  },
+  {
+   "t": 3630,
+   "type": "token",
+   "attempt": 2,
+   "text": "ordered"
+  },
+  {
+   "t": 3646,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 3669,
+   "type": "token",
+   "attempt": 2,
+   "text": ")"
+  },
+  {
+   "t": 3684,
+   "type": "token",
+   "attempt": 2,
+   "text": " AS"
+  },
+  {
+   "t": 3700,
+   "type": "token",
+   "attempt": 2,
+   "text": " total"
+  },
+  {
+   "t": 3720,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 3744,
+   "type": "token",
+   "attempt": 2,
+   "text": " orders"
+  },
+  {
+   "t": 3760,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 3778,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 3803,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 3820,
+   "type": "token",
+   "attempt": 2,
+   "text": ".quantity"
+  },
+  {
+   "t": 3844,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 3861,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 3884,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 3903,
+   "type": "token",
+   "attempt": 2,
+   "text": " AND"
+  },
+  {
+   "t": 3921,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 3942,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 3967,
+   "type": "token",
+   "attempt": 2,
+   "text": ".product"
+  },
+  {
+   "t": 3991,
+   "type": "token",
+   "attempt": 2,
+   "text": "_id"
+  },
+  {
+   "t": 4011,
+   "type": "token",
+   "attempt": 2,
+   "text": " IN"
+  },
+  {
+   "t": 4046,
+   "type": "token",
+   "attempt": 2,
+   "text": " ("
+  },
+  {
+   "t": 4068,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 4086,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 4106,
+   "type": "token",
+   "attempt": 2,
+   "text": ".id"
+  },
+  {
+   "t": 4124,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 4141,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 4161,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 4183,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 4203,
+   "type": "token",
+   "attempt": 2,
+   "text": ".category"
+  },
+  {
+   "t": 4224,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 4246,
+   "type": "token",
+   "attempt": 2,
+   "text": " '"
+  },
+  {
+   "t": 4261,
+   "type": "token",
+   "attempt": 2,
+   "text": "s"
+  },
+  {
+   "t": 4281,
+   "type": "token",
+   "attempt": 2,
+   "text": "ushi"
+  },
+  {
+   "t": 4297,
+   "type": "token",
+   "attempt": 2,
+   "text": "'"
+  },
+  {
+   "t": 4313,
+   "type": "token",
+   "attempt": 2,
+   "text": " AND"
+  },
+  {
+   "t": 4338,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 4354,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 4371,
+   "type": "token",
+   "attempt": 2,
+   "text": ".quantity"
+  },
+  {
+   "t": 4394,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 4415,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 4431,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 4458,
+   "type": "token",
+   "attempt": 2,
+   "text": ")\","
+  },
+  {
+   "t": 4474,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 4491,
+   "type": "token",
+   "attempt": 2,
+   "text": "sql"
+  },
+  {
+   "t": 4511,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 4525,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 4543,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 4563,
+   "type": "token",
+   "attempt": 2,
+   "text": " SUM"
+  },
+  {
+   "t": 4591,
+   "type": "token",
+   "attempt": 2,
+   "text": "("
+  },
+  {
+   "t": 4615,
+   "type": "token",
+   "attempt": 2,
+   "text": "orders"
+  },
+  {
+   "t": 4646,
+   "type": "token",
+   "attempt": 2,
+   "text": "."
+  },
+  {
+   "t": 4671,
+   "type": "token",
+   "attempt": 2,
+   "text": "ordered"
+  },
+  {
+   "t": 4690,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 4706,
+   "type": "token",
+   "attempt": 2,
+   "text": ")"
+  },
+  {
+   "t": 4722,
+   "type": "token",
+   "attempt": 2,
+   "text": " AS"
+  },
+  {
+   "t": 4741,
+   "type": "token",
+   "attempt": 2,
+   "text": " total"
+  },
+  {
+   "t": 4760,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 4780,
+   "type": "token",
+   "attempt": 2,
+   "text": " orders"
+  },
+  {
+   "t": 4796,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 4816,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 4837,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 4859,
+   "type": "token",
+   "attempt": 2,
+   "text": ".quantity"
+  },
+  {
+   "t": 4878,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 4900,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 4923,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 4942,
+   "type": "token",
+   "attempt": 2,
+   "text": " AND"
+  },
+  {
+   "t": 4959,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 4980,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 5005,
+   "type": "token",
+   "attempt": 2,
+   "text": ".product"
+  },
+  {
+   "t": 5020,
+   "type": "token",
+   "attempt": 2,
+   "text": "_id"
+  },
+  {
+   "t": 5061,
+   "type": "token",
+   "attempt": 2,
+   "text": " IN"
+  },
+  {
+   "t": 5084,
+   "type": "token",
+   "attempt": 2,
+   "text": " ("
+  },
+  {
+   "t": 5101,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 5117,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 5138,
+   "type": "token",
+   "attempt": 2,
+   "text": ".id"
+  },
+  {
+   "t": 5155,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 5170,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 5186,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 5202,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 5218,
+   "type": "token",
+   "attempt": 2,
+   "text": ".category"
+  },
+  {
+   "t": 5233,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 5251,
+   "type": "token",
+   "attempt": 2,
+   "text": " '"
+  },
+  {
+   "t": 5275,
+   "type": "token",
+   "attempt": 2,
+   "text": "s"
+  },
+  {
+   "t": 5306,
+   "type": "token",
+   "attempt": 2,
+   "text": "ushi"
+  },
+  {
+   "t": 5322,
+   "type": "token",
+   "attempt": 2,
+   "text": "'"
+  },
+  {
+   "t": 5350,
+   "type": "token",
+   "attempt": 2,
+   "text": " AND"
+  },
+  {
+   "t": 5370,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 5392,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 5423,
+   "type": "token",
+   "attempt": 2,
+   "text": ".quantity"
+  },
+  {
+   "t": 5441,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 5463,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 5491,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 5513,
+   "type": "token",
+   "attempt": 2,
+   "text": ")"
+  },
+  {
+   "t": 5548,
+   "type": "token",
+   "attempt": 2,
+   "text": " LIMIT"
+  },
+  {
+   "t": 5566,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 5585,
+   "type": "token",
+   "attempt": 2,
+   "text": "5"
+  },
+  {
+   "t": 5614,
+   "type": "token",
+   "attempt": 2,
+   "text": "0"
+  },
+  {
+   "t": 5632,
+   "type": "token",
+   "attempt": 2,
+   "text": "\"}"
+  },
+  {
+   "t": 5650,
+   "type": "sql",
+   "attempt": 2,
+   "sql": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) LIMIT 50",
+   "explain": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)",
+   "raw": "{\"explain\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)\", \"sql\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) LIMIT 50\"}",
+   "ms": 2260
+  },
+  {
+   "t": 5654,
+   "type": "sql_error",
+   "attempt": 2,
+   "error": "no such column: order_items.quantity",
+   "blocked": false
+  },
+  {
+   "t": 5726,
+   "type": "token",
+   "attempt": 3,
+   "text": "{\""
+  },
+  {
+   "t": 5746,
+   "type": "token",
+   "attempt": 3,
+   "text": "explain"
+  },
+  {
+   "t": 5763,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 5778,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 5798,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 5814,
+   "type": "token",
+   "attempt": 3,
+   "text": " SUM"
+  },
+  {
+   "t": 5844,
+   "type": "token",
+   "attempt": 3,
+   "text": "("
+  },
+  {
+   "t": 5860,
+   "type": "token",
+   "attempt": 3,
+   "text": "orders"
+  },
+  {
+   "t": 5876,
+   "type": "token",
+   "attempt": 3,
+   "text": "."
+  },
+  {
+   "t": 5895,
+   "type": "token",
+   "attempt": 3,
+   "text": "ordered"
+  },
+  {
+   "t": 5914,
+   "type": "token",
+   "attempt": 3,
+   "text": "_at"
+  },
+  {
+   "t": 5930,
+   "type": "token",
+   "attempt": 3,
+   "text": ")"
+  },
+  {
+   "t": 5947,
+   "type": "token",
+   "attempt": 3,
+   "text": " AS"
+  },
+  {
+   "t": 5988,
+   "type": "token",
+   "attempt": 3,
+   "text": " total"
+  },
+  {
+   "t": 6011,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 6033,
+   "type": "token",
+   "attempt": 3,
+   "text": " orders"
+  },
+  {
+   "t": 6053,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 6069,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 6088,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 6103,
+   "type": "token",
+   "attempt": 3,
+   "text": ".quantity"
+  },
+  {
+   "t": 6123,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 6140,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 6164,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 6180,
+   "type": "token",
+   "attempt": 3,
+   "text": " AND"
+  },
+  {
+   "t": 6205,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 6225,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 6244,
+   "type": "token",
+   "attempt": 3,
+   "text": ".product"
+  },
+  {
+   "t": 6261,
+   "type": "token",
+   "attempt": 3,
+   "text": "_id"
+  },
+  {
+   "t": 6285,
+   "type": "token",
+   "attempt": 3,
+   "text": " IN"
+  },
+  {
+   "t": 6302,
+   "type": "token",
+   "attempt": 3,
+   "text": " ("
+  },
+  {
+   "t": 6321,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 6348,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 6364,
+   "type": "token",
+   "attempt": 3,
+   "text": ".id"
+  },
+  {
+   "t": 6381,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 6404,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 6428,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 6450,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 6468,
+   "type": "token",
+   "attempt": 3,
+   "text": ".category"
+  },
+  {
+   "t": 6484,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 6500,
+   "type": "token",
+   "attempt": 3,
+   "text": " '"
+  },
+  {
+   "t": 6519,
+   "type": "token",
+   "attempt": 3,
+   "text": "s"
+  },
+  {
+   "t": 6538,
+   "type": "token",
+   "attempt": 3,
+   "text": "ushi"
+  },
+  {
+   "t": 6562,
+   "type": "token",
+   "attempt": 3,
+   "text": "'"
+  },
+  {
+   "t": 6591,
+   "type": "token",
+   "attempt": 3,
+   "text": " AND"
+  },
+  {
+   "t": 6607,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 6624,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 6644,
+   "type": "token",
+   "attempt": 3,
+   "text": ".quantity"
+  },
+  {
+   "t": 6665,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 6704,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 6728,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 6745,
+   "type": "token",
+   "attempt": 3,
+   "text": ")\","
+  },
+  {
+   "t": 6761,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 6779,
+   "type": "token",
+   "attempt": 3,
+   "text": "sql"
+  },
+  {
+   "t": 6796,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 6813,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 6842,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 6859,
+   "type": "token",
+   "attempt": 3,
+   "text": " SUM"
+  },
+  {
+   "t": 6882,
+   "type": "token",
+   "attempt": 3,
+   "text": "("
+  },
+  {
+   "t": 6899,
+   "type": "token",
+   "attempt": 3,
+   "text": "orders"
+  },
+  {
+   "t": 6917,
+   "type": "token",
+   "attempt": 3,
+   "text": "."
+  },
+  {
+   "t": 6937,
+   "type": "token",
+   "attempt": 3,
+   "text": "ordered"
+  },
+  {
+   "t": 6959,
+   "type": "token",
+   "attempt": 3,
+   "text": "_at"
+  },
+  {
+   "t": 6978,
+   "type": "token",
+   "attempt": 3,
+   "text": ")"
+  },
+  {
+   "t": 6997,
+   "type": "token",
+   "attempt": 3,
+   "text": " AS"
+  },
+  {
+   "t": 7022,
+   "type": "token",
+   "attempt": 3,
+   "text": " total"
+  },
+  {
+   "t": 7044,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 7067,
+   "type": "token",
+   "attempt": 3,
+   "text": " orders"
+  },
+  {
+   "t": 7096,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 7130,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 7151,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 7178,
+   "type": "token",
+   "attempt": 3,
+   "text": ".quantity"
+  },
+  {
+   "t": 7203,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 7227,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 7246,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 7266,
+   "type": "token",
+   "attempt": 3,
+   "text": " AND"
+  },
+  {
+   "t": 7283,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 7309,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 7327,
+   "type": "token",
+   "attempt": 3,
+   "text": ".product"
+  },
+  {
+   "t": 7352,
+   "type": "token",
+   "attempt": 3,
+   "text": "_id"
+  },
+  {
+   "t": 7371,
+   "type": "token",
+   "attempt": 3,
+   "text": " IN"
+  },
+  {
+   "t": 7399,
+   "type": "token",
+   "attempt": 3,
+   "text": " ("
+  },
+  {
+   "t": 7421,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 7442,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 7463,
+   "type": "token",
+   "attempt": 3,
+   "text": ".id"
+  },
+  {
+   "t": 7486,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 7505,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 7529,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 7549,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 7569,
+   "type": "token",
+   "attempt": 3,
+   "text": ".category"
+  },
+  {
+   "t": 7588,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 7608,
+   "type": "token",
+   "attempt": 3,
+   "text": " '"
+  },
+  {
+   "t": 7628,
+   "type": "token",
+   "attempt": 3,
+   "text": "s"
+  },
+  {
+   "t": 7646,
+   "type": "token",
+   "attempt": 3,
+   "text": "ushi"
+  },
+  {
+   "t": 7668,
+   "type": "token",
+   "attempt": 3,
+   "text": "'"
+  },
+  {
+   "t": 7687,
+   "type": "token",
+   "attempt": 3,
+   "text": " AND"
+  },
+  {
+   "t": 7708,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 7728,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 7746,
+   "type": "token",
+   "attempt": 3,
+   "text": ".quantity"
+  },
+  {
+   "t": 7767,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 7792,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 7812,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 7830,
+   "type": "token",
+   "attempt": 3,
+   "text": ")"
+  },
+  {
+   "t": 7849,
+   "type": "token",
+   "attempt": 3,
+   "text": " LIMIT"
+  },
+  {
+   "t": 7869,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 7886,
+   "type": "token",
+   "attempt": 3,
+   "text": "5"
+  },
+  {
+   "t": 7903,
+   "type": "token",
+   "attempt": 3,
+   "text": "0"
+  },
+  {
+   "t": 7934,
+   "type": "token",
+   "attempt": 3,
+   "text": "\"}"
+  },
+  {
+   "t": 7961,
+   "type": "sql",
+   "attempt": 3,
+   "sql": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) LIMIT 50",
+   "explain": "SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)",
+   "raw": "{\"explain\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1)\", \"sql\": \"SELECT SUM(orders.ordered_at) AS total FROM orders WHERE order_items.quantity = 1 AND order_items.product_id IN (SELECT products.id FROM products WHERE products.category = 'sushi' AND order_items.quantity = 1) LIMIT 50\"}",
+   "ms": 2307
+  },
+  {
+   "t": 7962,
+   "type": "sql_error",
+   "attempt": 3,
+   "error": "no such column: order_items.quantity",
+   "blocked": false
+  },
+  {
+   "t": 7962,
+   "type": "done",
+   "answer": "I couldn't write a query that works for that question.",
+   "attempts": 3,
+   "ms": 7962
+  }
+ ]
+}

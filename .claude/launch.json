@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["wrangler", "pages", "dev", "dist", "--port", "8788"],
       "port": 8788
+    },
+    {
+      "name": "pages-check",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["wrangler", "pages", "dev", "dist", "--port", "8790"],
+      "port": 8790
     }
   ]
 }

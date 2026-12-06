@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Education Tools: Play With Real AI Models in Your Browser | KevTheDev</title>
+    <meta
+      name="description"
+      content="Interactive lessons that run real AI models in your own browser. Watch how RAG, agents and tool calling actually work, step by step. No sign-up, no API keys, and your questions never leave your device."
+    />
+    <meta name="author" content="Kevin Heidema" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0b0a09" />
+    <link rel="canonical" href="https://kevthedev.site/education/" />
+    <meta property="og:site_name" content="KevTheDev" />
+    <meta property="og:url" content="https://kevthedev.site/education/" />
+    <meta property="og:title" content="See how AI actually works. In your own browser." />
+    <meta property="og:description" content="Interactive lessons with real models. Nothing to install, nothing leaves your device." />
+    <meta property="og:image" content="https://kevthedev.site/img/og.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&family=Caveat:wght@500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="g-nav">
+      <a class="g-logo" href="/" data-back aria-label="KevTheDev home">K</a>
+      <span class="g-crumb">Education tools</span>
+      <a class="g-back" href="/" data-back>Back to the garage <i>→</i></a>
+    </header>
+
+    <main>
+      <!-- Hero ---------------------------------------------------------- -->
+      <section class="g-hero">
+        <p class="eyebrow"><b>KevTheDev</b>Education tools</p>
+        <h1>See how AI<br />actually <em>works.</em></h1>
+        <p class="g-lede">
+          Everyone says "RAG", "agents" and "MCP" like you're supposed to know what they mean. These lessons run a
+          real AI model right here in your browser and show you every step it takes: what it reads, what it
+          searches for, the exact prompt it gets, and what it spits back out.
+        </p>
+        <p class="g-scribble">no slides. you poke it, it does stuff.</p>
+
+        <ol class="g-how">
+          <li>
+            <span>01</span>
+            <h3>Runs on your device</h3>
+            <p>The model runs in your browser. Your questions never leave your computer or phone. No sign-up, no API keys.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Asks before downloading</h3>
+            <p>You see the model size first and click to download it. Once. After that it loads from your browser, even offline.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Works on anything</h3>
+            <p>Weak laptop or old phone? You get a smaller model, or a recorded run you can step through. Never a dead end.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Lessons ------------------------------------------------------- -->
+      <!-- Every lesson runs in the visitor's browser: pure JS, a tokenizer, or a small model
+           (see WEBSITE_TECH_STACK.md). From the local tool set, "Is my server exposed?" is left
+           out (a web page can't check the visitor's own machine) and "Will it fit?" asks for the
+           memory instead of reading it.
+           Each card links to its lesson page (education/<slug>/index.html, src/education/lessons/). -->
+      <section class="h-section" id="reading-documents" aria-labelledby="reading-documents-title">
+        <p class="eyebrow"><b>01</b>Reading documents</p>
+        <h2 id="reading-documents-title">How AI reads <em>your</em> stuff.</h2>
+        <p>An AI can't read a 50-page document in one go. Three ways to get around that, all on the same made-up laptop spec sheet, so you can compare them side by side.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/split-read/">
+              <div>
+                <h3>Split &amp; Read</h3>
+                <p>Cut a document into pieces and have the model read them in order, taking notes until it knows enough to answer.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/rag/">
+              <div>
+                <h3>RAG</h3>
+                <p>Retrieval-Augmented Generation. Turn every chunk into numbers, find the ones closest to your question, and hand only those to the model.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/agentic-rag/">
+              <div>
+                <h3>Agentic RAG</h3>
+                <p>Let the model run its own searches, look at what came back, and decide whether to search again or answer.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="how-models-work" aria-labelledby="how-models-work-title">
+        <p class="eyebrow"><b>02</b>How models work</p>
+        <h2 id="how-models-work-title">What's going on <em>inside.</em></h2>
+        <p>The three ideas everything else is built on. Small enough to run on a phone.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/tokens/">
+              <div>
+                <h3>Tokens</h3>
+                <p>Type anything and watch it get cut into the pieces an AI actually reads. Find out why it struggles to count the r's in "strawberry".</p>
+                <ul class="h-tags"><li>Tiny download</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/next-word/">
+              <div>
+                <h3>Next word</h3>
+                <p>AI writes by guessing the next piece, over and over. See its top guesses and their odds, then pick one yourself.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/context-window/">
+              <div>
+                <h3>Context window</h3>
+                <p>How much the AI can read at once, and what happens to the start of a long chat when it runs out of room.</p>
+                <ul class="h-tags"><li>Tiny download</li><li>Optional small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="talking-to-ai" aria-labelledby="talking-to-ai-title">
+        <p class="eyebrow"><b>03</b>Talking to AI</p>
+        <h2 id="talking-to-ai-title">Ask <em>better.</em></h2>
+        <p>Same model, same question, very different answers.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/better-prompts/">
+              <div>
+                <h3>Better prompts</h3>
+                <p>Run a vague prompt and a clear one side by side and compare what comes back.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/thinking/">
+              <div>
+                <h3>Thinking models</h3>
+                <p>Let the model think out loud before it answers, and read exactly what it was thinking.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="outside-info" aria-labelledby="outside-info-title">
+        <p class="eyebrow"><b>04</b>Reaching outside info</p>
+        <h2 id="outside-info-title">When AI needs <em>more</em> than it knows.</h2>
+        <p>A model only knows what it was trained on. These are the ways it reaches out for the rest. The tools and data are fake and live in the page, so nothing real gets touched.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/tool-calling/">
+              <div>
+                <h3>Tool calling</h3>
+                <p>The model asks, your code runs it. The trick behind every AI that "uses" an app.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/ask-a-database/">
+              <div>
+                <h3>Ask a database</h3>
+                <p>Plain English in, SQL out. A small shop database runs in your browser, so you can see the query and the rows it returns.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/mcp/">
+              <div>
+                <h3>MCP</h3>
+                <p>The Model Context Protocol, the standard way to plug tools into an AI. Three pretend tool servers run in the page so you can watch every message.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="agents" aria-labelledby="agents-title">
+        <p class="eyebrow"><b>05</b>Agents</p>
+        <h2 id="agents-title">When AI starts <em>doing</em> things.</h2>
+        <p>An agent is a model in a loop with tools. Small models make plenty of mistakes here, which makes it easy to see where things go wrong.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/agent-loop/">
+              <div>
+                <h3>The agent loop</h3>
+                <p>Think, act, look at the result, repeat. That's all an agent is.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/team-of-agents/">
+              <div>
+                <h3>Team of agents</h3>
+                <p>Several AIs with different jobs check each other's work. One small model plays every role, one at a time.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/memory/">
+              <div>
+                <h3>Memory</h3>
+                <p>What an AI remembers between chats, where that memory is kept, and why it forgets.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/skills/">
+              <div>
+                <h3>Skills</h3>
+                <p>Instruction files the AI loads only when a task needs them, so it isn't carrying everything all the time.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="trust" aria-labelledby="trust-title">
+        <p class="eyebrow"><b>06</b>Trust &amp; accuracy</p>
+        <h2 id="trust-title">When AI is <em>confidently</em> wrong.</h2>
+        <p>Small models make things up a lot, which makes them perfect for this.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/hallucinations/">
+              <div>
+                <h3>Hallucinations</h3>
+                <p>Ask about things the model can't know and watch it answer anyway.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/check-the-answer/">
+              <div>
+                <h3>Check the answer</h3>
+                <p>Ways to catch the mistakes: ask for sources, check them against the document, ask twice and compare.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="security" aria-labelledby="security-title">
+        <p class="eyebrow"><b>07</b>Security</p>
+        <h2 id="security-title">How AI gets <em>tricked.</em></h2>
+        <p>The attacks are real; the targets here are fake. Nothing in these lessons sends your data anywhere.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/prompt-injection/">
+              <div>
+                <h3>Prompt injection</h3>
+                <p>Hidden instructions in a web page or document the AI reads, and why there's still no complete fix.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/data-leaks/">
+              <div>
+                <h3>Data leaks through links</h3>
+                <p>How one link or image in an AI's answer can carry your data away. Shown safely: the link is displayed, never opened.</p>
+                <ul class="h-tags"><li>No download needed</li><li>Optional small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/guardrails/">
+              <div>
+                <h3>Guardrails</h3>
+                <p>The safety layers around a model, input checks, output checks and the model's own training, and what gets through each one.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/safe-or-risky/">
+              <div>
+                <h3>Safe or risky?</h3>
+                <p>A quick quiz: files and commands an AI agent might want to touch. Which would you let it run?</p>
+                <ul class="h-tags"><li>No download</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="running-ai" aria-labelledby="running-ai-title">
+        <p class="eyebrow"><b>08</b>Running AI at home</p>
+        <h2 id="running-ai-title">Your own AI, on <em>your</em> machine.</h2>
+        <p>What it takes to run a model yourself. (Checking which AI servers are open on your own computer needs a program running on it, not a web page, so that part lives in the instructions guide.)</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/model-size/">
+              <div>
+                <h3>Model size &amp; quantization</h3>
+                <p>What "27B" and "4-bit" mean, and why the models in these lessons are a few hundred MB to a couple of GB instead of 50 GB.</p>
+                <ul class="h-tags"><li>No download</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/will-it-fit/">
+              <div>
+                <h3>Will it fit?</h3>
+                <p>Pick how much memory your computer has and see which models it can run. Plus a check of what this browser can handle right now.</p>
+                <ul class="h-tags"><li>No download</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/local-vs-cloud/">
+              <div>
+                <h3>Local vs cloud</h3>
+                <p>Privacy, cost and speed compared, with a speed test of the model running on your device.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Finish line ---------------------------------------------------- -->
+      <section class="g-finish">
+        <p class="eyebrow">Rather run AI for real?</p>
+        <h2>Put one on your <em>own computer.</em></h2>
+        <p>
+          The step-by-step guide gets an AI model running offline on your Mac or Windows computer, with Claude or
+          ChatGPT doing the setup.
+        </p>
+        <a class="pill" href="/instructions/">See the instructions <i>→</i></a>
+      </section>
+    </main>
+
+    <footer class="g-foot">
+      <p>
+        Made by <a href="/">KevTheDev</a> in BC. Not affiliated with Anthropic, OpenAI or anyone else mentioned here.
+        The models in these lessons are small and run on your device, so expect them to be wrong sometimes. That's
+        part of the lesson.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/guide/hub.js"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+/* Title reveal (title-reveal.js) ----------------------------------------- */
+/* Each word sits in a box that clips top and bottom only (sideways overflow is
+   left alone so the tilt and long words aren't cut). The padding gives
+   descenders room inside the clip without changing the line height. */
+.tw {
+  display: inline-block;
+  vertical-align: top;
+  clip-path: inset(-0.08em -0.6em);
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.tw-i {
+  display: inline-block;
+  transform-origin: 0% 100%;
+  will-change: transform;
+}
+/* One pass of light across the copper words as they land. */
+.tw-i.tw-sheen {
+  background: linear-gradient(100deg, var(--copper) 38%, #ffe2c2 50%, var(--copper) 62%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}

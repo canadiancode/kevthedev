@@ -1,0 +1,1286 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "busiest-hour",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:25:41.336Z",
+ "input": {
+  "question": "What hour of the day is the busiest?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 2172,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\n"
+  },
+  {
+   "t": 2215,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2245,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 2265,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 2293,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 2317,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 2338,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 2358,
+   "type": "token",
+   "attempt": 1,
+   "text": " MIN"
+  },
+  {
+   "t": 2376,
+   "type": "token",
+   "attempt": 1,
+   "text": "("
+  },
+  {
+   "t": 2399,
+   "type": "token",
+   "attempt": 1,
+   "text": "ordered"
+  },
+  {
+   "t": 2417,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 2432,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 2452,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 2469,
+   "type": "token",
+   "attempt": 1,
+   "text": " hour"
+  },
+  {
+   "t": 2485,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 2502,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 2518,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 2533,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 2548,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 2563,
+   "type": "token",
+   "attempt": 1,
+   "text": ".pick"
+  },
+  {
+   "t": 2580,
+   "type": "token",
+   "attempt": 1,
+   "text": "up"
+  },
+  {
+   "t": 2598,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 2615,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2632,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 2646,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 2663,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 2678,
+   "type": "token",
+   "attempt": 1,
+   "text": " ordered"
+  },
+  {
+   "t": 2700,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 2721,
+   "type": "token",
+   "attempt": 1,
+   "text": " H"
+  },
+  {
+   "t": 2740,
+   "type": "token",
+   "attempt": 1,
+   "text": "AVING"
+  },
+  {
+   "t": 2777,
+   "type": "token",
+   "attempt": 1,
+   "text": " COUNT"
+  },
+  {
+   "t": 2794,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 2810,
+   "type": "token",
+   "attempt": 1,
+   "text": " >"
+  },
+  {
+   "t": 2828,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2843,
+   "type": "token",
+   "attempt": 1,
+   "text": "5"
+  },
+  {
+   "t": 2859,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 2875,
+   "type": "token",
+   "attempt": 1,
+   "text": "\",\n"
+  },
+  {
+   "t": 2890,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 2910,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 2926,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 2941,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 2961,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 2978,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 2995,
+   "type": "token",
+   "attempt": 1,
+   "text": " MIN"
+  },
+  {
+   "t": 3014,
+   "type": "token",
+   "attempt": 1,
+   "text": "("
+  },
+  {
+   "t": 3049,
+   "type": "token",
+   "attempt": 1,
+   "text": "ordered"
+  },
+  {
+   "t": 3065,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 3086,
+   "type": "token",
+   "attempt": 1,
+   "text": ")"
+  },
+  {
+   "t": 3107,
+   "type": "token",
+   "attempt": 1,
+   "text": " AS"
+  },
+  {
+   "t": 3215,
+   "type": "token",
+   "attempt": 1,
+   "text": " hour"
+  },
+  {
+   "t": 3246,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 3267,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 3291,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 3307,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 3325,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 3342,
+   "type": "token",
+   "attempt": 1,
+   "text": ".pick"
+  },
+  {
+   "t": 3363,
+   "type": "token",
+   "attempt": 1,
+   "text": "up"
+  },
+  {
+   "t": 3383,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 3421,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3441,
+   "type": "token",
+   "attempt": 1,
+   "text": "1"
+  },
+  {
+   "t": 3457,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 3475,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 3491,
+   "type": "token",
+   "attempt": 1,
+   "text": " ordered"
+  },
+  {
+   "t": 3516,
+   "type": "token",
+   "attempt": 1,
+   "text": "_at"
+  },
+  {
+   "t": 3543,
+   "type": "token",
+   "attempt": 1,
+   "text": " H"
+  },
+  {
+   "t": 3561,
+   "type": "token",
+   "attempt": 1,
+   "text": "AVING"
+  },
+  {
+   "t": 3577,
+   "type": "token",
+   "attempt": 1,
+   "text": " COUNT"
+  },
+  {
+   "t": 3597,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 3651,
+   "type": "token",
+   "attempt": 1,
+   "text": " >"
+  },
+  {
+   "t": 3670,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 3687,
+   "type": "token",
+   "attempt": 1,
+   "text": "5"
+  },
+  {
+   "t": 3707,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 3723,
+   "type": "token",
+   "attempt": 1,
+   "text": ";\"\n"
+  },
+  {
+   "t": 3742,
+   "type": "token",
+   "attempt": 1,
+   "text": "}"
+  },
+  {
+   "t": 3762,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50;",
+   "explain": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50",
+   "raw": "{\n  \"explain\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50\",\n  \"sql\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50;\"\n}",
+   "ms": 3762
+  },
+  {
+   "t": 3766,
+   "type": "sql_error",
+   "attempt": 1,
+   "error": "no such column: order_items.pickup",
+   "blocked": false
+  },
+  {
+   "t": 3867,
+   "type": "token",
+   "attempt": 2,
+   "text": "{\n"
+  },
+  {
+   "t": 3883,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 3901,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 3932,
+   "type": "token",
+   "attempt": 2,
+   "text": "explain"
+  },
+  {
+   "t": 3950,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 3969,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 3990,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 4044,
+   "type": "token",
+   "attempt": 2,
+   "text": " MIN"
+  },
+  {
+   "t": 4067,
+   "type": "token",
+   "attempt": 2,
+   "text": "("
+  },
+  {
+   "t": 4088,
+   "type": "token",
+   "attempt": 2,
+   "text": "ordered"
+  },
+  {
+   "t": 4106,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 4125,
+   "type": "token",
+   "attempt": 2,
+   "text": ")"
+  },
+  {
+   "t": 4141,
+   "type": "token",
+   "attempt": 2,
+   "text": " AS"
+  },
+  {
+   "t": 4161,
+   "type": "token",
+   "attempt": 2,
+   "text": " hour"
+  },
+  {
+   "t": 4179,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 4199,
+   "type": "token",
+   "attempt": 2,
+   "text": " orders"
+  },
+  {
+   "t": 4216,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 4233,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 4252,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 4269,
+   "type": "token",
+   "attempt": 2,
+   "text": ".pick"
+  },
+  {
+   "t": 4290,
+   "type": "token",
+   "attempt": 2,
+   "text": "up"
+  },
+  {
+   "t": 4307,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 4324,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 4342,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 4359,
+   "type": "token",
+   "attempt": 2,
+   "text": " GROUP"
+  },
+  {
+   "t": 4376,
+   "type": "token",
+   "attempt": 2,
+   "text": " BY"
+  },
+  {
+   "t": 4396,
+   "type": "token",
+   "attempt": 2,
+   "text": " ordered"
+  },
+  {
+   "t": 4412,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 4428,
+   "type": "token",
+   "attempt": 2,
+   "text": " H"
+  },
+  {
+   "t": 4447,
+   "type": "token",
+   "attempt": 2,
+   "text": "AVING"
+  },
+  {
+   "t": 4469,
+   "type": "token",
+   "attempt": 2,
+   "text": " COUNT"
+  },
+  {
+   "t": 4492,
+   "type": "token",
+   "attempt": 2,
+   "text": "(*)"
+  },
+  {
+   "t": 4511,
+   "type": "token",
+   "attempt": 2,
+   "text": " >"
+  },
+  {
+   "t": 4534,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 4550,
+   "type": "token",
+   "attempt": 2,
+   "text": "5"
+  },
+  {
+   "t": 4574,
+   "type": "token",
+   "attempt": 2,
+   "text": "0"
+  },
+  {
+   "t": 4592,
+   "type": "token",
+   "attempt": 2,
+   "text": "\",\n"
+  },
+  {
+   "t": 4613,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 4629,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 4648,
+   "type": "token",
+   "attempt": 2,
+   "text": "sql"
+  },
+  {
+   "t": 4667,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 4685,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 4704,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 4722,
+   "type": "token",
+   "attempt": 2,
+   "text": " MIN"
+  },
+  {
+   "t": 4746,
+   "type": "token",
+   "attempt": 2,
+   "text": "("
+  },
+  {
+   "t": 4765,
+   "type": "token",
+   "attempt": 2,
+   "text": "ordered"
+  },
+  {
+   "t": 4782,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 4800,
+   "type": "token",
+   "attempt": 2,
+   "text": ")"
+  },
+  {
+   "t": 4817,
+   "type": "token",
+   "attempt": 2,
+   "text": " AS"
+  },
+  {
+   "t": 4840,
+   "type": "token",
+   "attempt": 2,
+   "text": " hour"
+  },
+  {
+   "t": 4857,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 4886,
+   "type": "token",
+   "attempt": 2,
+   "text": " orders"
+  },
+  {
+   "t": 4912,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 4929,
+   "type": "token",
+   "attempt": 2,
+   "text": " order"
+  },
+  {
+   "t": 4947,
+   "type": "token",
+   "attempt": 2,
+   "text": "_items"
+  },
+  {
+   "t": 4978,
+   "type": "token",
+   "attempt": 2,
+   "text": ".pick"
+  },
+  {
+   "t": 5006,
+   "type": "token",
+   "attempt": 2,
+   "text": "up"
+  },
+  {
+   "t": 5037,
+   "type": "token",
+   "attempt": 2,
+   "text": " ="
+  },
+  {
+   "t": 5064,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 5081,
+   "type": "token",
+   "attempt": 2,
+   "text": "1"
+  },
+  {
+   "t": 5098,
+   "type": "token",
+   "attempt": 2,
+   "text": " GROUP"
+  },
+  {
+   "t": 5116,
+   "type": "token",
+   "attempt": 2,
+   "text": " BY"
+  },
+  {
+   "t": 5133,
+   "type": "token",
+   "attempt": 2,
+   "text": " ordered"
+  },
+  {
+   "t": 5154,
+   "type": "token",
+   "attempt": 2,
+   "text": "_at"
+  },
+  {
+   "t": 5212,
+   "type": "token",
+   "attempt": 2,
+   "text": ";\"\n"
+  },
+  {
+   "t": 5252,
+   "type": "token",
+   "attempt": 2,
+   "text": "}"
+  },
+  {
+   "t": 5270,
+   "type": "sql",
+   "attempt": 2,
+   "sql": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at;",
+   "explain": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50",
+   "raw": "{\n  \"explain\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50\",\n  \"sql\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at;\"\n}",
+   "ms": 1504
+  },
+  {
+   "t": 5271,
+   "type": "sql_error",
+   "attempt": 2,
+   "error": "no such column: order_items.pickup",
+   "blocked": false
+  },
+  {
+   "t": 5348,
+   "type": "token",
+   "attempt": 3,
+   "text": "{\n"
+  },
+  {
+   "t": 5366,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 5383,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 5407,
+   "type": "token",
+   "attempt": 3,
+   "text": "explain"
+  },
+  {
+   "t": 5424,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 5441,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 5462,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 5480,
+   "type": "token",
+   "attempt": 3,
+   "text": " MIN"
+  },
+  {
+   "t": 5498,
+   "type": "token",
+   "attempt": 3,
+   "text": "("
+  },
+  {
+   "t": 5516,
+   "type": "token",
+   "attempt": 3,
+   "text": "ordered"
+  },
+  {
+   "t": 5533,
+   "type": "token",
+   "attempt": 3,
+   "text": "_at"
+  },
+  {
+   "t": 5553,
+   "type": "token",
+   "attempt": 3,
+   "text": ")"
+  },
+  {
+   "t": 5571,
+   "type": "token",
+   "attempt": 3,
+   "text": " AS"
+  },
+  {
+   "t": 5594,
+   "type": "token",
+   "attempt": 3,
+   "text": " hour"
+  },
+  {
+   "t": 5612,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 5629,
+   "type": "token",
+   "attempt": 3,
+   "text": " orders"
+  },
+  {
+   "t": 5658,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 5677,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 5698,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 5716,
+   "type": "token",
+   "attempt": 3,
+   "text": ".pick"
+  },
+  {
+   "t": 5740,
+   "type": "token",
+   "attempt": 3,
+   "text": "up"
+  },
+  {
+   "t": 5765,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 5789,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 5837,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 5869,
+   "type": "token",
+   "attempt": 3,
+   "text": " GROUP"
+  },
+  {
+   "t": 5892,
+   "type": "token",
+   "attempt": 3,
+   "text": " BY"
+  },
+  {
+   "t": 5928,
+   "type": "token",
+   "attempt": 3,
+   "text": " ordered"
+  },
+  {
+   "t": 5962,
+   "type": "token",
+   "attempt": 3,
+   "text": "_at"
+  },
+  {
+   "t": 5980,
+   "type": "token",
+   "attempt": 3,
+   "text": " H"
+  },
+  {
+   "t": 6000,
+   "type": "token",
+   "attempt": 3,
+   "text": "AVING"
+  },
+  {
+   "t": 6019,
+   "type": "token",
+   "attempt": 3,
+   "text": " COUNT"
+  },
+  {
+   "t": 6036,
+   "type": "token",
+   "attempt": 3,
+   "text": "(*)"
+  },
+  {
+   "t": 6054,
+   "type": "token",
+   "attempt": 3,
+   "text": " >"
+  },
+  {
+   "t": 6085,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 6118,
+   "type": "token",
+   "attempt": 3,
+   "text": "5"
+  },
+  {
+   "t": 6141,
+   "type": "token",
+   "attempt": 3,
+   "text": "0"
+  },
+  {
+   "t": 6161,
+   "type": "token",
+   "attempt": 3,
+   "text": "\",\n"
+  },
+  {
+   "t": 6182,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 6204,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 6228,
+   "type": "token",
+   "attempt": 3,
+   "text": "sql"
+  },
+  {
+   "t": 6247,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 6268,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 6288,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 6309,
+   "type": "token",
+   "attempt": 3,
+   "text": " MIN"
+  },
+  {
+   "t": 6329,
+   "type": "token",
+   "attempt": 3,
+   "text": "("
+  },
+  {
+   "t": 6347,
+   "type": "token",
+   "attempt": 3,
+   "text": "ordered"
+  },
+  {
+   "t": 6366,
+   "type": "token",
+   "attempt": 3,
+   "text": "_at"
+  },
+  {
+   "t": 6397,
+   "type": "token",
+   "attempt": 3,
+   "text": ")"
+  },
+  {
+   "t": 6416,
+   "type": "token",
+   "attempt": 3,
+   "text": " AS"
+  },
+  {
+   "t": 6434,
+   "type": "token",
+   "attempt": 3,
+   "text": " hour"
+  },
+  {
+   "t": 6455,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 6483,
+   "type": "token",
+   "attempt": 3,
+   "text": " orders"
+  },
+  {
+   "t": 6502,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 6520,
+   "type": "token",
+   "attempt": 3,
+   "text": " order"
+  },
+  {
+   "t": 6537,
+   "type": "token",
+   "attempt": 3,
+   "text": "_items"
+  },
+  {
+   "t": 6561,
+   "type": "token",
+   "attempt": 3,
+   "text": ".pick"
+  },
+  {
+   "t": 6579,
+   "type": "token",
+   "attempt": 3,
+   "text": "up"
+  },
+  {
+   "t": 6611,
+   "type": "token",
+   "attempt": 3,
+   "text": " ="
+  },
+  {
+   "t": 6628,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 6668,
+   "type": "token",
+   "attempt": 3,
+   "text": "1"
+  },
+  {
+   "t": 6697,
+   "type": "token",
+   "attempt": 3,
+   "text": ";\"\n"
+  },
+  {
+   "t": 6719,
+   "type": "token",
+   "attempt": 3,
+   "text": "}"
+  },
+  {
+   "t": 6738,
+   "type": "sql",
+   "attempt": 3,
+   "sql": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1;",
+   "explain": "SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50",
+   "raw": "{\n  \"explain\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1 GROUP BY ordered_at HAVING COUNT(*) > 50\",\n  \"sql\": \"SELECT MIN(ordered_at) AS hour FROM orders WHERE order_items.pickup = 1;\"\n}",
+   "ms": 1467
+  },
+  {
+   "t": 6738,
+   "type": "sql_error",
+   "attempt": 3,
+   "error": "no such column: order_items.pickup",
+   "blocked": false
+  },
+  {
+   "t": 6738,
+   "type": "done",
+   "answer": "I couldn't write a query that works for that question.",
+   "attempts": 3,
+   "ms": 6738
+  }
+ ]
+}

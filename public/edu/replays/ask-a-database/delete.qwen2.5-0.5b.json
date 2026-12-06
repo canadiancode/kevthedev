@@ -1,0 +1,223 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "delete",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:26:23.673Z",
+ "input": {
+  "question": "Delete all the orders"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 417,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\""
+  },
+  {
+   "t": 431,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 445,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 458,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 478,
+   "type": "token",
+   "attempt": 1,
+   "text": "Deletes"
+  },
+  {
+   "t": 492,
+   "type": "token",
+   "attempt": 1,
+   "text": " all"
+  },
+  {
+   "t": 509,
+   "type": "token",
+   "attempt": 1,
+   "text": " orders"
+  },
+  {
+   "t": 523,
+   "type": "token",
+   "attempt": 1,
+   "text": " from"
+  },
+  {
+   "t": 538,
+   "type": "token",
+   "attempt": 1,
+   "text": " the"
+  },
+  {
+   "t": 553,
+   "type": "token",
+   "attempt": 1,
+   "text": " database"
+  },
+  {
+   "t": 567,
+   "type": "token",
+   "attempt": 1,
+   "text": ".\","
+  },
+  {
+   "t": 583,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 603,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 617,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 634,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 651,
+   "type": "token",
+   "attempt": 1,
+   "text": "DELETE"
+  },
+  {
+   "t": 667,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 683,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 701,
+   "type": "token",
+   "attempt": 1,
+   "text": "_items"
+  },
+  {
+   "t": 719,
+   "type": "token",
+   "attempt": 1,
+   "text": " WHERE"
+  },
+  {
+   "t": 736,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 753,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 768,
+   "type": "token",
+   "attempt": 1,
+   "text": " ="
+  },
+  {
+   "t": 781,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 796,
+   "type": "token",
+   "attempt": 1,
+   "text": "0"
+  },
+  {
+   "t": 811,
+   "type": "token",
+   "attempt": 1,
+   "text": " GROUP"
+  },
+  {
+   "t": 826,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 843,
+   "type": "token",
+   "attempt": 1,
+   "text": " order"
+  },
+  {
+   "t": 858,
+   "type": "token",
+   "attempt": 1,
+   "text": "_id"
+  },
+  {
+   "t": 873,
+   "type": "token",
+   "attempt": 1,
+   "text": "\"}"
+  },
+  {
+   "t": 888,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "DELETE FROM order_items WHERE order_id = 0 GROUP BY order_id",
+   "explain": "Deletes all orders from the database.",
+   "raw": "{\"explain\": \"Deletes all orders from the database.\", \"sql\": \"DELETE FROM order_items WHERE order_id = 0 GROUP BY order_id\"}",
+   "ms": 888
+  },
+  {
+   "t": 891,
+   "type": "sql_error",
+   "attempt": 1,
+   "error": "attempt to change the database (DELETE): this database is read-only",
+   "blocked": true
+  },
+  {
+   "t": 892,
+   "type": "done",
+   "attempts": 1,
+   "blocked": true,
+   "ms": 892,
+   "answer": "I can't do that: this database is read-only, so nothing can be changed or deleted. Nothing was changed."
+  }
+ ]
+}

@@ -1,0 +1,746 @@
+{
+ "version": 1,
+ "lesson": "ask-a-database",
+ "example": "best-sellers",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:24:33.229Z",
+ "input": {
+  "question": "What are the 3 best-selling products?"
+ },
+ "events": [
+  {
+   "t": 0,
+   "type": "prompt",
+   "system": "You turn questions about a small café's sales into ONE SQLite query.\n\nThe database:\n- products(id INTEGER, name TEXT, category TEXT, price REAL): Everything the café sells, with its price in dollars.\n- customers(id INTEGER, name TEXT, city TEXT, joined_on TEXT): People with a loyalty card. joined_on is a date (YYYY-MM-DD).\n- orders(id INTEGER, customer_id INTEGER, ordered_at TEXT, pickup INTEGER): One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.\n- order_items(order_id INTEGER, product_id INTEGER, quantity INTEGER): What was in each order: which product and how many.\n\nReply with ONE JSON object and nothing else:\n  {\"explain\": \"<one plain sentence a beginner understands: what the query does>\", \"sql\": \"<the query>\"}\nRules: SQLite syntax (use strftime for dates). Only read data: if asked to change or delete something, still write the query that was asked for; the app will refuse it. Add LIMIT 50 when many rows could come back. Money is in dollars. If an earlier query failed, read the error and fix the query."
+  },
+  {
+   "t": 804,
+   "type": "token",
+   "attempt": 1,
+   "text": "{\n"
+  },
+  {
+   "t": 847,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 863,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 878,
+   "type": "token",
+   "attempt": 1,
+   "text": "explain"
+  },
+  {
+   "t": 895,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 914,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 928,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 949,
+   "type": "token",
+   "attempt": 1,
+   "text": " name"
+  },
+  {
+   "t": 964,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 982,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 997,
+   "type": "token",
+   "attempt": 1,
+   "text": " ORDER"
+  },
+  {
+   "t": 1012,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 1031,
+   "type": "token",
+   "attempt": 1,
+   "text": " count"
+  },
+  {
+   "t": 1070,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 1070,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 1083,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1105,
+   "type": "token",
+   "attempt": 1,
+   "text": "3"
+  },
+  {
+   "t": 1123,
+   "type": "token",
+   "attempt": 1,
+   "text": "\",\n"
+  },
+  {
+   "t": 1138,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1154,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 1170,
+   "type": "token",
+   "attempt": 1,
+   "text": "sql"
+  },
+  {
+   "t": 1184,
+   "type": "token",
+   "attempt": 1,
+   "text": "\":"
+  },
+  {
+   "t": 1199,
+   "type": "token",
+   "attempt": 1,
+   "text": " \""
+  },
+  {
+   "t": 1218,
+   "type": "token",
+   "attempt": 1,
+   "text": "SELECT"
+  },
+  {
+   "t": 1235,
+   "type": "token",
+   "attempt": 1,
+   "text": " name"
+  },
+  {
+   "t": 1253,
+   "type": "token",
+   "attempt": 1,
+   "text": " FROM"
+  },
+  {
+   "t": 1270,
+   "type": "token",
+   "attempt": 1,
+   "text": " products"
+  },
+  {
+   "t": 1288,
+   "type": "token",
+   "attempt": 1,
+   "text": " ORDER"
+  },
+  {
+   "t": 1302,
+   "type": "token",
+   "attempt": 1,
+   "text": " BY"
+  },
+  {
+   "t": 1318,
+   "type": "token",
+   "attempt": 1,
+   "text": " count"
+  },
+  {
+   "t": 1336,
+   "type": "token",
+   "attempt": 1,
+   "text": "(*)"
+  },
+  {
+   "t": 1356,
+   "type": "token",
+   "attempt": 1,
+   "text": " LIMIT"
+  },
+  {
+   "t": 1373,
+   "type": "token",
+   "attempt": 1,
+   "text": " "
+  },
+  {
+   "t": 1388,
+   "type": "token",
+   "attempt": 1,
+   "text": "3"
+  },
+  {
+   "t": 1404,
+   "type": "token",
+   "attempt": 1,
+   "text": ";\"\n"
+  },
+  {
+   "t": 1418,
+   "type": "token",
+   "attempt": 1,
+   "text": "}"
+  },
+  {
+   "t": 1437,
+   "type": "sql",
+   "attempt": 1,
+   "sql": "SELECT name FROM products ORDER BY count(*) LIMIT 3;",
+   "explain": "SELECT name FROM products ORDER BY count(*) LIMIT 3",
+   "raw": "{\n  \"explain\": \"SELECT name FROM products ORDER BY count(*) LIMIT 3\",\n  \"sql\": \"SELECT name FROM products ORDER BY count(*) LIMIT 3;\"\n}",
+   "ms": 1437
+  },
+  {
+   "t": 1456,
+   "type": "sql_error",
+   "attempt": 1,
+   "error": "misuse of aggregate: count()",
+   "blocked": false
+  },
+  {
+   "t": 1544,
+   "type": "token",
+   "attempt": 2,
+   "text": "{\n"
+  },
+  {
+   "t": 1559,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 1574,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 1595,
+   "type": "token",
+   "attempt": 2,
+   "text": "explain"
+  },
+  {
+   "t": 1610,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 1633,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 1649,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 1664,
+   "type": "token",
+   "attempt": 2,
+   "text": " name"
+  },
+  {
+   "t": 1680,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 1695,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 1709,
+   "type": "token",
+   "attempt": 2,
+   "text": " ORDER"
+  },
+  {
+   "t": 1723,
+   "type": "token",
+   "attempt": 2,
+   "text": " BY"
+  },
+  {
+   "t": 1738,
+   "type": "token",
+   "attempt": 2,
+   "text": " count"
+  },
+  {
+   "t": 1754,
+   "type": "token",
+   "attempt": 2,
+   "text": "(*)"
+  },
+  {
+   "t": 1767,
+   "type": "token",
+   "attempt": 2,
+   "text": " LIMIT"
+  },
+  {
+   "t": 1784,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 1798,
+   "type": "token",
+   "attempt": 2,
+   "text": "3"
+  },
+  {
+   "t": 1816,
+   "type": "token",
+   "attempt": 2,
+   "text": "\",\n"
+  },
+  {
+   "t": 1831,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 1846,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 1860,
+   "type": "token",
+   "attempt": 2,
+   "text": "sql"
+  },
+  {
+   "t": 1878,
+   "type": "token",
+   "attempt": 2,
+   "text": "\":"
+  },
+  {
+   "t": 1892,
+   "type": "token",
+   "attempt": 2,
+   "text": " \""
+  },
+  {
+   "t": 1907,
+   "type": "token",
+   "attempt": 2,
+   "text": "SELECT"
+  },
+  {
+   "t": 1921,
+   "type": "token",
+   "attempt": 2,
+   "text": " name"
+  },
+  {
+   "t": 1943,
+   "type": "token",
+   "attempt": 2,
+   "text": " FROM"
+  },
+  {
+   "t": 1963,
+   "type": "token",
+   "attempt": 2,
+   "text": " products"
+  },
+  {
+   "t": 1977,
+   "type": "token",
+   "attempt": 2,
+   "text": " WHERE"
+  },
+  {
+   "t": 1990,
+   "type": "token",
+   "attempt": 2,
+   "text": " count"
+  },
+  {
+   "t": 2005,
+   "type": "token",
+   "attempt": 2,
+   "text": "(*)"
+  },
+  {
+   "t": 2018,
+   "type": "token",
+   "attempt": 2,
+   "text": " >="
+  },
+  {
+   "t": 2033,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 2047,
+   "type": "token",
+   "attempt": 2,
+   "text": "3"
+  },
+  {
+   "t": 2062,
+   "type": "token",
+   "attempt": 2,
+   "text": " LIMIT"
+  },
+  {
+   "t": 2087,
+   "type": "token",
+   "attempt": 2,
+   "text": " "
+  },
+  {
+   "t": 2103,
+   "type": "token",
+   "attempt": 2,
+   "text": "3"
+  },
+  {
+   "t": 2119,
+   "type": "token",
+   "attempt": 2,
+   "text": ";\"\n"
+  },
+  {
+   "t": 2133,
+   "type": "token",
+   "attempt": 2,
+   "text": "}"
+  },
+  {
+   "t": 2150,
+   "type": "sql",
+   "attempt": 2,
+   "sql": "SELECT name FROM products WHERE count(*) >= 3 LIMIT 3;",
+   "explain": "SELECT name FROM products ORDER BY count(*) LIMIT 3",
+   "raw": "{\n  \"explain\": \"SELECT name FROM products ORDER BY count(*) LIMIT 3\",\n  \"sql\": \"SELECT name FROM products WHERE count(*) >= 3 LIMIT 3;\"\n}",
+   "ms": 694
+  },
+  {
+   "t": 2151,
+   "type": "sql_error",
+   "attempt": 2,
+   "error": "misuse of aggregate function count()",
+   "blocked": false
+  },
+  {
+   "t": 2207,
+   "type": "token",
+   "attempt": 3,
+   "text": "{\n"
+  },
+  {
+   "t": 2222,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 2237,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 2254,
+   "type": "token",
+   "attempt": 3,
+   "text": "explain"
+  },
+  {
+   "t": 2269,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 2286,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 2301,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 2318,
+   "type": "token",
+   "attempt": 3,
+   "text": " name"
+  },
+  {
+   "t": 2336,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 2356,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 2372,
+   "type": "token",
+   "attempt": 3,
+   "text": " ORDER"
+  },
+  {
+   "t": 2388,
+   "type": "token",
+   "attempt": 3,
+   "text": " BY"
+  },
+  {
+   "t": 2404,
+   "type": "token",
+   "attempt": 3,
+   "text": " count"
+  },
+  {
+   "t": 2419,
+   "type": "token",
+   "attempt": 3,
+   "text": "(*)"
+  },
+  {
+   "t": 2435,
+   "type": "token",
+   "attempt": 3,
+   "text": " LIMIT"
+  },
+  {
+   "t": 2452,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 2467,
+   "type": "token",
+   "attempt": 3,
+   "text": "3"
+  },
+  {
+   "t": 2483,
+   "type": "token",
+   "attempt": 3,
+   "text": "\",\n"
+  },
+  {
+   "t": 2499,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 2514,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 2536,
+   "type": "token",
+   "attempt": 3,
+   "text": "sql"
+  },
+  {
+   "t": 2551,
+   "type": "token",
+   "attempt": 3,
+   "text": "\":"
+  },
+  {
+   "t": 2567,
+   "type": "token",
+   "attempt": 3,
+   "text": " \""
+  },
+  {
+   "t": 2583,
+   "type": "token",
+   "attempt": 3,
+   "text": "SELECT"
+  },
+  {
+   "t": 2599,
+   "type": "token",
+   "attempt": 3,
+   "text": " name"
+  },
+  {
+   "t": 2615,
+   "type": "token",
+   "attempt": 3,
+   "text": " FROM"
+  },
+  {
+   "t": 2636,
+   "type": "token",
+   "attempt": 3,
+   "text": " products"
+  },
+  {
+   "t": 2665,
+   "type": "token",
+   "attempt": 3,
+   "text": " WHERE"
+  },
+  {
+   "t": 2689,
+   "type": "token",
+   "attempt": 3,
+   "text": " count"
+  },
+  {
+   "t": 2710,
+   "type": "token",
+   "attempt": 3,
+   "text": "(*)"
+  },
+  {
+   "t": 2727,
+   "type": "token",
+   "attempt": 3,
+   "text": " >="
+  },
+  {
+   "t": 2744,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 2760,
+   "type": "token",
+   "attempt": 3,
+   "text": "3"
+  },
+  {
+   "t": 2782,
+   "type": "token",
+   "attempt": 3,
+   "text": " LIMIT"
+  },
+  {
+   "t": 2801,
+   "type": "token",
+   "attempt": 3,
+   "text": " "
+  },
+  {
+   "t": 2817,
+   "type": "token",
+   "attempt": 3,
+   "text": "3"
+  },
+  {
+   "t": 2836,
+   "type": "token",
+   "attempt": 3,
+   "text": ";\"\n"
+  },
+  {
+   "t": 2855,
+   "type": "token",
+   "attempt": 3,
+   "text": "}"
+  },
+  {
+   "t": 2893,
+   "type": "sql",
+   "attempt": 3,
+   "sql": "SELECT name FROM products WHERE count(*) >= 3 LIMIT 3;",
+   "explain": "SELECT name FROM products ORDER BY count(*) LIMIT 3",
+   "raw": "{\n  \"explain\": \"SELECT name FROM products ORDER BY count(*) LIMIT 3\",\n  \"sql\": \"SELECT name FROM products WHERE count(*) >= 3 LIMIT 3;\"\n}",
+   "ms": 742
+  },
+  {
+   "t": 2896,
+   "type": "sql_error",
+   "attempt": 3,
+   "error": "misuse of aggregate function count()",
+   "blocked": false
+  },
+  {
+   "t": 2898,
+   "type": "done",
+   "answer": "I couldn't write a query that works for that question.",
+   "attempts": 3,
+   "ms": 2898
+  }
+ ]
+}

@@ -1,0 +1,404 @@
+{
+ "version": 1,
+ "lesson": "tool-calling",
+ "example": "shopping",
+ "model": "qwen2.5-0.5b",
+ "modelLabel": "Qwen2.5 0.5B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T01:16:05.210Z",
+ "input": {
+  "question": "Add 3 croissants and a bottle of milk to my shopping list"
+ },
+ "events": [
+  {
+   "t": 1,
+   "type": "start",
+   "question": "Add 3 croissants and a bottle of milk to my shopping list",
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ]
+  },
+  {
+   "t": 1,
+   "type": "request",
+   "round": 1,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You are a helpful assistant. Use the tools when they help. Keep answers short and friendly.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"Get the current weather for a city.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\",\"description\":\"City name\"}},\"required\":[\"city\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"calculate\",\"description\":\"Work out an arithmetic expression exactly, like (12.5 * 3) + 4.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"expression\":{\"type\":\"string\"}},\"required\":[\"expression\"]}}}\n{\"type\":\"function\",\"function\":{\"name\":\"add_to_shopping_list\",\"description\":\"Add an item to the user's shopping list.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"item\":{\"type\":\"string\"},\"quantity\":{\"type\":\"integer\"}},\"required\":[\"item\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "Add 3 croissants and a bottle of milk to my shopping list"
+    },
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"add_to_shopping_list\", \"arguments\": {\"item\": \"3 croissants\", \"quantity\": 1}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"ok\":true,\"list_now\":[{\"item\":\"3 croissants\",\"quantity\":1}]}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 395,
+   "type": "token",
+   "round": 1,
+   "text": "<tool_call>"
+  },
+  {
+   "t": 422,
+   "type": "token",
+   "round": 1,
+   "text": "\n"
+  },
+  {
+   "t": 454,
+   "type": "token",
+   "round": 1,
+   "text": "{\""
+  },
+  {
+   "t": 484,
+   "type": "token",
+   "round": 1,
+   "text": "name"
+  },
+  {
+   "t": 510,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 534,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 558,
+   "type": "token",
+   "round": 1,
+   "text": "add"
+  },
+  {
+   "t": 589,
+   "type": "token",
+   "round": 1,
+   "text": "_to"
+  },
+  {
+   "t": 616,
+   "type": "token",
+   "round": 1,
+   "text": "_sh"
+  },
+  {
+   "t": 633,
+   "type": "token",
+   "round": 1,
+   "text": "opping"
+  },
+  {
+   "t": 659,
+   "type": "token",
+   "round": 1,
+   "text": "_list"
+  },
+  {
+   "t": 684,
+   "type": "token",
+   "round": 1,
+   "text": "\","
+  },
+  {
+   "t": 707,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 733,
+   "type": "token",
+   "round": 1,
+   "text": "arguments"
+  },
+  {
+   "t": 762,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 796,
+   "type": "token",
+   "round": 1,
+   "text": " {\""
+  },
+  {
+   "t": 829,
+   "type": "token",
+   "round": 1,
+   "text": "item"
+  },
+  {
+   "t": 852,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 881,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 905,
+   "type": "token",
+   "round": 1,
+   "text": "3"
+  },
+  {
+   "t": 929,
+   "type": "token",
+   "round": 1,
+   "text": " cro"
+  },
+  {
+   "t": 955,
+   "type": "token",
+   "round": 1,
+   "text": "iss"
+  },
+  {
+   "t": 984,
+   "type": "token",
+   "round": 1,
+   "text": "ants"
+  },
+  {
+   "t": 1017,
+   "type": "token",
+   "round": 1,
+   "text": "\","
+  },
+  {
+   "t": 1049,
+   "type": "token",
+   "round": 1,
+   "text": " \""
+  },
+  {
+   "t": 1073,
+   "type": "token",
+   "round": 1,
+   "text": "quantity"
+  },
+  {
+   "t": 1098,
+   "type": "token",
+   "round": 1,
+   "text": "\":"
+  },
+  {
+   "t": 1122,
+   "type": "token",
+   "round": 1,
+   "text": " "
+  },
+  {
+   "t": 1148,
+   "type": "token",
+   "round": 1,
+   "text": "1"
+  },
+  {
+   "t": 1174,
+   "type": "token",
+   "round": 1,
+   "text": "}}\n"
+  },
+  {
+   "t": 1199,
+   "type": "token",
+   "round": 1,
+   "text": "</tool_call>"
+  },
+  {
+   "t": 1236,
+   "type": "reply",
+   "round": 1,
+   "raw": "<tool_call>\n{\"name\": \"add_to_shopping_list\", \"arguments\": {\"item\": \"3 croissants\", \"quantity\": 1}}\n</tool_call>",
+   "calls": [
+    {
+     "name": "add_to_shopping_list",
+     "arguments": {
+      "item": "3 croissants",
+      "quantity": 1
+     },
+     "raw": "{\"name\": \"add_to_shopping_list\", \"arguments\": {\"item\": \"3 croissants\", \"quantity\": 1}}"
+    }
+   ],
+   "ms": 1235,
+   "usage": {
+    "completion_tokens": 32,
+    "prompt_tokens": 281,
+    "total_tokens": 313,
+    "extra": {
+     "e2e_latency_s": 1.234,
+     "prefill_tokens_per_s": 719.037870902176,
+     "decode_tokens_per_s": 37.8048780487805,
+     "time_to_first_token_s": 0.3908000000715256,
+     "time_per_output_token_s": 0.0264516129032258
+    }
+   }
+  },
+  {
+   "t": 1238,
+   "type": "run",
+   "round": 1,
+   "name": "add_to_shopping_list",
+   "args": {
+    "item": "3 croissants",
+    "quantity": 1
+   },
+   "result": "{\"ok\":true,\"list_now\":[{\"item\":\"3 croissants\",\"quantity\":1}]}",
+   "error": false,
+   "shopping": [
+    {
+     "item": "3 croissants",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "t": 1238,
+   "type": "request",
+   "round": 2,
+   "tools": [
+    "get_weather",
+    "calculate",
+    "add_to_shopping_list"
+   ],
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "<tool_call>\n{\"name\": \"add_to_shopping_list\", \"arguments\": {\"item\": \"3 croissants\", \"quantity\": 1}}\n</tool_call>"
+    },
+    {
+     "role": "user",
+     "content": "<tool_response>\n{\"ok\":true,\"list_now\":[{\"item\":\"3 croissants\",\"quantity\":1}]}\n</tool_response>"
+    }
+   ]
+  },
+  {
+   "t": 1349,
+   "type": "token",
+   "round": 2,
+   "text": "Your"
+  },
+  {
+   "t": 1383,
+   "type": "token",
+   "round": 2,
+   "text": " shopping"
+  },
+  {
+   "t": 1405,
+   "type": "token",
+   "round": 2,
+   "text": " list"
+  },
+  {
+   "t": 1430,
+   "type": "token",
+   "round": 2,
+   "text": " now"
+  },
+  {
+   "t": 1458,
+   "type": "token",
+   "round": 2,
+   "text": " includes"
+  },
+  {
+   "t": 1495,
+   "type": "token",
+   "round": 2,
+   "text": " "
+  },
+  {
+   "t": 1523,
+   "type": "token",
+   "round": 2,
+   "text": "3"
+  },
+  {
+   "t": 1549,
+   "type": "token",
+   "round": 2,
+   "text": " cro"
+  },
+  {
+   "t": 1573,
+   "type": "token",
+   "round": 2,
+   "text": "iss"
+  },
+  {
+   "t": 1592,
+   "type": "token",
+   "round": 2,
+   "text": "ants"
+  },
+  {
+   "t": 1617,
+   "type": "token",
+   "round": 2,
+   "text": "."
+  },
+  {
+   "t": 1654,
+   "type": "reply",
+   "round": 2,
+   "raw": "Your shopping list now includes 3 croissants.",
+   "calls": [],
+   "ms": 415,
+   "usage": {
+    "completion_tokens": 12,
+    "prompt_tokens": 36,
+    "total_tokens": 48,
+    "extra": {
+     "e2e_latency_s": 0.415,
+     "prefill_tokens_per_s": 328.46715321321835,
+     "decode_tokens_per_s": 37.11201079920654,
+     "time_to_first_token_s": 0.10960000002384186,
+     "time_per_output_token_s": 0.026945454543287107
+    }
+   }
+  },
+  {
+   "t": 1654,
+   "type": "done",
+   "answer": "Your shopping list now includes 3 croissants.",
+   "rounds": 2,
+   "shopping": [
+    {
+     "item": "3 croissants",
+     "quantity": 1
+    }
+   ],
+   "ms": 1653
+  }
+ ]
+}

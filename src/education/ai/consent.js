@@ -1,0 +1,237 @@
+/* The ask-before-download card. Nothing downloads until the visitor clicks.
+   One card handles the chat model, the search model and tokenizers, so every lesson asks the same way.
+
+   const card = consentCard({ kind: 'model', replay: true, onReady: (info) => ..., onReplay: () => ... })
+   main.append(card.el)
+
+   States: ask -> downloading (progress + cancel) -> ready (status line + delete button)
+           ask -> replay (visitor chose the recorded run)       error -> message + retry / replay */
+
+import { h, button, progressBar } from '../ui.js'
+import { detect, setTierOverride } from './capabilities.js'
+import { TIERS, TIER_ORDER, EMBEDDER, TOKENIZERS, DEFAULT_TOKENIZER, resolveChatModel, formatMB, sourceInfo } from './models.config.js'
+import * as llm from './llm.js'
+import * as embed from './embed.js'
+import * as tok from './tokenizer.js'
+
+export const PRIVACY_LINE =
+  'Your text stays on your device. The model files come from Hugging Face, so they see that you downloaded them.'
+
+/**
+ * @param {object} o
+ * @param {'model'|'embedder'|'tokenizer'} o.kind what to load
+ * @param {string} [o.target='auto'] model only: 'auto' (device tier) or a model key like 'qwen3-0.6b'
+ * @param {string} [o.tokenizer] tokenizer only: key of TOKENIZERS
+ * @param {number} [o.contextWindow] model only
+ * @param {boolean} [o.replay=false] does this lesson have recorded runs? Shows "Use recorded run instead".
+ * @param {boolean} [o.autoLoadCached] load straight away if already downloaded (default: true, except chat models)
+ * @param {string} [o.title] heading on the card
+ * @param {(info:object)=>void} [o.onReady] loaded and ready to use
+ * @param {()=>void} [o.onReplay] visitor chose the recorded run (or live isn't possible)
+ * @param {(err:Error)=>void} [o.onError] load failed (err.kind: 'oom' | 'device-lost' | 'no-webgpu' | ...)
+ * @param {()=>void} [o.onDeleted] downloaded files were deleted
+ * @returns {{el:HTMLElement, start:()=>Promise<void>, info:()=>object|null}}
+ */
+export function consentCard(o) {
+  const opts = { target: 'auto', replay: false, autoLoadCached: o.kind !== 'model', ...o }
+  const el = h('section', { class: 'e-consent', 'aria-live': 'polite' })
+  const set = (...kids) => el.replaceChildren(...kids.filter(Boolean)) // skip optional (null) parts
+  let info = null
+  let ctrl = null
+  let caps = null
+  let target = opts.target
+
+  const what = () => {
+    if (opts.kind === 'embedder') return { name: EMBEDDER.label, mb: EMBEDDER.downloadMB, kindText: 'search model' }
+    if (opts.kind === 'tokenizer') {
+      const t = TOKENIZERS[opts.tokenizer || DEFAULT_TOKENIZER]
+      return { name: t.label, mb: t.downloadMB, kindText: 'tokenizer' }
+    }
+    const m = resolveChatModel(target === 'auto' ? caps.tier : target, { f16: caps.f16 })
+    return { name: m.label, mb: m.downloadMB, kindText: 'AI model', model: m }
+  }
+  const src = () => (opts.kind === 'model' ? sourceInfo('model', what().model) : sourceInfo(opts.kind, opts.tokenizer))
+  const isCached = () =>
+    opts.kind === 'embedder' ? embed.isCached() : opts.kind === 'tokenizer' ? tok.isCached(opts.tokenizer) : llm.isCached(target)
+
+  async function init() {
+    caps = await detect()
+    if (opts.kind === 'model' && !caps.webgpu) return showNoGpu()
+    const cached = await isCached()
+    if (cached && opts.autoLoadCached) return start()
+    showAsk(cached)
+  }
+
+  function replayBtn(label = 'Use the recorded run instead') {
+    return opts.replay && opts.onReplay ? button(label, { variant: 'ghost', onClick: () => { showReplay(); opts.onReplay() } }) : null
+  }
+
+  function showNoGpu() {
+    el.className = 'e-consent is-muted'
+    set(
+      h('h3', { text: "Live mode isn't available here" }),
+      h('p', { text: `${caps.reason} Recent Chrome, Edge, Safari or Firefox on a laptop or desktop can usually run it.` }),
+      opts.replay ? null : h('p', { class: 'e-consent-small', text: "A recorded run isn't available for this lesson yet." }),
+      h('div', { class: 'e-consent-actions' }, replayBtn('Watch the recorded run')),
+    )
+    if (opts.replay) opts.onReplay?.()
+  }
+
+  function showAsk(cached) {
+    const w = what()
+    el.className = 'e-consent'
+    const tierSelect = opts.kind === 'model' && target === 'auto' ? tierPicker() : null
+    set(
+      h('h3', { text: opts.title || (opts.kind === 'model' ? 'Run it live in your browser' : `Download the ${w.kindText}`) }),
+      h('p', { class: 'e-consent-what' },
+        h('b', { text: w.name }),
+        cached ? ' is already downloaded. It loads from your browser in a few seconds.' : ` · about ${formatMB(w.mb)}, downloaded once. It stays in your browser and works offline afterwards.`),
+      tierSelect,
+      sourceBlock(src()),
+      h('p', { class: 'e-consent-small', text: PRIVACY_LINE }),
+      h('div', { class: 'e-consent-actions' },
+        button(cached ? 'Load it' : `Download ${formatMB(w.mb)}`, { onClick: start }),
+        replayBtn(),
+        cached ? deleteBtn() : null),
+    )
+  }
+
+  function tierPicker() {
+    const sel = h('select', { class: 'e-select', 'aria-label': 'Model size' })
+    for (const t of TIER_ORDER) {
+      const m = resolveChatModel(t, { f16: caps.f16 })
+      const o = h('option', { value: t, text: `${TIERS[t].label}: ${m.label}, ${formatMB(m.downloadMB)}${t === 'light' ? ' (default)' : t === caps.autoTier ? ' (this device can handle it)' : ''}` })
+      if (t === caps.tier) o.selected = true
+      sel.append(o)
+    }
+    sel.addEventListener('change', async () => {
+      setTierOverride(sel.value === 'light' ? null : sel.value)
+      showAsk(await isCached())
+    })
+    return h('label', { class: 'e-consent-tier' }, h('span', { text: 'Model size' }), sel)
+  }
+
+  async function start() {
+    const w = what()
+    ctrl = new AbortController()
+    const bar = progressBar()
+    const status = h('p', { class: 'e-consent-small', text: 'Starting…' })
+    el.className = 'e-consent is-busy'
+    set(
+      h('h3', { text: `Loading ${w.name}` }),
+      bar.el,
+      status,
+      h('div', { class: 'e-consent-actions' }, button('Cancel', { variant: 'ghost', onClick: () => ctrl.abort() })),
+    )
+    const onProgress = (p) => {
+      bar.set(p.progress || 0)
+      if (p.total) status.textContent = `${formatMB(p.loaded / 1e6)} of ${formatMB(p.total / 1e6)}`
+      else if (p.text) status.textContent = p.text.replace(/\[.*?\]\s*/g, '').slice(0, 140)
+    }
+    try {
+      if (opts.kind === 'embedder') info = await embed.load({ onProgress, signal: ctrl.signal })
+      else if (opts.kind === 'tokenizer') info = await tok.load(opts.tokenizer, { onProgress, signal: ctrl.signal })
+      else info = await llm.load(target, { onProgress, signal: ctrl.signal, contextWindow: opts.contextWindow })
+      info = { ...info, name: w.name, kind: opts.kind }
+      await showReady()
+      opts.onReady?.(info)
+    } catch (err) {
+      if (err.kind === 'aborted') return showAsk(false)
+      showError(err)
+      opts.onError?.(err)
+    }
+  }
+
+  async function showReady() {
+    el.className = 'e-consent is-ready'
+    const used = await storageUsed()
+    set(
+      h('p', { class: 'e-consent-line' },
+        h('span', { class: 'e-consent-ok', 'aria-hidden': 'true', text: '✓' }),
+        h('b', { text: info.name }),
+        info.fromCache ? ' loaded from your browser.' : ' downloaded and ready. It runs on your device.',
+        used ? h('span', { class: 'e-consent-small', text: ` Browser storage used by this site: ${used}.` }) : null,
+        h('span', { class: 'e-consent-small' }, ' Source: ', link(src().links[0].label.replace(/ \(.*$/, ''), src().links[0].href))),
+      h('div', { class: 'e-consent-actions' }, deleteBtn()),
+    )
+  }
+
+  function showReplay() {
+    el.className = 'e-consent is-muted'
+    set(
+      h('p', { class: 'e-consent-line', text: 'Showing recorded runs. Nothing was downloaded.' }),
+      h('div', { class: 'e-consent-actions' }, button('Run it live instead', { variant: 'ghost', small: true, onClick: init })),
+    )
+  }
+
+  function showError(err) {
+    el.className = 'e-consent is-error'
+    const text = (opts.kind === 'model' && llm.ERROR_TEXT[err.kind]) || 'Loading failed.'
+    set(
+      h('h3', { text: "That didn't work" }),
+      h('p', { text: opts.replay ? text : text.replace(/,? so here is a recorded run instead\.?/, '.') }),
+      h('details', { class: 'e-details' }, h('summary', { text: 'Details' }), h('pre', { class: 'e-code-pre', text: `${err.name || 'Error'}: ${err.message}` })),
+      h('div', { class: 'e-consent-actions' }, button('Try again', { onClick: start }), replayBtn('Watch the recorded run'), deleteBtn()),
+    )
+  }
+
+  function deleteBtn() {
+    const label = opts.kind === 'model' ? 'Delete downloaded models' : `Delete downloaded ${what().kindText}`
+    return button(label, {
+      variant: 'quiet',
+      small: true,
+      onClick: async () => {
+        if (opts.kind === 'embedder') await embed.deleteDownloaded()
+        else if (opts.kind === 'tokenizer') await tok.deleteDownloaded(opts.tokenizer)
+        else await llm.deleteDownloaded()
+        info = null
+        opts.onDeleted?.()
+        showAsk(false)
+      },
+    })
+  }
+
+  // A crash or out-of-memory drops the model: put the card back to "load it" instead of "ready".
+  if (opts.kind === 'model') {
+    llm.events.addEventListener('unloaded', async () => {
+      if (!info || !el.isConnected) return
+      info = null
+      showAsk(await isCached())
+    })
+  }
+
+  init()
+  return { el, start, info: () => info, stop: () => ctrl?.abort() }
+}
+
+const link = (label, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer', text: label })
+
+/** Where the files come from: what it is, the exact repo, the original, the license, and every file. */
+function sourceBlock(src) {
+  const lines = [
+    h('p', { class: 'e-consent-src' },
+      h('b', { text: 'What this is: ' }), src.what, '. ', src.note, ' License: ', src.license, '.'),
+    h('p', { class: 'e-consent-src' },
+      h('b', { text: 'Source: ' }),
+      ...src.links.flatMap((l, i) => [i ? ' · ' : '', link(l.label, l.href)])),
+  ]
+  const r = src.runtime
+  const more = h('details', { class: 'e-details e-consent-files' },
+    h('summary', { text: 'Exactly what gets downloaded' }),
+    h('ul', {},
+      ...src.files.map((f) => h('li', { text: f })),
+      h('li', {}, `${r.what}: ${r.from} (`, link(r.project.replace('https://', ''), r.project),
+        r.files ? ', ' : '', r.files ? link(r.files.replace('https://', ''), r.files) : '', `). License: ${r.license}. Served from ${r.servedFrom}.`),
+      h('li', { text: `Servers contacted for the download: ${src.hosts}, plus this site. Nothing you type is sent to any of them.` })))
+  return h('div', { class: 'e-consent-source' }, ...lines, more)
+}
+
+async function storageUsed() {
+  try {
+    const { usage } = await navigator.storage.estimate()
+    return usage ? formatMB(usage / 1e6) : ''
+  } catch {
+    return ''
+  }
+}
+
