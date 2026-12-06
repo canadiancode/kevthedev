@@ -12,9 +12,10 @@
 #   'wasm-unsafe-eval'  lets WebAssembly run (ONNX Runtime, WebLLM). Not 'unsafe-eval'.
 #   worker-src blob:    the models run in Web Workers.
 #   connect-src         model files download from Hugging Face (huggingface.co redirects to *.hf.co storage).
+#   cloudflareinsights  Cloudflare Web Analytics (cookie-free visit counts), which Cloudflare adds to every page.
 # ONNX Runtime's .wasm (/ort/) and WebLLM's model libraries (/webllm/) are served from this site.
 /education/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
