@@ -65,6 +65,7 @@
             <p>Weak laptop or old phone? You get a smaller model, or a recorded run you can step through. Never a dead end.</p>
           </li>
         </ol>
+        <p class="h-safe-link"><a href="#safety">How these lessons keep you safe <i>↓</i></a></p>
       </section>
 
       <!-- Lessons ------------------------------------------------------- -->
@@ -385,6 +386,67 @@
             </a>
           </li>
         </ul>
+      </section>
+
+      <!-- Safety ---------------------------------------------------------- -->
+      <!-- What protects visitors while they try the models. Keep in step with src/education/README.md
+           (rules + "Before changing a pinned model or runtime version") and public/_headers. -->
+      <section class="h-section s-safety" id="safety" aria-labelledby="safety-title">
+        <div class="s-panel">
+          <div class="s-head">
+            <div>
+              <p class="eyebrow">Safety</p>
+              <h2 id="safety-title">A safe place to <em>poke</em> at AI.</h2>
+              <p>Real models, real answers, but nothing here can reach your files, your accounts or the internet on its own. Here's what keeps it that way, on every lesson.</p>
+            </div>
+            <p class="s-stamp" aria-hidden="true"><span>6</span>safeguards<br />always on</p>
+          </div>
+          <ul class="s-list">
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>Nothing leaves your device</h3>
+                <p>The models run inside your browser. What you type is never sent anywhere: no sign-up, no API keys, no chat logs on a server. The only thing this site counts is visits, without cookies.</p>
+              </div>
+            </li>
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>Official models, fingerprint-checked</h3>
+                <p>Every model comes straight from its maker's own repository (Qwen, BAAI), locked to one exact version. Your browser checks each file's SHA-256 fingerprint before it runs, and deletes any file that doesn't match.</p>
+              </div>
+            </li>
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>AI answers stay plain text</h3>
+                <p>Whatever a model writes is shown as text, never run as code. Links and images it makes up aren't clickable and are never loaded, so an answer can't quietly send your data somewhere. Your browser enforces this, not just the page.</p>
+              </div>
+            </li>
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>A filter on harmful answers</h3>
+                <p>A simple check (not another AI) looks at your message and the model's answer for slurs, sexual content, self-harm and threats, and hides anything that trips it. Every answer is labelled as written by a small AI model, not by me.</p>
+              </div>
+            </li>
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>Pretend tools only</h3>
+                <p>When a lesson lets the AI "send an email", "check a price" or "query a database", it's a simulation. Every request is checked in code, the café database is read-only, and nothing touches a real inbox, file or website.</p>
+              </div>
+            </li>
+            <li>
+              <span class="s-check" aria-hidden="true"></span>
+              <div>
+                <h3>A locked-down page</h3>
+                <p>These pages may only talk to this site and Hugging Face (for the model files). Camera, microphone and location are switched off, other sites can't embed or reach into the page, and all the app code is served from this site at fixed versions.</p>
+              </div>
+            </li>
+          </ul>
+          <p class="s-note">Spotted something that slipped through? <a href="/#contact">Let me know</a>.</p>
+        </div>
       </section>
 
       <!-- Finish line ---------------------------------------------------- -->
