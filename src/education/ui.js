@@ -323,7 +323,7 @@ export function chatBubble(role, text = '', { name = '', meta = '', ai = role ==
 
 // ---------------------------------------------------------------- Model output
 
-export const AI_LABEL = 'Written by a small AI model on your device, not by Kevin.'
+export const AI_LABEL = 'Written by a small AI model on your device.'
 
 /** The small tag under every free-text model answer. */
 export function aiLabel(text = AI_LABEL) {
