@@ -1,9 +1,9 @@
 /* Lesson: RAG (Retrieval-Augmented Generation). Ported from Abliterated/webui (education.py ask()/build_index()
    and the RAG part of static/education.js). Every stage runs in the browser:
      1. chunk the spec sheet (plain JS, works with nothing downloaded)
-     2. embed every chunk with bge-small (search model, ~34 MB, WASM)
+     2. embed every chunk with bge-small (search model, ~133 MB, WASM)
      3. embed the question (with bge's query prefix)  4. rank by cosine similarity, keep the top k
-     5. paste the chunks into a fixed template          6. stream the chat model's answer (WebLLM)
+     5. paste the chunks into a fixed template          6. stream the chat model's answer (wllama)
    Example questions play a recorded run when the models aren't loaded. */
 
 import { mountLesson } from '../shell.js'

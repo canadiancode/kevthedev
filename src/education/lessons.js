@@ -2,7 +2,7 @@
    needs: what the lesson downloads to run live.
      'none'      pure JavaScript, nothing to download
      'tokenizer' a tokenizer file (a few MB)
-     'embedder'  the search model (about 34 MB), no chat model
+     'embedder'  the search model (about 133 MB), no chat model
      'model'     a chat model (290 MB to 2.3 GB; Light by default) */
 
 export const GROUPS = [

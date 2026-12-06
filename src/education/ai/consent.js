@@ -143,7 +143,7 @@ export function consentCard(o) {
       h('div', { class: 'e-consent-actions' }, button('Cancel', { variant: 'ghost', onClick: () => ctrl.abort() })),
     )
     // A ticking clock and, after a while, a reassuring line: the page is visibly alive even when the
-    // download hasn't reported anything yet (WebLLM starting) or is done but the GPU is still compiling.
+    // download hasn't reported anything yet (the runtime starting) or is done but the GPU is still compiling.
     const t0 = performance.now()
     const tick = setInterval(() => {
       const s = Math.round((performance.now() - t0) / 1000)

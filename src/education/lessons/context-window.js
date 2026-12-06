@@ -22,7 +22,7 @@ const QUESTION = 'What is the Wi-Fi password at the lake cabin?'
 const SYSTEM = "Answer from the chat above. Be brief. If the chat does not mention it, say that you can't find it."
 const WRAP = 5 // tokens the chat format adds around every message: <|im_start|>user\n … <|im_end|>\n
 const RESERVE = 100 // room kept free for the question and the answer
-const MODEL_MAX = 32768 // what Qwen2.5, Qwen3 and Gemma 3 1B were trained to handle
+const MODEL_MAX = 32768 // what the Qwen3 models were trained to handle
 
 /** Ready-made settings. These are also the names of the recorded runs. */
 const PRESETS = [

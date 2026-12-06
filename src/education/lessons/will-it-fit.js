@@ -248,7 +248,7 @@ async function drawBrowser() {
     ...row('WebGPU', caps.webgpu ? 'Yes' : 'No', caps.webgpu ? 'The graphics chip can run the lesson models.' : caps.reason),
     ...(caps.webgpu ? [
       ...row('Graphics chip', caps.adapter || 'Not shared by this browser', 'Browsers often give only a vague name, on purpose.'),
-      ...row('16-bit math (shader-f16)', caps.f16 ? 'Yes' : 'No', caps.f16 ? 'Lets the models use the smaller, faster f16 build.' : 'The models use the f32 build instead: nearly the same answers, a bit more memory.'),
+      ...row('16-bit math (shader-f16)', caps.f16 ? 'Yes' : 'No', caps.f16 ? 'Lets the graphics chip do some of the maths in 16-bit, which is faster.' : 'The maths runs in 32-bit instead: the same answers, a bit slower.'),
       ...row('Biggest single GPU block', caps.maxBufferMB ? formatMB(caps.maxBufferMB) : 'Unknown', 'The largest piece of graphics memory one part of a model may use. Not your total memory.'),
     ] : []),
     ...row('Memory it reports', caps.deviceMemory != null ? `${caps.deviceMemory} GB` : 'Not reported',

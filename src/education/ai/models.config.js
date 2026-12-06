@@ -1,78 +1,64 @@
 /* Single source of truth for every model the lessons can download.
-   Chat model IDs were checked against prebuiltAppConfig.model_list of @mlc-ai/web-llm 0.2.89
-   (modelVersion v0_2_87/base). Download sizes are the sum of the files in each Hugging Face repo.
-   If you upgrade web-llm: re-check the IDs, and re-copy the model libraries into public/webllm/
-   from https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/<modelVersion>/
 
-   Every Hugging Face download is pinned to one exact commit (rev), so visitors get exactly the files
-   that were checked, even if a repo changes later. To move to a newer upload: check the repo's new
-   commit, update rev here, and re-test.
+   Every model file comes straight from its maker's own Hugging Face repository (Qwen/…, BAAI/…),
+   never from a third-party conversion. The chat models are the GGUF files the Qwen team publishes
+   itself, run in the browser by wllama (llama.cpp compiled to WebAssembly, with WebGPU).
 
-   Every chat model's compiled WebGPU library (model_lib) is served from this site (public/webllm/),
-   so GitHub never needs to be in the CSP. The weights come from Hugging Face. */
+   Why no Gemma: Google's own Gemma 3 1B GGUF (google/gemma-3-1b-it-qat-q4_0-gguf) is gated behind a
+   Hugging Face login and licence click, so a visitor's browser can't download it, and Google's
+   ungated Gemma 4 files start at 3.4 GB. The Qwen team publishes only 8-bit GGUFs of Qwen3 0.6B and
+   1.7B, which is why those downloads are bigger than a 4-bit build would be.
 
-const HF = 'https://huggingface.co/mlc-ai/'
-const LIB = '/webllm/'
+   Every download is pinned to one exact commit (rev), so visitors get exactly the files that were
+   checked, even if a repo changes later. To move to a newer upload: check the repo's new commit,
+   update rev and bytes here, and re-test. */
 
-/** One entry per chat model. f16 = needs the GPU feature 'shader-f16'.
-    source: where the files come from, shown in the consent card (see sourceInfo()). Every download
-    the lessons offer must have one. Be precise: mlc-ai's repos are the official WebLLM builds of the
-    model (made by the MLC team), not the creator's own upload; the creator's repo is `original`. */
-const QWEN = { creator: "Alibaba's Qwen team", owner: "Qwen's", license: 'Apache 2.0' }
-const GEMMA = { creator: 'Google DeepMind', owner: "Google's", license: 'Gemma Terms of Use', licenseUrl: 'https://ai.google.dev/gemma/terms' }
+const QWEN = { creator: "Alibaba's Qwen team", owner: "the Qwen team's", license: 'Apache 2.0', licenseUrl: null }
 
-function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking = false, fullName, original, revs, maker = QWEN,
-  chunk = 'cs1k', systemRole = true, fallback = null }) {
-  const build = (q, i) => revs[i] && { id: `${base}-${q}-MLC`, rev: revs[i], lib: `${LIB}${lib}-${q}_${chunk}-webgpu.wasm`, vramMB: vramMB[i] }
+/** One entry per chat model. gguf: the maker's repo, the file, the commit and the exact size in bytes.
+    vramMB: rough memory to run it with a 4,096-token window (weights + memory for the conversation). */
+function chat({ label, params, family, gguf, quant, vramMB, thinking = false, fullName, original, maker = QWEN }) {
+  const url = `https://huggingface.co/${gguf.repo}/resolve/${gguf.rev}/${gguf.file}`
   return {
     label,
     params,
     family,
-    downloadMB,
+    downloadMB: Math.round(gguf.bytes / 1e6),
+    vramMB,
     thinking,
-    // false: the model's chat format has no "system" role (Gemma). llm.js folds system text into the first user turn.
-    systemRole,
-    // Model key to use on GPUs without 'shader-f16' when this model has no f32 build.
-    fallback,
+    systemRole: true,
+    id: `${gguf.repo}/${gguf.file}`,
+    rev: gguf.rev,
+    url,
+    gguf,
     source: {
-      what: `${fullName}, 4-bit, by ${maker.creator}`,
+      what: `${fullName}, ${quant}, by ${maker.creator}`,
       creator: maker.creator,
       license: maker.license,
-      licenseUrl: maker.licenseUrl || null,
+      licenseUrl: maker.licenseUrl,
+      repo: `https://huggingface.co/${gguf.repo}`,
       original: `https://huggingface.co/${original}`,
-      buildBy: 'the MLC team (mlc-ai), the makers of WebLLM',
-      buildNote: `Official WebLLM build of ${maker.owner} original release, converted and 4-bit quantized by the MLC team.`,
+      buildNote: `Official release: the GGUF file ${maker.owner} own repository publishes, downloaded as-is (no third-party conversion).`,
     },
-    builds: { f16: build('q4f16_1', 0), ...(revs[1] ? { f32: build('q4f32_1', 1) } : {}) },
   }
 }
 
 export const CHAT_MODELS = {
-  // Light tier. Only a 16-bit GPU build exists, so GPUs without 'shader-f16' get Qwen2.5 0.5B instead.
-  'gemma3-1b': chat('gemma3-1b-it', {
-    label: 'Gemma 3 1B', params: '1B', family: 'Gemma 3', downloadMB: 602, vramMB: [711], lib: 'gemma3-1b-it', chunk: 'cs512',
-    fullName: 'Gemma 3 1B Instruct', original: 'google/gemma-3-1b-it', maker: GEMMA, systemRole: false, fallback: 'qwen2.5-0.5b',
-    revs: ['0f6103ed635931ff91a95db543365f0a77cbfb7d'],
-  }),
-  'qwen2.5-0.5b': chat('Qwen2.5-0.5B-Instruct', {
-    label: 'Qwen2.5 0.5B', params: '0.5B', family: 'Qwen2.5', downloadMB: 290, vramMB: [945, 1060], lib: 'Qwen2-0.5B-Instruct',
-    fullName: 'Qwen2.5 0.5B Instruct', original: 'Qwen/Qwen2.5-0.5B-Instruct',
-    revs: ['32ff081fe7e4dfe4ffb167b94c66fdf11e02b8ad', '8e6ec5f417c7d0e1414703ef619b8a24686e3ab0'],
-  }),
-  'qwen3-0.6b': chat('Qwen3-0.6B', {
-    label: 'Qwen3 0.6B', params: '0.6B', family: 'Qwen3', downloadMB: 352, vramMB: [1403, 1925], lib: 'Qwen3-0.6B', thinking: true,
+  // Light tier, and the thinking lesson's model on light devices.
+  'qwen3-0.6b': chat({
+    label: 'Qwen3 0.6B', params: '0.6B', family: 'Qwen3', quant: '8-bit', vramMB: 1150, thinking: true,
     fullName: 'Qwen3 0.6B', original: 'Qwen/Qwen3-0.6B',
-    revs: ['8c14ce481d4c692769976ad52afea453a102df19', '9b4f0b05b08c692ea86fe151ea878406ad22f428'],
+    gguf: { repo: 'Qwen/Qwen3-0.6B-GGUF', file: 'Qwen3-0.6B-Q8_0.gguf', rev: '23749fefcc72300e3a2ad315e1317431b06b590a', bytes: 639446688 },
   }),
-  'qwen3-1.7b': chat('Qwen3-1.7B', {
-    label: 'Qwen3 1.7B', params: '1.7B', family: 'Qwen3', downloadMB: 984, vramMB: [2037, 2635], lib: 'Qwen3-1.7B', thinking: true,
+  'qwen3-1.7b': chat({
+    label: 'Qwen3 1.7B', params: '1.7B', family: 'Qwen3', quant: '8-bit', vramMB: 2400, thinking: true,
     fullName: 'Qwen3 1.7B', original: 'Qwen/Qwen3-1.7B',
-    revs: ['80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc', 'bddd4d584cabe19113f7e4ff46fd9e73b4d3dc89'],
+    gguf: { repo: 'Qwen/Qwen3-1.7B-GGUF', file: 'Qwen3-1.7B-Q8_0.gguf', rev: '90862c4b9d2787eaed51d12237eafdfe7c5f6077', bytes: 1834426016 },
   }),
-  'qwen3-4b': chat('Qwen3-4B', {
-    label: 'Qwen3 4B', params: '4B', family: 'Qwen3', downloadMB: 2279, vramMB: [3432, 4328], lib: 'Qwen3-4B', thinking: true,
+  'qwen3-4b': chat({
+    label: 'Qwen3 4B', params: '4B', family: 'Qwen3', quant: '4-bit (Q4_K_M)', vramMB: 3200, thinking: true,
     fullName: 'Qwen3 4B', original: 'Qwen/Qwen3-4B',
-    revs: ['a5c9fab855e3ccbdfed2e7e69683d75f30332161', 'b7e4eb1ba80728187fb5df44055cc1a7c32310e0'],
+    gguf: { repo: 'Qwen/Qwen3-4B-GGUF', file: 'Qwen3-4B-Q4_K_M.gguf', rev: 'bc640142c66e1fdd12af0bd68f40445458f3869b', bytes: 2497280256 },
   }),
 }
 
@@ -80,36 +66,38 @@ export const CHAT_MODELS = {
 export const TIERS = {
   full: { label: 'Full', who: 'Desktops and laptops with a strong GPU', model: 'qwen3-4b' },
   standard: { label: 'Standard', who: 'Most laptops', model: 'qwen3-1.7b' },
-  light: { label: 'Light', who: 'Phones, tablets and low-memory devices', model: 'gemma3-1b' },
+  light: { label: 'Light', who: 'Phones, tablets and low-memory devices', model: 'qwen3-0.6b' },
 }
 export const TIER_ORDER = ['light', 'standard', 'full']
 
-/** For lessons that need a model that can think (Qwen3) even on the Light tier. */
+/** For lessons that need a model that can think (Qwen3) even on the Light tier (Light is Qwen3 already). */
 export const THINKING_LIGHT_MODEL = 'qwen3-0.6b'
 
 /** Default context window set at load time. Higher costs GPU memory. */
 export const DEFAULT_CONTEXT_WINDOW = 4096
 
 /** Search model (Transformers.js, runs on WASM everywhere). bge: CLS pooling, normalized,
-    query prefix on questions only. */
+    query prefix on questions only. Downloaded from BAAI's own repository (its official ONNX export),
+    not a third-party conversion, so it's the full-precision file (no 8-bit version is published there). */
 export const EMBEDDER = {
-  repo: 'Xenova/bge-small-en-v1.5',
-  revision: 'ea104dacec62c0de699686887e3f920caeb4f3e3',
+  repo: 'BAAI/bge-small-en-v1.5',
+  revision: '5c38ec7c405ec4b44b94cc5a9bb96e735b38267a',
   label: 'bge-small-en-v1.5',
-  dtype: 'q8',
-  downloadMB: 34,
+  dtype: 'fp32',
+  file: 'onnx/model.onnx',
+  downloadMB: 133,
   dims: 384,
   pooling: 'cls',
   queryPrefix: 'Represent this sentence for searching relevant passages: ',
   source: {
-    what: 'bge-small-en-v1.5 embedding model by BAAI (Beijing Academy of Artificial Intelligence), 8-bit',
+    what: 'bge-small-en-v1.5 embedding model by BAAI (Beijing Academy of Artificial Intelligence)',
     creator: 'BAAI',
     license: 'MIT',
-    repo: 'https://huggingface.co/Xenova/bge-small-en-v1.5',
+    repo: 'https://huggingface.co/BAAI/bge-small-en-v1.5',
     original: 'https://huggingface.co/BAAI/bge-small-en-v1.5',
-    buildBy: 'Xenova (Joshua Lochner, who maintains Transformers.js at Hugging Face)',
-    buildNote: "ONNX conversion of BAAI's original model, made for Transformers.js. Not BAAI's own upload.",
-    files: 'onnx/model_quantized.onnx (the model, about 34 MB), tokenizer.json, tokenizer_config.json, config.json',
+    buildBy: 'BAAI',
+    buildNote: "Official release: downloaded straight from BAAI's own repository (its ONNX export of the model).",
+    files: 'onnx/model.onnx (the model, about 133 MB), tokenizer.json, tokenizer_config.json, config.json',
   },
 }
 
@@ -134,13 +122,13 @@ export const DEFAULT_TOKENIZER = 'qwen'
 
 /** Runtime files served from this site (not from Hugging Face), from official releases: the .wasm files are byte-for-byte copies; the JavaScript is bundled by this site. */
 export const RUNTIMES = {
-  webllm: {
-    what: 'WebLLM model library (compiled GPU code for this model) and the WebLLM JavaScript library (about 6 MB)',
-    from: 'From the official WebLLM release by the MLC team: the GPU library is an unmodified copy, the JavaScript is bundled by this site',
-    project: 'https://github.com/mlc-ai/web-llm',
-    files: 'https://github.com/mlc-ai/binary-mlc-llm-libs',
-    license: 'Apache 2.0',
-    servedFrom: '/webllm/ on this site',
+  wllama: {
+    what: 'wllama (llama.cpp compiled to WebAssembly, runs the model on your graphics chip with WebGPU): about 11 MB',
+    from: 'From the official wllama release on npm (unmodified .wasm copy, JavaScript bundled by this site)',
+    project: 'https://github.com/ngxson/wllama',
+    files: 'https://www.npmjs.com/package/@wllama/wllama',
+    license: 'MIT',
+    servedFrom: '/wllama/ on this site',
   },
   ort: {
     what: 'ONNX Runtime Web (runs the search model on your processor, about 14 MB) and the Transformers.js library',
@@ -171,22 +159,21 @@ export const DOWNLOAD_HOSTS =
  */
 export function sourceInfo(kind, m) {
   if (kind === 'model') {
-    const repo = `https://huggingface.co/mlc-ai/${m.id}`
     return {
-      pinned: pinned(repo, m.rev),
+      pinned: pinned(m.source.repo, m.rev),
       what: m.source.what,
       license: m.source.license,
       licenseUrl: m.source.licenseUrl,
       note: m.source.buildNote,
       links: [
-        { label: `mlc-ai/${m.id} (the exact files)`, href: repo },
-        { label: `${m.source.original.replace('https://huggingface.co/', '')} (original model by ${m.source.creator})`, href: m.source.original },
+        { label: `${m.gguf.repo} (the exact file, from the maker's own repository)`, href: m.source.repo },
+        { label: `${m.source.original.replace('https://huggingface.co/', '')} (the original model)`, href: m.source.original },
       ],
       files: [
-        `From ${repo}: mlc-chat-config.json, tokenizer.json, tensor-cache.json and the weight files params_shard_*.bin (about ${formatMB(m.downloadMB)} in all)`,
-        `From this site: ${m.lib.split('/').pop()} (the model library) and the WebLLM code`,
+        `From ${m.source.repo}: ${m.gguf.file} (the whole model in one file, about ${formatMB(m.downloadMB)})`,
+        'From this site: wllama.wasm (the runtime) and the wllama code',
       ],
-      runtime: RUNTIMES.webllm,
+      runtime: RUNTIMES.wllama,
       hosts: DOWNLOAD_HOSTS,
     }
   }
@@ -197,10 +184,7 @@ export function sourceInfo(kind, m) {
       what: src.what,
       license: src.license,
       note: src.buildNote,
-      links: [
-        { label: `${EMBEDDER.repo} (the exact files)`, href: src.repo },
-        { label: `BAAI/bge-small-en-v1.5 (original model by ${src.creator})`, href: src.original },
-      ],
+      links: [{ label: `${EMBEDDER.repo} (the exact files, BAAI's own repository)`, href: src.repo }],
       files: [`From ${src.repo}: ${src.files}`, 'From this site: ort-wasm-simd-threaded.wasm (ONNX Runtime) and the Transformers.js code'],
       runtime: RUNTIMES.ort,
       hosts: DOWNLOAD_HOSTS,
@@ -224,26 +208,16 @@ function pinned(repo, rev) {
   return { short: rev.slice(0, 7), href: `${repo}/tree/${rev}` }
 }
 
-/** Base URL WebLLM downloads a chat model's files from, locked to its pinned commit. */
-export const chatModelBase = (m) => `${HF}${m.id}/resolve/${m.rev}/`
-
-/** Resolve a model key ('qwen3-1.7b') or tier ('light') to the concrete build for this GPU. */
-export function resolveChatModel(keyOrTier, { f16 = true } = {}) {
+/** Resolve a model key ('qwen3-1.7b') or tier ('light') to its model record. f16 is accepted for
+    compatibility and ignored: llama.cpp picks the GPU maths itself. */
+export function resolveChatModel(keyOrTier) {
   const key = TIERS[keyOrTier]?.model || keyOrTier
-  const m = CHAT_MODELS[key]
-  if (!m) {
-    // Also accept a full WebLLM model id.
-    for (const [k, v] of Object.entries(CHAT_MODELS)) {
-      for (const b of Object.values(v.builds)) if (b.id === keyOrTier) return { key: k, ...v, ...b, f16: b === v.builds.f16 }
-    }
-    throw new Error(`Unknown model or tier: ${keyOrTier}`)
-  }
-  if (!f16 && !m.builds.f32) return resolveChatModel(m.fallback, { f16 })
-  const b = f16 ? m.builds.f16 : m.builds.f32
-  return { key, ...m, ...b, f16 }
+  if (CHAT_MODELS[key]) return { key, ...CHAT_MODELS[key] }
+  for (const [k, v] of Object.entries(CHAT_MODELS)) if (v.id === keyOrTier) return { key: k, ...v }
+  throw new Error(`Unknown model or tier: ${keyOrTier}`)
 }
 
-/** Short label used in badges and replay file names, e.g. "qwen2.5-0.5b". */
+/** Short label used in badges and replay file names, e.g. "qwen3-0.6b". */
 export function modelSlug(keyOrId) {
   if (CHAT_MODELS[keyOrId]) return keyOrId
   try { return resolveChatModel(keyOrId).key } catch { return String(keyOrId) }

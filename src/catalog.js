@@ -19,7 +19,7 @@ export const FREE = {
 const NEEDS_NOTE = {
   none: 'Pure JavaScript: nothing to download.',
   tokenizer: 'Downloads a tokenizer file of a few MB (asked first, from its official source).',
-  embedder: 'Downloads a small search model of about 34 MB (asked first, from its official source).',
+  embedder: 'Downloads a small search model of about 133 MB (asked first, from its official source).',
   model: 'Runs a small chat model in the browser (290 MB to 2.3 GB, asked first, downloaded from its official source on Hugging Face).',
 }
 

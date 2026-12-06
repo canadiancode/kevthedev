@@ -102,6 +102,8 @@ export function norm(t) {
 }
 
 const STOP = new Set('a an and are as at be by can do does for from has have how i if in is it its me my of on or the this to was what when where which who why will with you your about much many long there it\'s does'.split(' '))
+// Words people ask with that the spec sheet spells differently ("how much does it weigh?" vs "Weight").
+const SAME = { weigh: 'weight', heavy: 'weight', heavier: 'weight', lighter: 'weight', big: 'size', large: 'size', dimension: 'size', thick: 'size', thin: 'size' }
 
 /**
  * The spec sheet is about 4,800 tokens: too big for a small model's 4,096-token memory with room to answer.
@@ -110,7 +112,7 @@ const STOP = new Set('a an and are as at be by can do does for from has have how
  */
 export function specExcerpt(question, maxChars = 5200) {
   const [head, ...parts] = SPEC_TEXT.split(/\n(?=## )/)
-  const words = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w) && w.length > 1).map((w) => w.replace(/(ies|es|s)$/, ''))
+  const words = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w) && w.length > 1).map((w) => w.replace(/(ies|es|s)$/, '')).map((w) => SAME[w] || w)
   const q = new Set(words(question))
   const scored = parts.map((p, i) => {
     const title = p.split('\n')[0]

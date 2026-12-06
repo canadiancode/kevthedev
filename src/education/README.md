@@ -23,7 +23,7 @@ Shared code (import, don't copy):
 | `lesson.css` | styles for all of the above (`e-` classes), on top of `src/guide/guide.css` |
 | `lessons.js` | registry: slug, title, tagline, group, `needs` |
 | `ai/consent.js` | the ask-before-download card |
-| `ai/llm.js` | chat model (WebLLM in a worker) |
+| `ai/llm.js` | chat model (wllama = llama.cpp in a worker, official GGUF files) |
 | `ai/embed.js` | search model (bge-small, Transformers.js in a worker) |
 | `ai/tokenizer.js` | real tokenizers (Transformers.js) |
 | `ai/replay.js` | live/replay event sessions and `?record` |
@@ -105,9 +105,12 @@ repo "official" unless it's the creator's or the runtime project's own.
 
 ## Chat model (`ai/llm.js`)
 
-One shared model per tier (Light Gemma 3 1B, Standard Qwen3 1.7B, Full Qwen3 4B), so a download serves every lesson.
-Gemma 3 1B only has a 16-bit GPU build: GPUs without `shader-f16` get its `fallback`, Qwen2.5 0.5B. Gemma has no
-"system" role, so llm.js folds system messages into the first user message (`systemRole: false`).
+One shared model per tier (Light Qwen3 0.6B, Standard Qwen3 1.7B, Full Qwen3 4B), so a download serves every lesson.
+They run with wllama (llama.cpp in WebAssembly) from the GGUF files Qwen publishes itself. A model without a
+"system" role can set `systemRole: false`; llm.js then folds system messages into the first user message.
+`llm.json()` turns its JSON schema into a llama.cpp grammar (`ai/json-grammar.js`), because wllama ignores
+`response_format`. Put every field the lesson needs in `required` (use `anyOf` for one shape per action):
+the grammar lets the model skip anything optional.
 
 ```js
 import * as llm from '../ai/llm.js'
@@ -124,7 +127,7 @@ const r = await llm.chat(messages, {
 // r: { content, thinking, answer, finish_reason, usage, logprobs, ms, model, aborted }
 
 const { data, content, parseError } = await llm.json(messages, schema, { max_tokens: 300 })
-// WebLLM's response_format { type: 'json_object', schema }. Also describe the JSON in the prompt, or it may stall.
+// llm.json() sends the schema as response_format json_schema (llama.cpp grammar). Also describe the JSON in the prompt.
 
 llm.splitThinking(text), llm.unload(), llm.isCached(target), llm.deleteDownloaded()
 llm.ERROR_TEXT[err.kind]          // plain-language message for the fallback
@@ -155,7 +158,7 @@ tok.tokenize(text)  // { tokens: [{ ids, text }], count, chars, words, vocab }; 
 tok.encode(text), tok.decode(ids), tok.countTokens(text)
 ```
 
-It's the tokenizer of the Qwen chat models (Qwen2.5 and Qwen3 share it). Gemma, the Light model, has its own, so token counts made with it are close but not exact for Gemma.
+It's the tokenizer of the Qwen chat models (Qwen2.5 and Qwen3 share it), so its counts match the models the lessons run.
 
 ## Live, replay and record (`ai/replay.js`)
 
@@ -191,7 +194,7 @@ await session.available('battery-life')            // [{ model, modelLabel, devi
 
 1. **Never fabricate model output.** No hand-written "example answers". If there's no recording, say so
    (`replayMissing()`) and offer live mode; without WebGPU, explain why live isn't possible.
-2. **Lazy-load AI.** Never import `@mlc-ai/web-llm` or `@huggingface/transformers` directly; go through
+2. **Lazy-load AI.** Never import `@wllama/wllama` or `@huggingface/transformers` directly; go through
    `llm.js` / `embed.js` / `tokenizer.js`, which import them only after a click. A replay-only visit loads none of it.
 3. **Nothing the visitor types leaves the device.** No fetches with their text, no analytics, no URL params.
 4. **Ask before every download** with the consent card, including small ones, and keep its source info accurate.
@@ -204,9 +207,9 @@ await session.available('battery-life')            // [{ model, modelLabel, devi
 - WebGPU support varies (Firefox especially). The consent card detects it and handles "no WebGPU".
 - The production build also emits a hashed copy of the ONNX Runtime .wasm into `assets/` (referenced inside
   ONNX Runtime's bundle; 14 MB, under the limit). At run time the copy in `/ort/` is the one used.
-- Dev server: WebLLM doesn't cache the model library on `localhost` (by design); that's fine.
+- Chat models are stored by wllama in OPFS (folder `cache`), not Cache Storage.
 - ONNX Runtime uses the plain WASM build (aliased in `vite.config.js`) because the WebGPU build's .wasm is over
   Cloudflare's 25 MiB limit. The embedder doesn't need WebGPU.
-- Upgrading `@mlc-ai/web-llm`: re-check IDs in `models.config.js` and re-copy the model libraries into
-  `public/webllm/`. Upgrading `@huggingface/transformers`: re-copy `ort-wasm-simd-threaded.wasm` from
+- Upgrading `@wllama/wllama`: re-copy `esm/wasm/wllama.wasm` into `public/wllama/` (the version must match the JS).
+  Upgrading `@huggingface/transformers`: re-copy `ort-wasm-simd-threaded.wasm` from
   `node_modules/onnxruntime-web/dist/` into `public/ort/` (versions must match).

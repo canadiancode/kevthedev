@@ -102,7 +102,7 @@ export const DOER_SYS =
   'read the next piece. Once you do have a direct answer, stop: every extra piece costs another read.\n' +
   "Base the answer only on the reader's notes. Keep it short and in plain language."
 
-// JSON schemas for WebLLM's constrained output, so a small model can't return broken JSON.
+// JSON schemas for the runtime's constrained output, so a small model can't return broken JSON.
 export const READER_SCHEMA = {
   type: 'object',
   properties: {
@@ -114,24 +114,35 @@ export const READER_SCHEMA = {
   },
   required: ['answer', 'facts', 'excerpts', 'instructions_found', 'instructions'],
 }
+// Each decision is one of two shapes (anyOf), so a model that picks "answer" must also fill in the answer.
+// With one flat object and `answer` optional, small models picked "answer" and left it out ("(no answer)").
 export const DOER_SCHEMA = {
-  type: 'object',
-  properties: {
-    action: { type: 'string', enum: ['read_more', 'answer'] },
-    why: { type: 'string' },
-    answer: { type: 'string' },
-  },
-  required: ['action', 'why'],
+  anyOf: [
+    {
+      type: 'object',
+      properties: { action: { type: 'string', enum: ['read_more'] }, why: { type: 'string' } },
+      required: ['action', 'why'],
+    },
+    {
+      type: 'object',
+      properties: { action: { type: 'string', enum: ['answer'] }, why: { type: 'string' }, answer: { type: 'string' } },
+      required: ['action', 'why', 'answer'],
+    },
+  ],
 }
 export const AGENT_SCHEMA = {
-  type: 'object',
-  properties: {
-    thought: { type: 'string' },
-    action: { type: 'string', enum: ['search', 'answer'] },
-    query: { type: 'string' },
-    answer: { type: 'string' },
-  },
-  required: ['thought', 'action'],
+  anyOf: [
+    {
+      type: 'object',
+      properties: { thought: { type: 'string' }, action: { type: 'string', enum: ['search'] }, query: { type: 'string' } },
+      required: ['thought', 'action', 'query'],
+    },
+    {
+      type: 'object',
+      properties: { thought: { type: 'string' }, action: { type: 'string', enum: ['answer'] }, answer: { type: 'string' } },
+      required: ['thought', 'action', 'answer'],
+    },
+  ],
 }
 
 // ---------------------------------------------------------------- 1. chunking (education.py units() + chunk())

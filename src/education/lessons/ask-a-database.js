@@ -94,12 +94,14 @@ const WRITE_WORDS = /\b(insert|update|delete|replace|drop|alter|create|attach|de
 
 /** Run one read-only query. Throws { message, blocked } for anything but a single SELECT. */
 async function runSql(sql) {
+  // Small models often write "...; LIMIT 50" (the prompt asks for a LIMIT). That's one query, not two.
+  sql = sql.replace(/;\s*(LIMIT\s+\d+\s*;?\s*)$/i, ' $1')
   const bare = bareSql(sql).trim().replace(/;\s*$/, '')
   if (!bare) throw Object.assign(new Error('The query is empty.'), { blocked: false })
   if (WRITE_WORDS.test(bare)) {
     throw Object.assign(new Error(`attempt to change the database (${bare.match(WRITE_WORDS)[1].toUpperCase()}): this database is read-only`), { blocked: true })
   }
-  if (bare.includes(';')) throw Object.assign(new Error('Only one query at a time is allowed.'), { blocked: false })
+  if (bare.includes(';')) throw Object.assign(new Error("Only one query at a time is allowed: remove the ';' in the middle and keep a single SELECT."), { blocked: false })
   if (!/^(select|with)\b/i.test(bare)) throw Object.assign(new Error('Only SELECT queries are allowed here.'), { blocked: false })
   try {
     return await dbCall('run', sql.trim().replace(/;\s*$/, ''), QUERY_TIMEOUT_MS)
@@ -108,6 +110,11 @@ async function runSql(sql) {
     if (/readonly/i.test(err?.message || '')) err.blocked = true
     throw err
   }
+}
+
+/** No rows, or rows where every cell is NULL (e.g. SUM over nothing). A real 0 still counts as data. */
+function isEmpty(result) {
+  return !result.rows.length || result.rows.every((r) => r.every((v) => v === null))
 }
 
 // ---------------------------------------------------------------- Small views
@@ -304,7 +311,9 @@ async function runLive(question, emit) {
   let attempt = 0
   for (attempt = 1; attempt <= 3; attempt++) {
     const t = performance.now()
-    const r = await llm.json(msgs, SQL_SCHEMA, { max_tokens: 300, onToken: (d) => emit('token', { attempt, text: d }) })
+    // At temperature 0 a retry would repeat the same query, so loosen it a little after a failure.
+    const temperature = attempt === 1 ? 0 : 0.6
+    const r = await llm.json(msgs, SQL_SCHEMA, { max_tokens: 300, temperature, onToken: (d) => emit('token', { attempt, text: d }) })
     const sql = String(r.data?.sql ?? '').trim()
     emit('sql', { attempt, sql, explain: r.data?.explain ?? '', raw: r.content, ms: Math.round(performance.now() - t) })
     msgs.push({ role: 'assistant', content: r.content })
@@ -312,7 +321,10 @@ async function runLive(question, emit) {
       if (!sql) throw Object.assign(new Error('The reply had no SQL in it.'), { blocked: false })
       result = await runSql(sql)
       emit('result', { attempt, ...result })
-      break
+      if (!isEmpty(result) || attempt === 3) break
+      // No rows (or only empty totals) usually means a wrong filter value, not a true "zero".
+      msgs.push({ role: 'user', content: 'That query ran but found nothing (no rows, or only empty totals). Check the values you filtered on against the table notes, then try again.' })
+      result = null
     } catch (err) {
       const msg = String(err.message || err)
       emit('sql_error', { attempt, error: msg, blocked: !!err.blocked })
@@ -327,6 +339,11 @@ async function runLive(question, emit) {
   }
   if (!result) {
     emit('done', { answer: "I couldn't write a query that works for that question.", attempts: 3, ms: Math.round(performance.now() - t0) })
+    return
+  }
+  if (isEmpty(result)) {
+    // Answered by code: given an empty table, a small model tends to invent numbers.
+    emit('done', { answer: "The query found no matching data, so I can't answer that from this database.", attempts: attempt, ms: Math.round(performance.now() - t0) })
     return
   }
   const tableText = [result.columns.join(' | '), ...result.rows.slice(0, 30).map((r) => r.join(' | '))].join('\n')

@@ -1,7 +1,7 @@
 /* "Your downloads" bar, shown in the footer of /education and every lesson: how much this site has
    stored in the browser, and one button that deletes every downloaded model (chat models, search
-   model, tokenizers). Works on its own: it only touches Cache Storage and IndexedDB, so the hub page
-   doesn't load any AI code just to show it.
+   model, tokenizers). Works on its own: it only touches Cache Storage, IndexedDB and the private file
+   storage (OPFS, where the chat models live), so the hub page doesn't load any AI code just to show it.
 
    import { downloadsBar } from './ai/downloads.js'
    footer.append(downloadsBar()) */
@@ -10,8 +10,19 @@ import './downloads.css'
 
 const isOurs = (name) => name.startsWith('webllm') || name === 'transformers-cache'
 
+/** The chat models' folder in the browser's private file storage (OPFS), or null. */
+async function chatModelDir() {
+  try {
+    return await (await navigator.storage.getDirectory()).getDirectoryHandle('cache')
+  } catch {
+    return null
+  }
+}
+
 /** Are there any downloaded model files? */
 async function hasDownloads() {
+  const dir = await chatModelDir()
+  if (dir) for await (const _ of dir.keys()) return true
   try {
     for (const name of await caches.keys()) {
       if (!isOurs(name)) continue
@@ -34,6 +45,9 @@ const fmt = (mb) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.max(1
 
 /** Delete every model file this site downloaded. Open lessons need a reload afterwards. */
 export async function deleteAllDownloads() {
+  try {
+    await (await navigator.storage.getDirectory()).removeEntry('cache', { recursive: true })
+  } catch {}
   const names = await caches.keys().catch(() => [])
   await Promise.all(names.filter(isOurs).map((n) => caches.delete(n)))
   if (indexedDB.databases) {

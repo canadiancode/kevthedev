@@ -188,7 +188,7 @@ async function runLive(question, slug) {
       emit('step', { step, raw: r.content, decision: d, seconds: r.ms / 1000, prompt_tokens: r.usage?.prompt_tokens, forced: force })
       msgs.push({ role: 'assistant', content: r.content })
       if (d.action === 'answer') {
-        emit('done', { answer: String(d.answer || '').trim(), searches, steps: step, found: [...seen].sort((a, b) => a - b), seconds: Math.round((performance.now() - t0) / 100) / 10 })
+        emit('done', { answer: String(d.answer || d.thought || '').trim(), searches, steps: step, found: [...seen].sort((a, b) => a - b), seconds: Math.round((performance.now() - t0) / 100) / 10 })
         break
       }
       searches++

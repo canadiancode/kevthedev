@@ -32,14 +32,14 @@ const SETUPS = {
         facts: [['Runs on', 'Your browser'], ['Talks to the runtime by', 'Calling it from JavaScript with your messages']],
       },
       runtime: {
-        name: 'WebLLM',
-        what: 'Open-source runtime by the MLC team. It runs in a background worker so the page stays smooth, and does the maths on your graphics chip through WebGPU.',
+        name: 'wllama (llama.cpp)',
+        what: 'Open-source runtime: llama.cpp, the same engine many desktop apps use, compiled to WebAssembly. It runs in a background worker so the page stays smooth, and does the maths on your graphics chip through WebGPU.',
         facts: [['Runs on', 'Your graphics chip (GPU), through WebGPU'], ['Other runtime used here', 'ONNX Runtime Web, for the small search model in the RAG lessons (runs on the processor)']],
       },
       model: {
-        name: `${light.label}, 4-bit`,
-        what: `Made by ${light.source.creator}, converted for WebLLM by the MLC team. About ${formatMB(light.downloadMB)}, downloaded once from Hugging Face and kept in your browser's storage.`,
-        facts: [['Format', 'MLC: weight files (params_shard_*.bin), a tokenizer and a settings file'], ['Size on disk', formatMB(light.downloadMB)]],
+        name: `${light.label}, ${light.source.what.split(', ')[1]}`,
+        what: `Made by ${light.source.creator}, downloaded once as-is from their own Hugging Face repository (about ${formatMB(light.downloadMB)}) and kept in your browser's storage.`,
+        facts: [['Format', 'GGUF: one file with the weights, the tokenizer and the settings'], ['Size on disk', formatMB(light.downloadMB)]],
       },
       hardware: 'Your graphics chip and its memory',
     },
@@ -304,12 +304,12 @@ async function drawDevice() {
   const row = (k, v, note, on) => h('div', { class: `ls-dev-row${on ? ' is-on' : ''}` }, h('span', { class: 'ls-layer-k', text: k }), h('b', { text: v }), note ? h('span', { class: 'ra-small', text: note }) : null)
   devEl.replaceChildren(
     row('Interface', 'This lesson page', 'Running in this browser tab.', true),
-    row('Runtime', loaded ? 'WebLLM, running' : 'WebLLM, not started',
+    row('Runtime', loaded ? 'wllama (llama.cpp), running' : 'wllama (llama.cpp), not started',
       loaded ? 'Working in a background worker in this tab.' : 'Its code only downloads when you load a model.', !!loaded),
     row('Model', loaded ? `${loaded.label} (${loaded.fromCache ? 'loaded from browser storage' : 'just downloaded'})` : cached ? `${light.label}, stored but not loaded` : 'None downloaded',
       loaded ? `Context window: ${loaded.contextWindow.toLocaleString()} tokens.` : cached ? 'It loads in a few seconds from storage.' : 'Load it in step 2 to see it here.', !!loaded),
     row('Hardware', caps.webgpu ? (caps.adapter || 'A WebGPU graphics chip') : 'No WebGPU in this browser',
-      caps.webgpu ? `WebGPU is on${caps.f16 ? ', with 16-bit maths (shader-f16)' : ', without 16-bit maths, so models use the 32-bit build'}.` : caps.reason, caps.webgpu),
+      caps.webgpu ? `WebGPU is on${caps.f16 ? ', with 16-bit maths (shader-f16)' : ', without 16-bit maths'}.` : caps.reason, caps.webgpu),
   )
 }
 
@@ -321,10 +321,10 @@ const s4 = stage({
 })
 const MIX = [
   ['Model formats', [
-    ['GGUF', 'One file with everything. Used by llama.cpp, Ollama and LM Studio. The usual choice on a computer.'],
+    ['GGUF', 'One file with everything. Used by llama.cpp, Ollama, LM Studio and wllama. What this website downloads, straight from the model makers.'],
     ['MLX', "Apple's format for Apple Silicon Macs. Used by MLX and LM Studio on a Mac."],
     ['Safetensors', 'How most models are first released, at full size. Used by big server runtimes, and converted into the formats above.'],
-    ['MLC', 'Compiled for WebLLM. What this website downloads.'],
+    ['MLC', 'Compiled for WebLLM, another browser runtime. Usually converted by the MLC team, not the model makers.'],
     ['ONNX', 'Used by ONNX Runtime and Transformers.js. The search model in the RAG lessons uses it.'],
   ]],
   ['Runtimes', [
@@ -332,7 +332,8 @@ const MIX = [
     ['LM Studio', 'A desktop app with its own chat window. Runs GGUF with llama.cpp, or MLX on a Mac.'],
     ['llama.cpp', 'The open-source engine many local apps are built on. Command line.'],
     ['vLLM', 'For servers that answer many people at once. Usually on Linux with big NVIDIA GPUs.'],
-    ['WebLLM', 'Runs in a browser tab with WebGPU. What this website uses.'],
+    ['wllama', 'llama.cpp in a browser tab, with WebGPU. What this website uses.'],
+    ['WebLLM', 'Another browser runtime with WebGPU. Needs models converted to its own MLC format.'],
   ]],
   ['Interfaces', [
     ["The runtime's own chat window", "Ollama's and LM Studio's built-in chat. Easiest to start with."],
@@ -354,7 +355,7 @@ main.append(
   remember([
     '<b>Model</b> = the file of learned numbers. <b>Runtime</b> = the program that runs it (inference). <b>Interface</b> = what you type into.',
     'Inference has two parts: <b>prefill</b> reads your whole message at once (fast), <b>decode</b> writes the answer one token at a time (the speed you feel).',
-    'A model only works with runtimes that read its format: GGUF for Ollama and LM Studio, MLC for WebLLM.',
+    'A model only works with runtimes that read its format: GGUF for Ollama, LM Studio and this site, MLX for Apple\'s MLX.',
     'Local runtimes usually offer a local API, so you can swap the interface without touching the model.',
   ]),
 )

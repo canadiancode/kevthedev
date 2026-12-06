@@ -129,23 +129,29 @@ function cfg(c) {
 export function storeServer() {
   const srv = new Server('norrland-store', '1.0', 'Live prices and stock for the Norrland Atlas 14 Pro (sample data).')
 
-  srv.tool('get_price', 'Price in US dollars for one laptop, with optional build-to-order upgrades.',
+  srv.tool('get_price', 'Price in US dollars for one laptop, with optional build-to-order upgrades. Also the way to check whether an upgrade (more memory, more storage) can be ordered for a configuration.',
     { configuration: CONFIG, upgrades: { type: 'array', items: { type: 'string', enum: ['memory_64gb', 'storage_4tb'] } } },
     ['configuration'],
     ({ configuration, upgrades = [] }) => {
       const c = cfg(configuration)
       let total = BASE[c]
       const lines = [`${title(c)} base price: ${usd(BASE[c])}`]
-      for (const u of Array.isArray(upgrades) ? upgrades : [upgrades]) {
+      for (const raw of Array.isArray(upgrades) ? upgrades : [upgrades]) {
+        // Small models sometimes send {"name": "storage_4tb"} instead of the plain string.
+        const u = typeof raw === 'string' ? raw : String(raw?.name ?? raw?.upgrade ?? raw?.id ?? JSON.stringify(raw))
         const cost = UPGRADES[`${c}|${u}`]
-        if (cost == null) throw new Error(`The ${title(c)} configuration can't be ordered with ${u}.`)
+        if (cost == null) {
+          const ok = Object.keys(UPGRADES).filter((k) => k.startsWith(`${c}|`)).map((k) => k.split('|')[1])
+          throw new Error(`The ${title(c)} configuration can't be ordered with ${u}. ` +
+            (ok.length ? `Upgrades it can take: ${ok.join(', ')}.` : 'It has no build-to-order upgrades.'))
+        }
         total += cost
         lines.push(`+ ${u}: ${usd(cost)}`)
       }
       return [...lines, `Total: ${usd(total)} (before tax)`].join('\n')
     })
 
-  srv.tool('check_stock', 'How many are in stock right now, for one configuration and color.',
+  srv.tool('check_stock', 'How many are in stock right now, for one configuration and color. Stock only: it says nothing about memory or storage options.',
     { configuration: CONFIG, color: { type: 'string', enum: ['Graphite', 'Glacier Silver'] } }, ['configuration', 'color'],
     ({ configuration, color }) => {
       const c = cfg(configuration)

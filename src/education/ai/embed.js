@@ -103,7 +103,7 @@ export function cosine(a, b) {
   return s
 }
 
-const modelUrl = () => `https://huggingface.co/${EMBEDDER.repo}/resolve/${EMBEDDER.revision}/onnx/model_quantized.onnx`
+const modelUrl = () => `https://huggingface.co/${EMBEDDER.repo}/resolve/${EMBEDDER.revision}/${EMBEDDER.file}`
 
 /** Is the embedder already in the browser cache? Doesn't load Transformers.js. */
 export async function isCached() {

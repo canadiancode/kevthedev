@@ -63,7 +63,7 @@ export const SYSTEM =
 const fileList = (files) => Object.keys(files).sort().join(', ')
 const firstMessage = (goal, files) => `Task: ${goal}\n\nFiles in the folder: ${fileList(files)}`
 
-/** This turn's reply shape: one branch per tool the model may use now (WebLLM turns it into a grammar).
+/** This turn's reply shape: one branch per tool the model may use now (the runtime turns it into a grammar).
     Out of steps: only "finish". */
 function stepSchema(files, finishOnly, st) {
   const thought = { type: 'string' }

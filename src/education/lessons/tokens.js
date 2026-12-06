@@ -32,7 +32,7 @@ const { main, badge } = mountLesson({
 const s1 = stage({
   num: 1,
   title: 'Type anything and watch it get cut up',
-  explain: 'This is the real tokenizer of the Qwen models used in these lessons. (Every model family has its own. Gemma, the smallest model here, cuts text a little differently.) Each colored box is one token. A <span class="e-ws">·</span> is a space that belongs to the token.',
+  explain: 'This is the real tokenizer of the Qwen models used in these lessons. (Every model family has its own, so a Gemma or Llama model would cut the same text a little differently.) Each colored box is one token. A <span class="e-ws">·</span> is a space that belongs to the token.',
 })
 const input = textInput({ value: state.text, rows: 3, mono: true, onInput: (v) => { state.text = v; schedule() } })
 const counts = stats([])

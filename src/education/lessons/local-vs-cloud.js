@@ -1,5 +1,5 @@
 /* Lesson: Local vs cloud. Privacy, cost and speed compared, plus a live speed test of the lesson
-   model on the visitor's own device (WebLLM, after a click in the consent card; Light tier by default).
+   model on the visitor's own device (wllama, after a click in the consent card; Light tier by default).
    Every speed shown is measured here, on this device. Cloud speeds are not measured (that would mean
    sending text to a company) and are only described in words.
    Ported from Abliterated/webui (static/education-more2.js "local-vs-cloud" + education_more2.py speed_test,

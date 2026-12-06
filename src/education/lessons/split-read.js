@@ -226,7 +226,7 @@ async function runLive(question, slug) {
       if (!left) d.action = 'answer'
       emit('doer', { i: p.i, raw: dr.content, decision: d, seconds: dr.ms / 1000, user_message: doerUser, prompt_tokens: dr.usage?.prompt_tokens })
       if (d.action === 'answer') {
-        emit('done', { answer: String(d.answer || '').trim(), pieces_read: p.i, pieces: pieces.length, calls, seconds: Math.round((performance.now() - t0) / 100) / 10 })
+        emit('done', { answer: String(d.answer || d.why || '').trim(), pieces_read: p.i, pieces: pieces.length, calls, seconds: Math.round((performance.now() - t0) / 100) / 10 })
         break
       }
     }

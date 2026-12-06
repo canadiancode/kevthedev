@@ -1,5 +1,6 @@
-/* Main-thread client for the chat model. WebLLM itself lives in llm-worker.js and is only
-   fetched when load() is called (after the visitor clicked Download in the consent card).
+/* Main-thread client for the chat model. The runtime (wllama, llama.cpp in WebAssembly) lives in
+   llm-worker.js and is only fetched when load() is called (after the visitor clicked Download in the
+   consent card). The model file comes from its maker's own Hugging Face repository.
 
    import * as llm from '../ai/llm.js'
    await llm.load('auto', { onProgress, signal })
@@ -7,7 +8,8 @@
    const { data } = await llm.json(messages, schema, { max_tokens: 300 }) */
 
 import { detect } from './capabilities.js'
-import { resolveChatModel, chatModelBase, DEFAULT_CONTEXT_WINDOW, CHAT_MODELS, TIERS } from './models.config.js'
+import { resolveChatModel, DEFAULT_CONTEXT_WINDOW, CHAT_MODELS, TIERS } from './models.config.js'
+import { schemaToGrammar } from './json-grammar.js'
 
 export class LLMError extends Error {
   /** kind: 'oom' | 'device-lost' | 'no-webgpu' | 'no-f16' | 'storage' | 'network' | 'aborted' | 'crashed' | 'context' | 'other' */
@@ -89,7 +91,7 @@ function call(type, payload = {}, onMessage) {
   })
 }
 
-/** Which model a target ('auto' | tier | model key | WebLLM id) means on this device. */
+/** Which model a target ('auto' | tier | model key) means on this device. */
 export async function pick(target = 'auto') {
   const caps = await detect()
   let t = target
@@ -97,12 +99,12 @@ export async function pick(target = 'auto') {
     if (caps.tier === 'replay') throw new LLMError(caps.reason || ERROR_TEXT['no-webgpu'], 'no-webgpu')
     t = caps.tier
   }
-  return { ...resolveChatModel(t, { f16: caps.f16 }), tier: TIERS[t] ? t : null }
+  return { ...resolveChatModel(t), tier: TIERS[t] ? t : null }
 }
 
 /**
  * Download (or load from the browser cache) and start a chat model.
- * @param {string} target 'auto' | 'light' | 'standard' | 'full' | model key like 'qwen3-0.6b' | WebLLM id
+ * @param {string} target 'auto' | 'light' | 'standard' | 'full' | model key like 'qwen3-0.6b'
  * @param {{onProgress?:(p:{progress:number,text:string,timeElapsed:number})=>void, signal?:AbortSignal, contextWindow?:number}} opts
  * @returns {Promise<{key:string,id:string,label:string,downloadMB:number,fromCache:boolean,thinking:boolean,contextWindow:number}>}
  */
@@ -127,7 +129,7 @@ export async function load(target = 'auto', { onProgress, signal, contextWindow 
     if (mine !== loadSeq) throw cancelled() // a newer load() took over
     if (same()) return loaded
     started = true
-    loading = mineP = call('load', { modelId: m.id, lib: m.lib, modelUrl: chatModelBase(m), contextWindow }, (msg) => msg.type === 'progress' && onProgress?.(msg.progress))
+    loading = mineP = call('load', { url: m.url, bytes: m.gguf.bytes, contextWindow }, (msg) => msg.type === 'progress' && onProgress?.(msg.progress))
     const r = await mineP
     loaded = { key: m.key, id: m.id, label: m.label, downloadMB: m.downloadMB, thinking: m.thinking, systemRole: m.systemRole !== false, tier: m.tier, contextWindow, fromCache: r.fromCache }
     if (!r.fromCache) navigator.storage?.persist?.().catch(() => {})
@@ -148,7 +150,7 @@ export function current() {
  * @param {{role:'system'|'user'|'assistant', content:string}[]} messages
  * @param {{onToken?:(delta:string, soFar:string, logprobs?:any[])=>void, max_tokens?:number, temperature?:number,
  *   top_p?:number, stop?:string[], seed?:number, enable_thinking?:boolean, logprobs?:boolean, top_logprobs?:number,
- *   response_format?:object, signal?:AbortSignal}} opts
+ *   grammar?:string, signal?:AbortSignal}} opts
  * @returns {Promise<{content:string, thinking:string, answer:string, finish_reason:string, usage:object, logprobs:any[]|null, ms:number, model:string, aborted:boolean}>}
  */
 export function chat(messages, opts = {}) {
@@ -162,7 +164,7 @@ async function doChat(messages, opts) {
   const { onToken, signal, enable_thinking, ...rest } = opts
   const request = { messages: loaded.systemRole ? messages : foldSystem(messages), max_tokens: 512, ...rest }
   // Qwen3 thinks by default; that's slow on small devices. Only think when asked to.
-  if (loaded.thinking) request.extra_body = { enable_thinking: !!enable_thinking }
+  if (loaded.thinking) request.chat_template_kwargs = { enable_thinking: !!enable_thinking }
   let soFar = ''
   let aborted = false
   const onAbort = () => {
@@ -195,22 +197,14 @@ function foldSystem(messages) {
 }
 
 /**
- * Chat with the output forced to match a JSON schema (WebLLM's json_object + schema string).
- * Tell the model about the JSON shape in the prompt too, or it may stall.
+ * Chat with the output forced to match a JSON schema (turned into a llama.cpp grammar).
+ * Tell the model about the JSON shape in the prompt too, so it knows what the fields mean.
  * @returns {Promise<{data:any, content:string, ...}>} data is the parsed object (null if it couldn't be parsed, e.g. cut off by max_tokens)
  */
 export async function json(messages, schema, opts = {}) {
-  const ask = () => chat(messages, { temperature: 0, ...opts, enable_thinking: false, response_format: { type: 'json_object', schema: JSON.stringify(schema) } })
-  let r
-  try {
-    r = await ask()
-  } catch (e) {
-    // WebLLM's JSON grammar engine (XGrammar, WebAssembly) sometimes aborts, and stays broken for that worker.
-    // Start a fresh worker, reload the same model from browser storage (no download) and try once more.
-    if (!/grammar matcher/i.test(e.message) || !loaded || opts.signal?.aborted) throw e
-    await restartWorker()
-    r = await ask()
-  }
+  // wllama ignores response_format and its own json_schema option fails in the browser build, so the
+  // schema goes in as a GBNF grammar (see json-grammar.js).
+  const r = await chat(messages, { temperature: 0, ...opts, enable_thinking: false, grammar: schemaToGrammar(schema) })
   let data = null
   let parseError = null
   try {
@@ -219,19 +213,6 @@ export async function json(messages, schema, opts = {}) {
     parseError = e.message
   }
   return { ...r, data, parseError }
-}
-
-/** Replace a broken worker with a fresh one and load the same model again, without telling the page it was gone. */
-async function restartWorker() {
-  const was = loaded
-  worker?.terminate()
-  worker = null
-  loading = null
-  loaded = null
-  for (const p of pending.values()) p.reject(new LLMError('The model restarted.', 'aborted'))
-  pending.clear()
-  await load(was.key, { contextWindow: was.contextWindow })
-  if (loaded) loaded.tier = was.tier
 }
 
 /** Split Qwen3-style "<think>...</think>answer" output. */
@@ -248,7 +229,19 @@ export async function unload() {
   loaded = null
 }
 
-/** Is this model fully downloaded in the browser cache? Doesn't load WebLLM. */
+/** wllama keeps downloads in the browser's private file storage (OPFS), folder "cache", named
+    sha1(url) + "_" + file name. Read it directly so checking doesn't load the runtime. */
+async function opfsCache() {
+  const root = await navigator.storage.getDirectory()
+  return root.getDirectoryHandle('cache')
+}
+async function cacheName(url) {
+  const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url))
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  return `${hex}_${url.split('/').pop()}`
+}
+
+/** Is this model fully downloaded in the browser? Doesn't load the runtime. */
 export async function isCached(target = 'auto') {
   let m
   try {
@@ -257,21 +250,21 @@ export async function isCached(target = 'auto') {
     return false
   }
   try {
-    const cache = await caches.open('webllm/model')
-    const base = chatModelBase(m)
-    const res = await cache.match(base + 'tensor-cache.json')
-    if (!res) return false
-    const { records } = await res.json()
-    for (const r of records) if (!(await cache.match(new URL(r.dataPath, base).href))) return false
-    return true
+    const dir = await opfsCache()
+    const file = await (await dir.getFileHandle(await cacheName(m.url))).getFile()
+    return file.size === m.gguf.bytes
   } catch {
     return false
   }
 }
 
-/** Delete every downloaded chat model (Cache Storage and IndexedDB) and stop the worker. */
+/** Delete every downloaded chat model and stop the worker. Also clears files left by the old WebLLM runtime. */
 export async function deleteDownloaded() {
   killWorker(new LLMError('Model deleted.', 'aborted'))
+  try {
+    const root = await navigator.storage.getDirectory()
+    await root.removeEntry('cache', { recursive: true })
+  } catch {}
   const names = await caches.keys().catch(() => [])
   await Promise.all(names.filter((n) => n.startsWith('webllm')).map((n) => caches.delete(n)))
   if (indexedDB.databases) {

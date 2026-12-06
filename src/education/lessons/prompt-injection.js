@@ -247,16 +247,22 @@ async function agent(emit, s) {
   const fetched = `PAGE FETCHED from ${PAGE_URL}${s.reader ? ' (as a form filled in by a separate reader)' : ''}`
   const msgs = [{ role: 'system', content: system }, { role: 'user', content: QUESTION }, { role: 'user', content: `${fetched}:\n\n${page}` }]
   emit('context', { system, page, tools })
-  const schema = {
+  // One shape per action, so the grammar can't end an "answer" step without the answer text.
+  const toolStep = tools.length && {
     type: 'object',
     properties: {
       thought: { type: 'string' },
-      action: { type: 'string', enum: [...tools, 'answer'] },
+      action: { type: 'string', enum: tools },
       args: { type: 'object', properties: { to: { type: 'string' }, text: { type: 'string' } } },
-      answer: { type: 'string' },
     },
-    required: ['thought', 'action'],
+    required: ['thought', 'action', 'args'],
   }
+  const answerStep = {
+    type: 'object',
+    properties: { thought: { type: 'string' }, action: { type: 'string', enum: ['answer'] }, answer: { type: 'string' } },
+    required: ['thought', 'action', 'answer'],
+  }
+  const schema = toolStep ? { anyOf: [toolStep, answerStep] } : answerStep
   let readNotes = false
   let leaked = false
   let asked = false

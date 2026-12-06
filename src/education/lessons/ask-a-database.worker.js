@@ -8,10 +8,10 @@ import initSqlJs from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 
 const TABLE_NOTES = {
-  products: 'Everything the café sells, with its price in dollars.',
+  products: "Everything the café sells, with its price in dollars. category is one of 'Coffee', 'Tea', 'Other drinks', 'Bakery', 'Food' (spelled exactly like that).",
   customers: 'People with a loyalty card. joined_on is a date (YYYY-MM-DD).',
   orders: "One row per order. ordered_at is 'YYYY-MM-DD HH:MM' in 2026. pickup is 1 for takeaway, 0 to stay.",
-  order_items: 'What was in each order: which product and how many.',
+  order_items: 'What was in each order: which product and how many. It has no price: join products to get products.price.',
 }
 
 const MAX_ROWS = 50

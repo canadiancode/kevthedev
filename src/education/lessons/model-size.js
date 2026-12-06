@@ -101,7 +101,7 @@ s3.body.append(h('div', { class: 'e-cols' },
 const s4 = stage({
   num: 4,
   title: 'Why the models in these lessons are so small',
-  explain: 'These are the real models the lessons download, from this site\'s model list. All of them are 4-bit. The <b>16-bit</b> and <b>4-bit</b> columns use the shortcut; <b>Real file</b> is the actual download, and <b>To run it</b> is the memory it needs while working.',
+  explain: 'These are the real models the lessons download, from this site\'s model list. They are the files the Qwen team publishes itself: 8-bit for the two small ones (the only version Qwen offers), 4-bit for the 4B. The <b>16-bit</b> and <b>4-bit</b> columns use the shortcut; <b>Real file</b> is the actual download, and <b>To run it</b> is roughly the memory it needs while working.',
 })
 const tierOf = Object.fromEntries(TIER_ORDER.map((t) => [TIERS[t].model, TIERS[t].label]))
 const rows = Object.entries(CHAT_MODELS).map(([key, m]) => {
@@ -111,16 +111,16 @@ const rows = Object.entries(CHAT_MODELS).map(([key, m]) => {
     h('td', { class: 'is-num', text: `${fmtGB(weightsGB(p, 16))}` }),
     h('td', { class: 'is-num', text: `${fmtGB(weightsGB(p, 4))}` }),
     h('td', { class: 'is-num' }, h('b', { text: formatMB(m.downloadMB) })),
-    h('td', { class: 'is-num', text: formatMB(m.builds.f16.vramMB) }))
+    h('td', { class: 'is-num', text: `~${formatMB(m.vramMB)}` }))
 })
 s4.body.append(
   h('div', { class: 'ra-table-wrap' }, h('table', { class: 'ra-table' },
     h('thead', {}, h('tr', {}, h('th', { text: 'Model' }), h('th', { text: '16-bit' }), h('th', { text: '4-bit' }), h('th', { text: 'Real file' }), h('th', { text: 'To run it' }))),
     h('tbody', {}, rows))),
   h('div', { class: 'e-cols' },
-    h('div', { class: 'e-card', html: '<b>Why the real file is a bit bigger.</b> Each small group of weights also stores a scale number so it can be un-rounded, and a few parts stay at 16-bit. That adds roughly 15% here.' }),
-    h('div', { class: 'e-card', html: '<b>Why running it takes more.</b> "Memory to run it" is what WebLLM says the model needs on the graphics chip: the weights plus room for the conversation and working space.' }),
-    h('div', { class: 'e-card', html: '<b>Why not a 27B?</b> At 4-bit it\'s 14 GB or more, and a browser tab (on a phone especially) can\'t hold that. So the lessons use models with 0.5 to 4 billion parameters, which is also why they get things wrong more often.' }),
+    h('div', { class: 'e-card', html: '<b>Why the real file can be bigger than the 4-bit shortcut.</b> The two small models are 8-bit files, about twice the 4-bit size. And every quantized file stores a scale number for each small group of weights so it can be un-rounded, which adds a little more.' }),
+    h('div', { class: 'e-card', html: '<b>Why running it takes more.</b> "To run it" is an estimate of what the model needs on the graphics chip: the weights plus room for a 4,096-token conversation and working space.' }),
+    h('div', { class: 'e-card', html: '<b>Why not a 27B?</b> At 4-bit it\'s 14 GB or more, and a browser tab (on a phone especially) can\'t hold that. So the lessons use models with 0.6 to 4 billion parameters, which is also why they get things wrong more often.' }),
   ),
 )
 
