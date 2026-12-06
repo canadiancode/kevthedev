@@ -193,8 +193,15 @@ export function safeCalc(expr) {
     return power()
   }
   function power() {
-    const base = primary()
+    let base = primary()
     ws()
+    // "17.5% * 2340" or "(1 + 5%)": a % with nothing to take the remainder by is a percent sign.
+    // "10 % 3" (a number or bracket after it) stays the remainder.
+    if (s[i] === '%' && /^\s*([*/)]|$)/.test(s.slice(i + 1))) {
+      i++
+      base /= 100
+      ws()
+    }
     if (s[i] === '*' && s[i + 1] === '*') {
       i += 2
       const exp = unary()

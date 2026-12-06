@@ -30,6 +30,11 @@ const TOOLS = {
   },
 }
 const SYSTEM = 'You are a helpful assistant. Use the tools when they help. Keep answers short and friendly.'
+// Small models like to announce a tool ("Let me check the weather…") and then stop without calling it.
+const CALL_NOW = 'When a tool is needed, call it in this same reply. Never say you will look something up: just make the call. If you need several results (for example two cities), make several calls at once.'
+const NUDGE = 'You said you would use a tool, but you did not call it. Call it now, using <tool_call></tool_call> tags.'
+/** A reply that promises a tool call instead of making one ("Let me get the weather…", "I'll check:"). */
+const ANNOUNCES = /\b(let me|let's|i'll|i will|i'm going to|i am going to|i need to|one moment)\b[^.!?\n]{0,80}\b(check|look|get|fetch|find|search|call|use|add|calculate|see)\b/i
 const CONDITIONS = ['sunny', 'partly cloudy', 'cloudy', 'light rain', 'heavy rain', 'windy', 'foggy', 'snowing']
 const MAX_ROUNDS = 6
 
@@ -46,7 +51,7 @@ const toolSpec = (name) => ({ type: 'function', function: { name, ...TOOLS[name]
 /** The system prompt with the tool list, in the exact format of Qwen's chat template. */
 function systemPrompt(enabled) {
   if (!enabled.length) return SYSTEM
-  return `${SYSTEM}
+  return `${SYSTEM} ${CALL_NOW}
 
 # Tools
 
@@ -188,7 +193,7 @@ function render(ev) {
     cur.question = ev.question
   } else if (ev.type === 'request') {
     const f = flow('app', 'App → Model',
-      h('p', { text: ev.round === 1 ? `Sends your question, plus the list of ${ev.tools.length ? ev.tools.length + ' tools' : 'tools (none: all unticked)'}.` : 'Sends the tool results back.' }),
+      h('p', { text: ev.round === 1 ? `Sends your question, plus the list of ${ev.tools.length ? ev.tools.length + ' tools' : 'tools (none: all unticked)'}.` : ev.nudge ? 'The model only said it would use a tool, so the app reminds it to make the call (once).' : 'Sends the tool results back.' }),
       rawDetails(ev.round === 1 ? 'The exact messages sent (JSON)' : 'The messages added to the conversation (JSON)', pretty(ev.messages)))
     log.append(f.el)
     const out = raw('')
@@ -219,6 +224,9 @@ function render(ev) {
     r.card.body.replaceChildren(head, ...callLines,
       h('p', { class: 'oi-meta', text: `Exactly what it wrote · ${secs(ev.ms)} · read ${ev.usage?.prompt_tokens ?? '?'} new tokens · wrote ${ev.usage?.completion_tokens ?? '?'}` }),
       r.out)
+  } else if (ev.type === 'nudge') {
+    const r = cur.replies.get(ev.round)
+    r?.card.body.firstChild?.replaceWith(h('p', { text: 'Says it will use a tool, but writes no tool call. Nothing would run.' }))
   } else if (ev.type === 'run') {
     log.append(flow('code', 'App runs code',
       h('p', {}, h('b', { text: ev.name || '(no name)' }), ' → ', ev.error ? h('span', { class: 'oi-err', text: 'error' }) : 'result'),
@@ -246,8 +254,11 @@ async function runLive(question, emit) {
   emit('start', { question, tools: names })
   const messages = [{ role: 'system', content: systemPrompt(names) }, { role: 'user', content: question }]
   const shopping = []
+  let nudged = false
+  let nudgeNext = false
   for (let round = 1; round <= MAX_ROUNDS; round++) {
-    emit('request', { round, tools: names, messages: round === 1 ? messages : messages.slice(-2) })
+    emit('request', { round, tools: names, nudge: nudgeNext, messages: round === 1 ? messages : messages.slice(-2) })
+    nudgeNext = false
     const guard = liveGuard() // output filter: stops the model if its text so far trips it
     const r = await llm.chat(messages, {
       max_tokens: 300,
@@ -263,6 +274,13 @@ async function runLive(question, emit) {
     }
     const { calls, text } = names.length ? parseToolCalls(out) : { calls: [], text: out }
     emit('reply', { round, raw: out, calls, ms: Math.round(r.ms ?? 0), usage: r.usage || {} })
+    if (!calls.length && names.length && !nudged && ANNOUNCES.test(text || out)) {
+      // It promised a tool call but didn't make one. Remind it once, the way agent apps do.
+      nudged = nudgeNext = true
+      emit('nudge', { round })
+      messages.push({ role: 'assistant', content: out }, { role: 'user', content: NUDGE })
+      continue
+    }
     if (!calls.length) {
       emit('done', { answer: text || out, rounds: round, shopping: [...shopping], ms: Math.round(performance.now() - t0) })
       return
