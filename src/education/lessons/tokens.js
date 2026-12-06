@@ -1,4 +1,4 @@
-/* Lesson: Tokens. A real tokenizer (Qwen2.5, the same one the lesson chat models use) cuts the
+/* Lesson: Tokens. A real tokenizer (Qwen2.5, shared by the Qwen chat models) cuts the
    visitor's text into tokens. Only the tokenizer file downloads (about 7 MB), after a click.
    Ported from Abliterated/webui (education_more.py tokens() + static/education-more.js). */
 
@@ -32,7 +32,7 @@ const { main, badge } = mountLesson({
 const s1 = stage({
   num: 1,
   title: 'Type anything and watch it get cut up',
-  explain: 'This is the real tokenizer of the AI models used in these lessons. Each colored box is one token. A <span class="e-ws">·</span> is a space that belongs to the token.',
+  explain: 'This is the real tokenizer of the Qwen models used in these lessons. (Every model family has its own. Gemma, the smallest model here, cuts text a little differently.) Each colored box is one token. A <span class="e-ws">·</span> is a space that belongs to the token.',
 })
 const input = textInput({ value: state.text, rows: 3, mono: true, onInput: (v) => { state.text = v; schedule() } })
 const counts = stats([])

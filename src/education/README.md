@@ -105,7 +105,9 @@ repo "official" unless it's the creator's or the runtime project's own.
 
 ## Chat model (`ai/llm.js`)
 
-One shared model per tier (Light Qwen2.5 0.5B, Standard Qwen3 1.7B, Full Qwen3 4B), so a download serves every lesson.
+One shared model per tier (Light Gemma 3 1B, Standard Qwen3 1.7B, Full Qwen3 4B), so a download serves every lesson.
+Gemma 3 1B only has a 16-bit GPU build: GPUs without `shader-f16` get its `fallback`, Qwen2.5 0.5B. Gemma has no
+"system" role, so llm.js folds system messages into the first user message (`systemRole: false`).
 
 ```js
 import * as llm from '../ai/llm.js'
@@ -153,7 +155,7 @@ tok.tokenize(text)  // { tokens: [{ ids, text }], count, chars, words, vocab }; 
 tok.encode(text), tok.decode(ids), tok.countTokens(text)
 ```
 
-It's the tokenizer of the lesson chat models (Qwen2.5 and Qwen3 share it).
+It's the tokenizer of the Qwen chat models (Qwen2.5 and Qwen3 share it). Gemma, the Light model, has its own, so token counts made with it are close but not exact for Gemma.
 
 ## Live, replay and record (`ai/replay.js`)
 

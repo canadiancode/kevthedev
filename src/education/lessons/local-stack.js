@@ -38,7 +38,7 @@ const SETUPS = {
       },
       model: {
         name: `${light.label}, 4-bit`,
-        what: `Made by Alibaba's Qwen team, converted for WebLLM by the MLC team. About ${formatMB(light.downloadMB)}, downloaded once from Hugging Face and kept in your browser's storage.`,
+        what: `Made by ${light.source.creator}, converted for WebLLM by the MLC team. About ${formatMB(light.downloadMB)}, downloaded once from Hugging Face and kept in your browser's storage.`,
         facts: [['Format', 'MLC: weight files (params_shard_*.bin), a tokenizer and a settings file'], ['Size on disk', formatMB(light.downloadMB)]],
       },
       hardware: 'Your graphics chip and its memory',
@@ -181,8 +181,19 @@ function mark(i, state) {
 const pre = (text) => h('pre', { class: 'ls-pre', text })
 const secs = (s) => (s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(2)} s`)
 
-/** Qwen's chat layout (ChatML), the format these models were trained on. */
-const chatml = (messages) => messages.map((m) => `<|im_start|>${m.role}\n${m.content}<|im_end|>\n`).join('') + '<|im_start|>assistant\n'
+/** The chat layout the loaded model was trained on (from its chat template). */
+function chatLayout(m, messages) {
+  if (/^gemma/i.test(m.key)) {
+    return {
+      text: '<bos>' + messages.map((x) => `<start_of_turn>${x.role === 'assistant' ? 'model' : 'user'}\n${x.content}<end_of_turn>\n`).join('') + '<start_of_turn>model\n',
+      note: "This is Gemma's layout. <bos> marks the start of the text, and Gemma calls its own turn \"model\".",
+    }
+  }
+  return {
+    text: messages.map((x) => `<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('') + '<|im_start|>assistant\n',
+    note: "This is Qwen's layout, called ChatML. The runtime builds it for you and may add a default system message at the top.",
+  }
+}
 
 async function runTrace() {
   const m = llm.current()
@@ -199,8 +210,8 @@ async function runTrace() {
   mark(0, 'done')
   stepEls[0].data.append(pre(JSON.stringify(messages, null, 2)))
   mark(1, 'done')
-  stepEls[1].data.append(pre(chatml(messages)),
-    h('p', { class: 'ra-small', text: "This is Qwen's layout, called ChatML. The runtime builds it for you and may add a default system message at the top." }))
+  const layout = chatLayout(m, messages)
+  stepEls[1].data.append(pre(layout.text), h('p', { class: 'ra-small', text: layout.note }))
   mark(2, 'on')
   mark(3, 'on')
   const answer = h('div', { class: 'ls-answer' })

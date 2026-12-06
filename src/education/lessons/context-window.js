@@ -16,11 +16,13 @@ import SPEC from './data/laptop-specs.md?raw'
 import './context-window.css'
 
 const NOTE = 'Note for later: the Wi-Fi password at the lake cabin is SPRUCE-7734.'
-const QUESTION = "What is the Wi-Fi password at the lake cabin? If the chat doesn't say, answer exactly: I can't find it."
-const SYSTEM = 'Answer from the chat above. Be brief.'
+const QUESTION = 'What is the Wi-Fi password at the lake cabin?'
+// The "can't find it" escape lives in the system message on purpose: put in the question as
+// "answer exactly: I can't find it", the small model copied that phrase even with the note right there.
+const SYSTEM = "Answer from the chat above. Be brief. If the chat does not mention it, say that you can't find it."
 const WRAP = 5 // tokens the chat format adds around every message: <|im_start|>user\n … <|im_end|>\n
 const RESERVE = 100 // room kept free for the question and the answer
-const MODEL_MAX = 32768 // what Qwen2.5 and Qwen3 were trained to handle
+const MODEL_MAX = 32768 // what Qwen2.5, Qwen3 and Gemma 3 1B were trained to handle
 
 /** Ready-made settings. These are also the names of the recorded runs. */
 const PRESETS = [
@@ -252,7 +254,7 @@ function draw() {
 function drawLimits() {
   const cur = llm.current()
   limits.replaceChildren(
-    h('div', { class: 'e-card', html: `<b>What these models can handle:</b> the Qwen models in these lessons were trained for up to ${MODEL_MAX.toLocaleString()} tokens. Big cloud models handle hundreds of thousands, some a million.` }),
+    h('div', { class: 'e-card', html: `<b>What these models can handle:</b> the small models in these lessons were trained for up to ${MODEL_MAX.toLocaleString()} tokens. Big cloud models handle hundreds of thousands, some a million.` }),
     h('div', { class: 'e-card', html: `<b>What your browser loaded:</b> ${cur ? `${cur.label} with a ${cur.contextWindow.toLocaleString()}-token window.` : 'the lesson models load with a 4,096-token window.'} Bigger windows need more memory, so apps often load a smaller one than the model could take.` }),
     h('div', { class: 'e-card', html: '<b>In everyday terms:</b> 1,000 tokens is about 750 English words, or 2 to 3 pages of a book.' }),
     h('div', { class: 'e-card', html: '<b>Even inside the window,</b> models can miss details buried in the middle of very long text. Shorter, focused input works better.' }),

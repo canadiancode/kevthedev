@@ -170,6 +170,8 @@
   outline: none;
 }
 .e-input.is-mono { font: 0.95rem/1.55 var(--mono); }
+/* Text boxes grow downward only: at least two lines, at most 360px, then they scroll. */
+textarea.e-input { min-height: calc(3em + 26px); max-height: 360px; overflow-y: auto; resize: vertical; }
 .e-input:focus { border-color: rgb(210 154 108 / 0.6); }
 .e-select {
   font: 500 0.88rem/1.2 var(--body);
@@ -242,7 +244,12 @@
 /* Tokens ---------------------------------------------------------------- */
 .e-tokens { font: 1rem/2.35 var(--mono); white-space: pre-wrap; word-break: break-word; }
 .e-tok { padding: 3px 2px; margin-right: 2px; border-radius: 5px; color: var(--fg); }
-.e-tok sub { font-size: 0.62rem; color: var(--dim); margin-left: 3px; vertical-align: -0.2em; }
+/* "Show each token's ID number": the ID sits under its token. */
+.e-tokens.has-ids { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 3px; line-height: 1.3; }
+.has-ids .e-tok { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; margin: 0; padding: 5px 5px 4px; }
+.e-tok-t { white-space: pre; }
+.e-tok-id { font-size: 0.66rem; line-height: 1; color: var(--muted); }
+.e-tok-br { flex-basis: 100%; height: 0; }
 .e-tok.c0 { background: rgb(210 154 108 / 0.3); }
 .e-tok.c1 { background: rgb(127 209 139 / 0.24); }
 .e-tok.c2 { background: rgb(110 160 255 / 0.28); }

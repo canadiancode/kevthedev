@@ -271,7 +271,9 @@ async function runLive(question, emit) {
   emit('done', { answer: `(stopped after ${MAX_ROUNDS} rounds)`, rounds: MAX_ROUNDS, shopping: [...shopping], ms: Math.round(performance.now() - t0) })
 }
 
-const runner = createRunner({ slug: 'tool-calling', badge, render, reset, runLive, examples: EXAMPLES, placeholder: 'Ask something…' })
+// The Light tier's Gemma 3 1B wasn't trained on Qwen's <tool_call> format and never uses it, so light
+// devices get Qwen2.5 0.5B here, which was.
+const runner = createRunner({ slug: 'tool-calling', badge, render, reset, runLive, examples: EXAMPLES, placeholder: 'Ask something…', lightModel: 'qwen2.5-0.5b' })
 s2.body.append(runner.askEl)
 s3.setIdle(true)
 s4.setIdle(true)

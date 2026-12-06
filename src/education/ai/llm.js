@@ -129,7 +129,7 @@ export async function load(target = 'auto', { onProgress, signal, contextWindow 
     started = true
     loading = mineP = call('load', { modelId: m.id, lib: m.lib, modelUrl: chatModelBase(m), contextWindow }, (msg) => msg.type === 'progress' && onProgress?.(msg.progress))
     const r = await mineP
-    loaded = { key: m.key, id: m.id, label: m.label, downloadMB: m.downloadMB, thinking: m.thinking, tier: m.tier, contextWindow, fromCache: r.fromCache }
+    loaded = { key: m.key, id: m.id, label: m.label, downloadMB: m.downloadMB, thinking: m.thinking, systemRole: m.systemRole !== false, tier: m.tier, contextWindow, fromCache: r.fromCache }
     if (!r.fromCache) navigator.storage?.persist?.().catch(() => {})
     return loaded
   } finally {
@@ -160,7 +160,7 @@ export function chat(messages, opts = {}) {
 async function doChat(messages, opts) {
   if (!loaded) throw new LLMError('Load a model first.', 'other')
   const { onToken, signal, enable_thinking, ...rest } = opts
-  const request = { messages, max_tokens: 512, ...rest }
+  const request = { messages: loaded.systemRole ? messages : foldSystem(messages), max_tokens: 512, ...rest }
   // Qwen3 thinks by default; that's slow on small devices. Only think when asked to.
   if (loaded.thinking) request.extra_body = { enable_thinking: !!enable_thinking }
   let soFar = ''
@@ -183,13 +183,34 @@ async function doChat(messages, opts) {
   }
 }
 
+/** For models whose chat format has no "system" role (Gemma): put the system text at the top of the
+    first user message, which is what Gemma's own chat template does. */
+function foldSystem(messages) {
+  const sys = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n')
+  const rest = messages.filter((m) => m.role !== 'system')
+  if (!sys) return rest
+  const i = rest.findIndex((m) => m.role === 'user')
+  if (i < 0) return [{ role: 'user', content: sys }, ...rest]
+  return rest.map((m, j) => (j === i ? { ...m, content: `${sys}\n\n${m.content}` } : m))
+}
+
 /**
  * Chat with the output forced to match a JSON schema (WebLLM's json_object + schema string).
  * Tell the model about the JSON shape in the prompt too, or it may stall.
  * @returns {Promise<{data:any, content:string, ...}>} data is the parsed object (null if it couldn't be parsed, e.g. cut off by max_tokens)
  */
 export async function json(messages, schema, opts = {}) {
-  const r = await chat(messages, { temperature: 0, ...opts, enable_thinking: false, response_format: { type: 'json_object', schema: JSON.stringify(schema) } })
+  const ask = () => chat(messages, { temperature: 0, ...opts, enable_thinking: false, response_format: { type: 'json_object', schema: JSON.stringify(schema) } })
+  let r
+  try {
+    r = await ask()
+  } catch (e) {
+    // WebLLM's JSON grammar engine (XGrammar, WebAssembly) sometimes aborts, and stays broken for that worker.
+    // Start a fresh worker, reload the same model from browser storage (no download) and try once more.
+    if (!/grammar matcher/i.test(e.message) || !loaded || opts.signal?.aborted) throw e
+    await restartWorker()
+    r = await ask()
+  }
   let data = null
   let parseError = null
   try {
@@ -198,6 +219,19 @@ export async function json(messages, schema, opts = {}) {
     parseError = e.message
   }
   return { ...r, data, parseError }
+}
+
+/** Replace a broken worker with a fresh one and load the same model again, without telling the page it was gone. */
+async function restartWorker() {
+  const was = loaded
+  worker?.terminate()
+  worker = null
+  loading = null
+  loaded = null
+  for (const p of pending.values()) p.reject(new LLMError('The model restarted.', 'aborted'))
+  pending.clear()
+  await load(was.key, { contextWindow: was.contextWindow })
+  if (loaded) loaded.tier = was.tier
 }
 
 /** Split Qwen3-style "<think>...</think>answer" output. */

@@ -198,16 +198,23 @@ export function details(summary, content) {
  * @returns {HTMLElement}
  */
 export function tokenChips(tokens, { showIds = false, empty = 'Type something above.' } = {}) {
-  const el = h('div', { class: 'e-tokens' })
+  const el = h('div', { class: `e-tokens${showIds ? ' has-ids' : ''}` })
   if (!tokens.length) {
     el.append(h('p', { class: 'e-empty', text: empty }))
     return el
   }
   tokens.forEach((t, i) => {
     const title = `ID ${t.ids.join(', ')}${t.ids.length > 1 ? ` (${t.ids.length} tokens make this one character)` : ''}`
-    const chip = h('span', { class: `e-tok c${i % 6}`, title, html: showWS(t.text) })
-    if (showIds) chip.append(h('sub', { text: t.ids.join('+') }))
-    el.append(chip)
+    if (!showIds) {
+      el.append(h('span', { class: `e-tok c${i % 6}`, title, html: showWS(t.text) }))
+      return
+    }
+    // With IDs: each chip is the token with its ID number underneath. Line breaks in the text
+    // become a break between chips (the ↵ mark stays on the chip).
+    el.append(h('span', { class: `e-tok c${i % 6}`, title },
+      h('span', { class: 'e-tok-t', html: showWS(t.text).replace(/\n/g, '') }),
+      h('span', { class: 'e-tok-id', text: t.ids.join('+') })))
+    if (t.text.includes('\n')) el.append(h('span', { class: 'e-tok-br', 'aria-hidden': 'true' }))
   })
   return el
 }

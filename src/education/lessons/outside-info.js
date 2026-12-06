@@ -12,7 +12,7 @@ import * as llm from '../ai/llm.js'
  * runLive(question, exampleKey, emit) does the live work and emits events; render(ev) draws them.
  * examples: [{ key, label }] (label is also the question).
  */
-export function createRunner({ slug, badge, render, reset, runLive, examples, placeholder = 'Ask something…', contextWindow }) {
+export function createRunner({ slug, badge, render, reset, runLive, examples, placeholder = 'Ask something…', contextWindow, lightModel }) {
   const recordBar = h('div')
   const session = createSession({ slug, render: (ev, ctx) => render(ev, ctx), recordBar })
   const state = { live: false, busy: false, mode: 'idle' }
@@ -22,6 +22,7 @@ export function createRunner({ slug, badge, render, reset, runLive, examples, pl
     kind: 'model',
     replay: true,
     contextWindow,
+    lightModel,
     onReady: (info) => {
       state.live = true
       badge.set('live', info.name)

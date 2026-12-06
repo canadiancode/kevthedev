@@ -21,6 +21,8 @@ export const PRIVACY_LINE =
  * @param {object} o
  * @param {'model'|'embedder'|'tokenizer'} o.kind what to load
  * @param {string} [o.target='auto'] model only: 'auto' (device tier) or a model key like 'qwen3-0.6b'
+ * @param {string} [o.lightModel] model only, with target 'auto': model key to use instead of the Light tier's model
+ *   (for a lesson the Light model can't do, e.g. tool calling in Qwen's format)
  * @param {string} [o.tokenizer] tokenizer only: key of TOKENIZERS
  * @param {number} [o.contextWindow] model only
  * @param {boolean} [o.replay=false] does this lesson have recorded runs? Shows "Use recorded run instead".
@@ -40,6 +42,9 @@ export function consentCard(o) {
   let ctrl = null
   let caps = null
   let target = opts.target
+  // What actually loads: the tier, or the lesson's own pick for the Light tier.
+  const eff = () => (target === 'auto' && opts.lightModel && caps?.tier === 'light' ? opts.lightModel : target)
+  const tierModel = (t) => (t === 'light' && opts.lightModel ? opts.lightModel : t)
 
   const what = () => {
     if (opts.kind === 'embedder') return { name: EMBEDDER.label, mb: EMBEDDER.downloadMB, kindText: 'search model' }
@@ -47,12 +52,12 @@ export function consentCard(o) {
       const t = TOKENIZERS[opts.tokenizer || DEFAULT_TOKENIZER]
       return { name: t.label, mb: t.downloadMB, kindText: 'tokenizer' }
     }
-    const m = resolveChatModel(target === 'auto' ? caps.tier : target, { f16: caps.f16 })
+    const m = resolveChatModel(eff() === 'auto' ? caps.tier : eff(), { f16: caps.f16 })
     return { name: m.label, mb: m.downloadMB, kindText: 'AI model', model: m }
   }
   const src = () => (opts.kind === 'model' ? sourceInfo('model', what().model) : sourceInfo(opts.kind, opts.tokenizer))
   const isCached = () =>
-    opts.kind === 'embedder' ? embed.isCached() : opts.kind === 'tokenizer' ? tok.isCached(opts.tokenizer) : llm.isCached(target)
+    opts.kind === 'embedder' ? embed.isCached() : opts.kind === 'tokenizer' ? tok.isCached(opts.tokenizer) : llm.isCached(eff())
 
   async function init() {
     caps = await detect()
@@ -99,7 +104,7 @@ export function consentCard(o) {
   function tierPicker() {
     const sel = h('select', { class: 'e-select', 'aria-label': 'Model size' })
     for (const t of TIER_ORDER) {
-      const m = resolveChatModel(t, { f16: caps.f16 })
+      const m = resolveChatModel(tierModel(t), { f16: caps.f16 })
       const o = h('option', { value: t, text: `${TIERS[t].label}: ${m.label}, ${formatMB(m.downloadMB)}${t === 'light' ? ' (default)' : t === caps.autoTier ? ' (this device can handle it)' : ''}` })
       if (t === caps.tier) o.selected = true
       sel.append(o)
@@ -131,7 +136,7 @@ export function consentCard(o) {
     try {
       if (opts.kind === 'embedder') info = await embed.load({ onProgress, signal: ctrl.signal })
       else if (opts.kind === 'tokenizer') info = await tok.load(opts.tokenizer, { onProgress, signal: ctrl.signal })
-      else info = await llm.load(target, { onProgress, signal: ctrl.signal, contextWindow: opts.contextWindow })
+      else info = await llm.load(eff(), { onProgress, signal: ctrl.signal, contextWindow: opts.contextWindow })
       info = { ...info, name: w.name, kind: opts.kind }
       await showReady()
       opts.onReady?.(info)
@@ -210,7 +215,7 @@ const link = (label, href) => h('a', { href, target: '_blank', rel: 'noopener no
 function sourceBlock(src) {
   const lines = [
     h('p', { class: 'e-consent-src' },
-      h('b', { text: 'What this is: ' }), src.what, '. ', src.note, ' License: ', src.license, '.'),
+      h('b', { text: 'What this is: ' }), src.what, '. ', src.note, ' License: ', src.licenseUrl ? link(src.license, src.licenseUrl) : src.license, '.'),
     h('p', { class: 'e-consent-src' },
       h('b', { text: 'Source: ' }),
       ...src.links.flatMap((l, i) => [i ? ' · ' : '', link(l.label, l.href)])),

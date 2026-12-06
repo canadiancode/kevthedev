@@ -73,46 +73,8 @@
            out (a web page can't check the visitor's own machine) and "Will it fit?" asks for the
            memory instead of reading it.
            Each card links to its lesson page (education/<slug>/index.html, src/education/lessons/). -->
-      <section class="h-section" id="reading-documents" aria-labelledby="reading-documents-title">
-        <p class="eyebrow"><b>01</b>Reading documents</p>
-        <h2 id="reading-documents-title">How AI reads <em>your</em> stuff.</h2>
-        <p>An AI can't read a 50-page document in one go. Three ways to get around that, all on the same made-up laptop spec sheet, so you can compare them side by side.</p>
-        <ul class="h-grid is-cols">
-          <li>
-            <a class="h-card" href="/education/split-read/">
-              <div>
-                <h3>Split &amp; Read</h3>
-                <p>Cut a document into pieces and have the model read them in order, taking notes until it knows enough to answer.</p>
-                <ul class="h-tags"><li>Runs a small model</li></ul>
-              </div>
-              <span class="pill">Open <i>→</i></span>
-            </a>
-          </li>
-          <li>
-            <a class="h-card" href="/education/rag/">
-              <div>
-                <h3>RAG</h3>
-                <p>Retrieval-Augmented Generation. Turn every chunk into numbers, find the ones closest to your question, and hand only those to the model.</p>
-                <ul class="h-tags"><li>Runs a small model</li></ul>
-              </div>
-              <span class="pill">Open <i>→</i></span>
-            </a>
-          </li>
-          <li>
-            <a class="h-card" href="/education/agentic-rag/">
-              <div>
-                <h3>Agentic RAG</h3>
-                <p>Let the model run its own searches, look at what came back, and decide whether to search again or answer.</p>
-                <ul class="h-tags"><li>Runs a small model</li></ul>
-              </div>
-              <span class="pill">Open <i>→</i></span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
       <section class="h-section" id="how-models-work" aria-labelledby="how-models-work-title">
-        <p class="eyebrow"><b>02</b>How models work</p>
+        <p class="eyebrow"><b>01</b>How models work</p>
         <h2 id="how-models-work-title">What's going on <em>inside.</em></h2>
         <p>The three ideas everything else is built on. Small enough to run on a phone.</p>
         <ul class="h-grid is-cols">
@@ -150,7 +112,7 @@
       </section>
 
       <section class="h-section" id="talking-to-ai" aria-labelledby="talking-to-ai-title">
-        <p class="eyebrow"><b>03</b>Talking to AI</p>
+        <p class="eyebrow"><b>02</b>Talking to AI</p>
         <h2 id="talking-to-ai-title">Ask <em>better.</em></h2>
         <p>Same model, same question, very different answers.</p>
         <ul class="h-grid is-cols">
@@ -169,6 +131,34 @@
               <div>
                 <h3>Thinking models</h3>
                 <p>Let the model think out loud before it answers, and read exactly what it was thinking.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="h-section" id="trust" aria-labelledby="trust-title">
+        <p class="eyebrow"><b>03</b>Trust &amp; accuracy</p>
+        <h2 id="trust-title">When AI is <em>confidently</em> wrong.</h2>
+        <p>Small models make things up a lot, which makes them perfect for this.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/hallucinations/">
+              <div>
+                <h3>Hallucinations</h3>
+                <p>Ask about things the model can't know and watch it answer anyway.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/check-the-answer/">
+              <div>
+                <h3>Check the answer</h3>
+                <p>Ways to catch the mistakes: ask for sources, check them against the document, ask twice and compare.</p>
                 <ul class="h-tags"><li>Runs a small model</li></ul>
               </div>
               <span class="pill">Open <i>→</i></span>
@@ -215,8 +205,46 @@
         </ul>
       </section>
 
+      <section class="h-section" id="reading-documents" aria-labelledby="reading-documents-title">
+        <p class="eyebrow"><b>05</b>Reading documents</p>
+        <h2 id="reading-documents-title">How AI reads <em>your</em> stuff.</h2>
+        <p>An AI can't read a 50-page document in one go. Three ways to get around that, all on the same made-up laptop spec sheet, so you can compare them side by side.</p>
+        <ul class="h-grid is-cols">
+          <li>
+            <a class="h-card" href="/education/split-read/">
+              <div>
+                <h3>Split &amp; Read</h3>
+                <p>Cut a document into pieces and have the model read them in order, taking notes until it knows enough to answer.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/rag/">
+              <div>
+                <h3>RAG</h3>
+                <p>Retrieval-Augmented Generation. Turn every chunk into numbers, find the ones closest to your question, and hand only those to the model.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+          <li>
+            <a class="h-card" href="/education/agentic-rag/">
+              <div>
+                <h3>Agentic RAG</h3>
+                <p>Let the model run its own searches, look at what came back, and decide whether to search again or answer.</p>
+                <ul class="h-tags"><li>Runs a small model</li></ul>
+              </div>
+              <span class="pill">Open <i>→</i></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <section class="h-section" id="agents" aria-labelledby="agents-title">
-        <p class="eyebrow"><b>05</b>Agents</p>
+        <p class="eyebrow"><b>06</b>Agents</p>
         <h2 id="agents-title">When AI starts <em>doing</em> things.</h2>
         <p>An agent is a model in a loop with tools. Small models make plenty of mistakes here, which makes it easy to see where things go wrong.</p>
         <ul class="h-grid is-cols">
@@ -255,34 +283,6 @@
               <div>
                 <h3>Skills</h3>
                 <p>Instruction files the AI loads only when a task needs them, so it isn't carrying everything all the time.</p>
-                <ul class="h-tags"><li>Runs a small model</li></ul>
-              </div>
-              <span class="pill">Open <i>→</i></span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="h-section" id="trust" aria-labelledby="trust-title">
-        <p class="eyebrow"><b>06</b>Trust &amp; accuracy</p>
-        <h2 id="trust-title">When AI is <em>confidently</em> wrong.</h2>
-        <p>Small models make things up a lot, which makes them perfect for this.</p>
-        <ul class="h-grid is-cols">
-          <li>
-            <a class="h-card" href="/education/hallucinations/">
-              <div>
-                <h3>Hallucinations</h3>
-                <p>Ask about things the model can't know and watch it answer anyway.</p>
-                <ul class="h-tags"><li>Runs a small model</li></ul>
-              </div>
-              <span class="pill">Open <i>→</i></span>
-            </a>
-          </li>
-          <li>
-            <a class="h-card" href="/education/check-the-answer/">
-              <div>
-                <h3>Check the answer</h3>
-                <p>Ways to catch the mistakes: ask for sources, check them against the document, ask twice and compare.</p>
                 <ul class="h-tags"><li>Runs a small model</li></ul>
               </div>
               <span class="pill">Open <i>→</i></span>

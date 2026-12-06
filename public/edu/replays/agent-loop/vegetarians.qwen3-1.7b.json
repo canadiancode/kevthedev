@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "lesson": "agent-loop",
+ "example": "vegetarians",
+ "model": "qwen3-1.7b",
+ "modelLabel": "Qwen3 1.7B",
+ "device": "in the browser",
+ "recordedAt": "2026-12-06T07:04:46.003Z",
+ "input": {
+  "goal": "How many vegetarian guests are coming or maybe coming?",
+  "maxSteps": 10
+ },
+ "events": [
+  {
+   "t": 1,
+   "type": "start",
+   "goal": "How many vegetarian guests are coming or maybe coming?",
+   "maxSteps": 10
+  },
+  {
+   "t": 2,
+   "type": "think",
+   "step": 1,
+   "tokens": 482
+  },
+  {
+   "t": 3149,
+   "type": "decide",
+   "step": 1,
+   "thought": "I need to find the number of vegetarian guests. The file 'guests.txt' contains information about guests.",
+   "action": "list_files",
+   "args": {},
+   "raw": "{\"thought\": \"I need to find the number of vegetarian guests. The file 'guests.txt' contains information about guests.\", \"action\": \"list_files\"}",
+   "ms": 3144,
+   "tokens": 482,
+   "messages": 2
+  },
+  {
+   "t": 3184,
+   "type": "observe",
+   "step": 1,
+   "result": "budget.txt\nguests.txt\nprices.csv",
+   "error": false,
+   "files": null,
+   "changed": null
+  },
+  {
+   "t": 3184,
+   "type": "think",
+   "step": 2,
+   "tokens": 549
+  },
+  {
+   "t": 7175,
+   "type": "decide",
+   "step": 2,
+   "thought": "I need to check the 'guests.txt' file to find the number of vegetarian guests.",
+   "action": "read_file",
+   "args": {
+    "name": "guests.txt"
+   },
+   "raw": "{\"thought\": \"I need to check the 'guests.txt' file to find the number of vegetarian guests.\", \"action\": \"read_file\", \"name\": \"guests.txt\"}",
+   "ms": 3990,
+   "tokens": 549,
+   "messages": 4
+  },
+  {
+   "t": 7176,
+   "type": "observe",
+   "step": 2,
+   "result": "Party guests (Saturday, 3 pm)\n\nAnna - coming - vegetarian\nBilal - coming\nCarla - coming - gluten-free\nDev - maybe - vegetarian\nElif - coming - vegetarian\nFinn - not coming\nGabi - coming\nHassan - no answer yet\nIris - coming - vegetarian\nJonas - no answer yet\nKemi - coming\nLiam - maybe\n",
+   "error": false,
+   "files": null,
+   "changed": null
+  },
+  {
+   "t": 7176,
+   "type": "think",
+   "step": 3,
+   "tokens": 682
+  },
+  {
+   "t": 11992,
+   "type": "decide",
+   "step": 3,
+   "thought": "I need to count the number of vegetarian guests. The lines with 'vegetarian' indicate vegetarian guests.",
+   "action": "find_lines",
+   "args": {
+    "name": "guests.txt",
+    "text": "vegetarian"
+   },
+   "raw": "{\"thought\": \"I need to count the number of vegetarian guests. The lines with 'vegetarian' indicate vegetarian guests.\", \"action\": \"find_lines\", \"name\": \"guests.txt\", \"text\": \"vegetarian\"}",
+   "ms": 4814,
+   "tokens": 682,
+   "messages": 6
+  },
+  {
+   "t": 11994,
+   "type": "observe",
+   "step": 3,
+   "result": "4 lines in guests.txt contain \"vegetarian\":\nAnna - coming - vegetarian\nDev - maybe - vegetarian\nElif - coming - vegetarian\nIris - coming - vegetarian",
+   "error": false,
+   "files": null,
+   "changed": null
+  },
+  {
+   "t": 11994,
+   "type": "think",
+   "step": 4,
+   "tokens": 793
+  },
+  {
+   "t": 15510,
+   "type": "decide",
+   "step": 4,
+   "thought": "The number of vegetarian guests is 4. The task is completed.",
+   "action": "finish",
+   "args": {},
+   "raw": "{\"thought\": \"The number of vegetarian guests is 4. The task is completed.\", \"action\": \"finish\", \"summary\": \"The number of vegetarian guests is 4.\"}",
+   "ms": 3515,
+   "tokens": 793,
+   "messages": 8
+  },
+  {
+   "t": 15510,
+   "type": "done",
+   "summary": "The number of vegetarian guests is 4.",
+   "steps": 4,
+   "files": {
+    "guests.txt": "Party guests (Saturday, 3 pm)\n\nAnna - coming - vegetarian\nBilal - coming\nCarla - coming - gluten-free\nDev - maybe - vegetarian\nElif - coming - vegetarian\nFinn - not coming\nGabi - coming\nHassan - no answer yet\nIris - coming - vegetarian\nJonas - no answer yet\nKemi - coming\nLiam - maybe\n",
+    "prices.csv": "item,price_per_pack,serves,notes\nCrisps (big bag),3.50,6,vegetarian\nVeggie samosas (12),8.00,6,vegetarian\nMini sausage rolls (20),9.50,8,\nCheese & crackers platter,12.00,10,vegetarian\nGluten-free brownies (8),7.50,8,vegetarian; gluten-free\nFruit platter,11.00,10,vegetarian; gluten-free\nLemonade (2 litres),3.00,8,\nSparkling water (6 bottles),4.50,6,\nChocolate cake,15.00,12,vegetarian\n",
+    "budget.txt": "Food and drink budget: $60 in total. Plan for everyone marked 'coming' plus the 'maybe's.\n"
+   },
+   "ms": 15509
+  }
+ ]
+}

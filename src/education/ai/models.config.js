@@ -18,29 +18,42 @@ const LIB = '/webllm/'
     source: where the files come from, shown in the consent card (see sourceInfo()). Every download
     the lessons offer must have one. Be precise: mlc-ai's repos are the official WebLLM builds of the
     model (made by the MLC team), not the creator's own upload; the creator's repo is `original`. */
-function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking = false, fullName, original, revs }) {
+const QWEN = { creator: "Alibaba's Qwen team", owner: "Qwen's", license: 'Apache 2.0' }
+const GEMMA = { creator: 'Google DeepMind', owner: "Google's", license: 'Gemma Terms of Use', licenseUrl: 'https://ai.google.dev/gemma/terms' }
+
+function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking = false, fullName, original, revs, maker = QWEN,
+  chunk = 'cs1k', systemRole = true, fallback = null }) {
+  const build = (q, i) => revs[i] && { id: `${base}-${q}-MLC`, rev: revs[i], lib: `${LIB}${lib}-${q}_${chunk}-webgpu.wasm`, vramMB: vramMB[i] }
   return {
     label,
     params,
     family,
     downloadMB,
     thinking,
+    // false: the model's chat format has no "system" role (Gemma). llm.js folds system text into the first user turn.
+    systemRole,
+    // Model key to use on GPUs without 'shader-f16' when this model has no f32 build.
+    fallback,
     source: {
-      what: `${fullName}, 4-bit, by Alibaba's Qwen team`,
-      creator: "Alibaba's Qwen team",
-      license: 'Apache 2.0',
+      what: `${fullName}, 4-bit, by ${maker.creator}`,
+      creator: maker.creator,
+      license: maker.license,
+      licenseUrl: maker.licenseUrl || null,
       original: `https://huggingface.co/${original}`,
       buildBy: 'the MLC team (mlc-ai), the makers of WebLLM',
-      buildNote: "Official WebLLM build of Qwen's original release, converted and 4-bit quantized by the MLC team.",
+      buildNote: `Official WebLLM build of ${maker.owner} original release, converted and 4-bit quantized by the MLC team.`,
     },
-    builds: {
-      f16: { id: `${base}-q4f16_1-MLC`, rev: revs[0], lib: `${LIB}${lib}-q4f16_1_cs1k-webgpu.wasm`, vramMB: vramMB[0] },
-      f32: { id: `${base}-q4f32_1-MLC`, rev: revs[1], lib: `${LIB}${lib}-q4f32_1_cs1k-webgpu.wasm`, vramMB: vramMB[1] },
-    },
+    builds: { f16: build('q4f16_1', 0), ...(revs[1] ? { f32: build('q4f32_1', 1) } : {}) },
   }
 }
 
 export const CHAT_MODELS = {
+  // Light tier. Only a 16-bit GPU build exists, so GPUs without 'shader-f16' get Qwen2.5 0.5B instead.
+  'gemma3-1b': chat('gemma3-1b-it', {
+    label: 'Gemma 3 1B', params: '1B', family: 'Gemma 3', downloadMB: 602, vramMB: [711], lib: 'gemma3-1b-it', chunk: 'cs512',
+    fullName: 'Gemma 3 1B Instruct', original: 'google/gemma-3-1b-it', maker: GEMMA, systemRole: false, fallback: 'qwen2.5-0.5b',
+    revs: ['0f6103ed635931ff91a95db543365f0a77cbfb7d'],
+  }),
   'qwen2.5-0.5b': chat('Qwen2.5-0.5B-Instruct', {
     label: 'Qwen2.5 0.5B', params: '0.5B', family: 'Qwen2.5', downloadMB: 290, vramMB: [945, 1060], lib: 'Qwen2-0.5B-Instruct',
     fullName: 'Qwen2.5 0.5B Instruct', original: 'Qwen/Qwen2.5-0.5B-Instruct',
@@ -67,7 +80,7 @@ export const CHAT_MODELS = {
 export const TIERS = {
   full: { label: 'Full', who: 'Desktops and laptops with a strong GPU', model: 'qwen3-4b' },
   standard: { label: 'Standard', who: 'Most laptops', model: 'qwen3-1.7b' },
-  light: { label: 'Light', who: 'Phones, tablets and low-memory devices', model: 'qwen2.5-0.5b' },
+  light: { label: 'Light', who: 'Phones, tablets and low-memory devices', model: 'gemma3-1b' },
 }
 export const TIER_ORDER = ['light', 'standard', 'full']
 
@@ -163,6 +176,7 @@ export function sourceInfo(kind, m) {
       pinned: pinned(repo, m.rev),
       what: m.source.what,
       license: m.source.license,
+      licenseUrl: m.source.licenseUrl,
       note: m.source.buildNote,
       links: [
         { label: `mlc-ai/${m.id} (the exact files)`, href: repo },
@@ -224,6 +238,7 @@ export function resolveChatModel(keyOrTier, { f16 = true } = {}) {
     }
     throw new Error(`Unknown model or tier: ${keyOrTier}`)
   }
+  if (!f16 && !m.builds.f32) return resolveChatModel(m.fallback, { f16 })
   const b = f16 ? m.builds.f16 : m.builds.f32
   return { key, ...m, ...b, f16 }
 }

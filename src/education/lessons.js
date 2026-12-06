@@ -6,12 +6,12 @@
      'model'     a chat model (290 MB to 2.3 GB; Light by default) */
 
 export const GROUPS = [
-  { id: 'reading-documents', label: 'Reading documents' },
   { id: 'how-models-work', label: 'How models work' },
   { id: 'talking-to-ai', label: 'Talking to AI' },
-  { id: 'outside-info', label: 'Reaching outside info' },
-  { id: 'agents', label: 'Agents' },
   { id: 'trust', label: 'Trust & accuracy' },
+  { id: 'outside-info', label: 'Reaching outside info' },
+  { id: 'reading-documents', label: 'Reading documents' },
+  { id: 'agents', label: 'Agents' },
   { id: 'security', label: 'Security' },
   { id: 'running-ai', label: 'Running AI at home' },
 ]
@@ -19,10 +19,6 @@ export const GROUPS = [
 const L = (slug, group, title, tagline, needs) => ({ slug, group, title, tagline, needs })
 
 export const LESSONS = [
-  L('split-read', 'reading-documents', 'Split & Read', 'Cut a document into pieces and have the model read them in order, taking notes until it can answer.', 'model'),
-  L('rag', 'reading-documents', 'RAG', 'Find the chunks closest to your question and hand only those to the model.', 'model'),
-  L('agentic-rag', 'reading-documents', 'Agentic RAG', 'Let the model run its own searches and decide when it knows enough.', 'model'),
-
   L('tokens', 'how-models-work', 'Tokens', 'Watch text get cut into the pieces an AI actually reads.', 'tokenizer'),
   L('next-word', 'how-models-work', 'Next word', 'AI writes by guessing the next piece, over and over. See its odds.', 'model'),
   L('context-window', 'how-models-work', 'Context window', 'How much the AI can read at once, and what falls off the end.', 'tokenizer'),
@@ -30,17 +26,21 @@ export const LESSONS = [
   L('better-prompts', 'talking-to-ai', 'Better prompts', 'A vague prompt and a clear one, side by side.', 'model'),
   L('thinking', 'talking-to-ai', 'Thinking models', 'Let the model think out loud first, and read what it thought.', 'model'),
 
+  L('hallucinations', 'trust', 'Hallucinations', "Ask about things the model can't know and watch it answer anyway.", 'model'),
+  L('check-the-answer', 'trust', 'Check the answer', 'Ways to catch the mistakes before they catch you.', 'model'),
+
   L('tool-calling', 'outside-info', 'Tool calling', 'The model asks, your code runs it.', 'model'),
   L('ask-a-database', 'outside-info', 'Ask a database', 'Plain English in, SQL out, rows back.', 'model'),
   L('mcp', 'outside-info', 'MCP', 'The standard way to plug tools into an AI, message by message.', 'model'),
+
+  L('split-read', 'reading-documents', 'Split & Read', 'Cut a document into pieces and have the model read them in order, taking notes until it can answer.', 'model'),
+  L('rag', 'reading-documents', 'RAG', 'Find the chunks closest to your question and hand only those to the model.', 'model'),
+  L('agentic-rag', 'reading-documents', 'Agentic RAG', 'Let the model run its own searches and decide when it knows enough.', 'model'),
 
   L('agent-loop', 'agents', 'The agent loop', 'Think, act, look at the result, repeat.', 'model'),
   L('team-of-agents', 'agents', 'Team of agents', 'Several AIs with different jobs check each other.', 'model'),
   L('memory', 'agents', 'Memory', 'What an AI remembers between chats, and why it forgets.', 'model'),
   L('skills', 'agents', 'Skills', 'Instruction files the AI loads only when it needs them.', 'model'),
-
-  L('hallucinations', 'trust', 'Hallucinations', "Ask about things the model can't know and watch it answer anyway.", 'model'),
-  L('check-the-answer', 'trust', 'Check the answer', 'Ways to catch the mistakes before they catch you.', 'model'),
 
   L('prompt-injection', 'security', 'Prompt injection', 'Hidden instructions in what the AI reads.', 'model'),
   L('data-leaks', 'security', 'Data leaks through links', "How one link in an AI's answer can carry your data away.", 'none'),

@@ -1,5 +1,5 @@
 /* Lesson: Thinking models. The same tricky question with thinking off, then on (thinking streams live).
-   Needs a Qwen3 model: the Light tier's Qwen2.5 can't think, so light devices get Qwen3 0.6B
+   Needs a Qwen3 model: the Light tier's Gemma 3 1B can't think, so light devices get Qwen3 0.6B
    (THINKING_LIGHT_MODEL) instead. Standard and Full tiers are Qwen3 already.
    Ported from Abliterated/webui (education_more2.py thinking_run() / think_stream() + static/education-more2.js). */
 
@@ -86,7 +86,7 @@ main.append(
   ]),
 )
 
-// The Light tier's model (Qwen2.5) can't think, so light devices get the small Qwen3 instead.
+// The Light tier's model (Gemma 3 1B) can't think, so light devices get the small Qwen3 instead.
 detect().then((caps) => {
   const tierModel = TIERS[caps.tier]?.model
   const target = !tierModel || !CHAT_MODELS[tierModel]?.thinking ? THINKING_LIGHT_MODEL : 'auto'

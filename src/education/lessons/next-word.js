@@ -56,7 +56,7 @@ s1.body.append(
 const s2 = stage({
   num: 2,
   title: "The model's choices for the next piece",
-  explain: 'These are the odds for the model\'s next token, straight from the model (at temperature 1 they\'re its raw odds; the slider reshapes them). Only its top 5 guesses are shown; the other 151,000 or so tokens it knows share the rest. A <span class="e-ws">·</span> is a space that belongs to the token. <b>Click a choice</b> to add it to the sentence, or let the model pick.',
+  explain: 'These are the odds for the model\'s next token, straight from the model (at temperature 1 they\'re its raw odds; the slider reshapes them). Only its top 5 guesses are shown; the rest of the tokens it knows (about 150,000 for Qwen, 260,000 for Gemma) share the remainder. A <span class="e-ws">·</span> is a space that belongs to the token. <b>Click a choice</b> to add it to the sentence, or let the model pick.',
 })
 const temp = slider({
   label: 'Temperature (randomness)',
