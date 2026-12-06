@@ -134,7 +134,7 @@ const r = await llm.chat(messages, {
 const { data, content, parseError } = await llm.json(messages, schema, { max_tokens: 300 })
 // llm.json() sends the schema as response_format json_schema (llama.cpp grammar). Also describe the JSON in the prompt.
 
-llm.splitThinking(text), llm.unload(), llm.isCached(target), llm.deleteDownloaded()
+llm.splitThinking(text), llm.unload(), llm.isCached(target), llm.downloadState(target), llm.deleteDownloaded()
 llm.ERROR_TEXT[err.kind]          // plain-language message for the fallback
 ```
 

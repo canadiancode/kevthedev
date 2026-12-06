@@ -305,14 +305,15 @@ s3.body.append(devEl)
 async function drawDevice() {
   const caps = await detect()
   const loaded = llm.current()
-  const cached = caps.webgpu ? await llm.isCached('light').catch(() => false) : false
+  const stored = caps.webgpu ? await llm.downloadState('light').catch(() => 'none') : 'none'
+  const cached = stored !== 'none'
   const row = (k, v, note, on) => h('div', { class: `ls-dev-row${on ? ' is-on' : ''}` }, h('span', { class: 'ls-layer-k', text: k }), h('b', { text: v }), note ? h('span', { class: 'ra-small', text: note }) : null)
   devEl.replaceChildren(
     row('Interface', 'This lesson page', 'Running in this browser tab.', true),
     row('Runtime', loaded ? 'wllama (llama.cpp), running' : 'wllama (llama.cpp), not started',
       loaded ? 'Working in a background worker in this tab.' : 'Its code only downloads when you load a model.', !!loaded),
     row('Model', loaded ? `${loaded.label} (${loaded.fromCache ? 'loaded from browser storage' : 'just downloaded'})` : cached ? `${light.label}, stored but not loaded` : 'None downloaded',
-      loaded ? `Context window: ${loaded.contextWindow.toLocaleString()} tokens.` : cached ? 'It loads in a few seconds from storage.' : 'Load it in step 2 to see it here.', !!loaded),
+      loaded ? `Context window: ${loaded.contextWindow.toLocaleString()} tokens.` : cached ? (stored === 'checked' ? 'It loads in a few seconds from storage.' : 'Its fingerprint is checked on first load (no new download).') : 'Load it in step 2 to see it here.', !!loaded),
     row('Hardware', caps.webgpu ? (caps.adapter || 'A WebGPU graphics chip') : 'No WebGPU in this browser',
       caps.webgpu ? `WebGPU is on${caps.f16 ? ', with 16-bit maths (shader-f16)' : ', without 16-bit maths'}.` : caps.reason, caps.webgpu),
   )

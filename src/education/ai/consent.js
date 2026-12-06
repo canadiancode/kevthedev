@@ -57,15 +57,19 @@ export function consentCard(o) {
     return { name: m.label, mb: m.downloadMB, kindText: 'AI model', model: m }
   }
   const src = () => (opts.kind === 'model' ? sourceInfo('model', what().model) : sourceInfo(opts.kind, opts.tokenizer))
-  const isCached = () =>
-    opts.kind === 'embedder' ? embed.isCached() : opts.kind === 'tokenizer' ? tok.isCached(opts.tokenizer) : llm.isCached(eff())
+  // 'checked' (downloaded and its fingerprint matched), 'unchecked' (a chat model that's downloaded but
+  // whose fingerprint gets checked on first load, no new download) or false (not downloaded).
+  const isCached = async () =>
+    opts.kind === 'embedder' ? (await embed.isCached()) && 'checked'
+      : opts.kind === 'tokenizer' ? (await tok.isCached(opts.tokenizer)) && 'checked'
+        : ((s) => (s === 'none' ? false : s))(await llm.downloadState(eff()))
 
   async function init() {
     showChecking()
     caps = await detect()
     if (opts.kind === 'model' && !caps.webgpu) return showNoGpu()
     const cached = await isCached()
-    if (cached && opts.autoLoadCached) return start()
+    if (cached === 'checked' && opts.autoLoadCached) return start()
     showAsk(cached)
   }
 
@@ -98,7 +102,9 @@ export function consentCard(o) {
       h('h3', { text: opts.title || (opts.kind === 'model' ? 'Run it live in your browser' : `Download the ${w.kindText}`) }),
       h('p', { class: 'e-consent-what' },
         h('b', { text: w.name }),
-        cached ? ' is already downloaded. It loads from your browser in a few seconds.' : ` · about ${formatMB(w.mb)}, downloaded once. It stays in your browser and works offline afterwards.`),
+        cached === 'unchecked'
+          ? ' is already downloaded. Before its first load, the file is checked against its published fingerprint, which takes a little longer. Nothing is downloaded again.'
+          : cached ? ' is already downloaded. It loads from your browser in a few seconds.' : ` · about ${formatMB(w.mb)}, downloaded once. It stays in your browser and works offline afterwards.`),
       tierSelect,
       sourceBlock(src()),
       h('p', { class: 'e-consent-small', text: PRIVACY_LINE }),

@@ -304,28 +304,39 @@ async function cacheName(url) {
   return `${hex}_${url.split('/').pop()}`
 }
 
-/** Is this model downloaded in the browser and has it matched its SHA-256? True only while the
-    "checked" marker written by llm-worker.js still fits the file (name, size, last-modified time, and
-    the SHA-256 in models.config.js). A file that's there but not checked yet gives false: loading it
-    checks it first (no new download). Doesn't load the runtime. */
-export async function isCached(target = 'auto') {
+/** Is this model in the browser, and has it matched its SHA-256? 'checked': the file is there and the
+    "checked" marker written by llm-worker.js still fits it (name, size, last-modified time, and the
+    SHA-256 in models.config.js). 'unchecked': the whole file is there but has no valid marker yet
+    (e.g. downloaded before markers existed): loading checks it first, with no new download. 'none':
+    not downloaded (or only partly). Doesn't load the runtime. */
+export async function downloadState(target = 'auto') {
   let m
   try {
     m = await pick(target)
   } catch {
-    return false
+    return 'none'
   }
+  let name, file
   try {
-    const name = await cacheName(m.url)
-    const file = await (await (await opfsCache()).getFileHandle(name)).getFile()
-    if (file.size !== m.gguf.bytes) return false
+    name = await cacheName(m.url)
+    file = await (await (await opfsCache()).getFileHandle(name)).getFile()
+  } catch {
+    return 'none'
+  }
+  if (file.size !== m.gguf.bytes) return 'none'
+  try {
     const root = await navigator.storage.getDirectory()
     const markerFile = await (await (await root.getDirectoryHandle(VERIFIED_DIR)).getFileHandle(`${name}.json`)).getFile()
     const mk = JSON.parse(await markerFile.text())
-    return mk.name === name && mk.size === file.size && mk.lastModified === file.lastModified && mk.sha256 === m.gguf.sha256
+    return mk.name === name && mk.size === file.size && mk.lastModified === file.lastModified && mk.sha256 === m.gguf.sha256 ? 'checked' : 'unchecked'
   } catch {
-    return false
+    return 'unchecked'
   }
+}
+
+/** Downloaded and matched its SHA-256 (see downloadState). */
+export async function isCached(target = 'auto') {
+  return (await downloadState(target)) === 'checked'
 }
 
 /** Delete every downloaded chat model and stop the worker. Also clears files left by the old WebLLM runtime. */
