@@ -9,6 +9,7 @@ import { downloadsBar } from './ai/downloads.js'
 import '../guide/guide.css'
 import './lesson.css'
 import { wireBackLinks } from '../guide/back.js'
+import { initResourceWebMCP } from '../webmcp-resources.js'
 import { GROUPS, LESSONS, NEEDS_LABEL, getLesson, neighbours } from './lessons.js'
 import { h, ideaBox, modeBadge } from './ui.js'
 
@@ -24,6 +25,7 @@ import { h, ideaBox, modeBadge } from './ui.js'
  */
 export function mountLesson({ slug, idea = '', title, root = document.body } = {}) {
   const lesson = getLesson(slug)
+  initResourceWebMCP()
   if (!lesson) throw new Error(`No lesson "${slug}" in src/education/lessons.js`)
   const { prev, next } = neighbours(slug)
 

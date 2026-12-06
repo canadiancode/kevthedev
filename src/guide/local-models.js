@@ -1,5 +1,6 @@
 import './guide.css'
 import { wireBackLinks } from './back.js'
+import { initResourceWebMCP } from '../webmcp-resources.js'
 
 /* Step 1: the "do you pay for Claude or ChatGPT?" question ---------------- */
 
@@ -132,3 +133,5 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     v.pause()
   })
 }
+
+initResourceWebMCP()

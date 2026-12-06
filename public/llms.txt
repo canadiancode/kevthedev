@@ -1,8 +1,25 @@
-# KevTheDev — Kevin Heidema
+# KevTheDev — Kevin
 
-> Kevin Heidema is a Shopify developer and AI automation specialist based in the Greater Vancouver area, BC, Canada. He builds Shopify stores, Hydrogen storefronts and custom Shopify apps, plus AI automation: agentic workflows, automated social content engines, and AI-ready websites (WebMCP, structured data, llms.txt).
+> Kevin is a Shopify developer and AI automation specialist based in the Greater Vancouver area, BC, Canada. He builds Shopify stores, Hydrogen storefronts and custom Shopify apps, plus AI automation: agentic workflows, automated social content engines, and AI-ready websites (WebMCP, structured data, llms.txt).
 
-The main site is a single page at https://kevthedev.site/, plus free guides under /instructions/ and interactive AI lessons under /education/. It exposes WebMCP tools (`get_profile`, `get_services`, `get_resources`, `get_work`, `show_section`, `contact_kevin`) through `document.modelContext` / `navigator.modelContext` in supporting browsers.
+The main site is a single page at https://kevthedev.site/, plus free guides under /instructions/ and interactive AI lessons under /education/. Every guide and lesson is free: no price, no sign-up, no account, no payment and no API key.
+
+## WebMCP tools
+
+The site registers WebMCP tools through `document.modelContext` (or `navigator.modelContext` in Chrome's early preview) for in-browser AI agents. All of them are free to call.
+
+On every page (home, /instructions/ and /education/):
+
+- `list_free_resources` — every free guide and lesson, optionally filtered by `kind` (guide, lesson) or lesson `topic`
+- `search_free_resources` — keyword search over the guides and lessons (`query`)
+- `get_free_resource` — one guide or lesson by `slug`: description, topic, download size, steps, price (free) and link
+- `open_free_resource` — open a guide or lesson by `slug` in the current tab
+
+On the home page only:
+
+- `get_profile`, `get_services`, `get_work` — about Kevin, his services and featured projects
+- `show_section` — scroll to a section of the home page
+- `contact_kevin` — send Kevin a message; only when the visitor asks and gives their real name and email
 
 ## Services
 
@@ -12,9 +29,63 @@ The main site is a single page at https://kevthedev.site/, plus free guides unde
 
 ## Resources
 
-- [Instructions](https://kevthedev.site/instructions/): index of the free copy-paste guides
-- [Education tools](https://kevthedev.site/education/): interactive lessons that run small AI models in the visitor's own browser to show how AI works step by step: 25 lessons covering tokens, prompting, RAG, tool calling, MCP, agents, hallucinations, prompt injection, the local AI stack (model, runtime, interface) and running models locally. Every download is asked for first and links to its official source; questions never leave the device
-- [Run your own AI on your own computer](https://kevthedev.site/instructions/local-models/): free step-by-step guide to running an abliterated (uncensored) open model offline with Ollama. Claude or ChatGPT does the setup using copy-paste prompts with safety checks built in.
+- [Instructions](https://kevthedev.site/instructions/): index of the free copy-paste guides (free)
+- [Education tools](https://kevthedev.site/education/): interactive lessons that run small AI models in the visitor's own browser to show how AI works step by step: 25 lessons covering tokens, prompting, RAG, tool calling, MCP, agents, hallucinations, prompt injection, the local AI stack (model, runtime, interface) and running models locally. Every download is asked for first and links to its official source; questions never leave the device. Free
+- [Run your own AI on your own computer](https://kevthedev.site/instructions/local-models/): free step-by-step guide to running an abliterated (uncensored) open model offline with Ollama. Claude or ChatGPT does the setup using copy-paste prompts with safety checks built in. The guide, Ollama and the open models are free; setup uses one month of a Claude or ChatGPT plan, which you can cancel after
+
+## Free AI lessons
+
+Interactive, free, no sign-up. Each runs in the browser; any model download is asked for first and comes from its official source.
+
+
+### How models work
+
+- [Tokens](https://kevthedev.site/education/tokens/): Watch text get cut into the pieces an AI actually reads. Free.
+- [Next word](https://kevthedev.site/education/next-word/): AI writes by guessing the next piece, over and over. See its odds. Free.
+- [Context window](https://kevthedev.site/education/context-window/): How much the AI can read at once, and what falls off the end. Free.
+
+### Talking to AI
+
+- [Better prompts](https://kevthedev.site/education/better-prompts/): A vague prompt and a clear one, side by side. Free.
+- [Thinking models](https://kevthedev.site/education/thinking/): Let the model think out loud first, and read what it thought. Free.
+
+### Trust & accuracy
+
+- [Hallucinations](https://kevthedev.site/education/hallucinations/): Ask about things the model can't know and watch it answer anyway. Free.
+- [Check the answer](https://kevthedev.site/education/check-the-answer/): Ways to catch the mistakes before they catch you. Free.
+
+### Reaching outside info
+
+- [Tool calling](https://kevthedev.site/education/tool-calling/): The model asks, your code runs it. Free.
+- [Ask a database](https://kevthedev.site/education/ask-a-database/): Plain English in, SQL out, rows back. Free.
+- [MCP](https://kevthedev.site/education/mcp/): The standard way to plug tools into an AI, message by message. Free.
+
+### Reading documents
+
+- [Split & Read](https://kevthedev.site/education/split-read/): Cut a document into pieces and have the model read them in order, taking notes until it can answer. Free.
+- [RAG](https://kevthedev.site/education/rag/): Find the chunks closest to your question and hand only those to the model. Free.
+- [Agentic RAG](https://kevthedev.site/education/agentic-rag/): Let the model run its own searches and decide when it knows enough. Free.
+
+### Agents
+
+- [The agent loop](https://kevthedev.site/education/agent-loop/): Think, act, look at the result, repeat. Free.
+- [Team of agents](https://kevthedev.site/education/team-of-agents/): Several AIs with different jobs check each other. Free.
+- [Memory](https://kevthedev.site/education/memory/): What an AI remembers between chats, and why it forgets. Free.
+- [Skills](https://kevthedev.site/education/skills/): Instruction files the AI loads only when it needs them. Free.
+
+### Security
+
+- [Prompt injection](https://kevthedev.site/education/prompt-injection/): Hidden instructions in what the AI reads. Free.
+- [Data leaks through links](https://kevthedev.site/education/data-leaks/): How one link in an AI's answer can carry your data away. Free.
+- [Guardrails](https://kevthedev.site/education/guardrails/): The safety layers around a model, and what gets through. Free.
+- [Safe or risky?](https://kevthedev.site/education/safe-or-risky/): Which files and commands would you let an agent touch? Free.
+
+### Running AI at home
+
+- [The local AI stack](https://kevthedev.site/education/local-stack/): Model, runtime and interface: the three layers of running AI yourself, and what inference does. Free.
+- [Model size & quantization](https://kevthedev.site/education/model-size/): What "27B" and "4-bit" actually mean. Free.
+- [Will it fit?](https://kevthedev.site/education/will-it-fit/): Pick your memory and see which models your computer can run. Free.
+- [Local vs cloud](https://kevthedev.site/education/local-vs-cloud/): Privacy, cost and speed, with a speed test on your device. Free.
 
 ## Work
 

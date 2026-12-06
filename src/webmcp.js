@@ -3,6 +3,7 @@
 // Chrome's early preview shipped it as navigator.modelContext.
 // Content is read from the page itself so the tools never drift from what people see.
 import { sendMessage } from './contact.js'
+import { registerTools, resourceTools } from './webmcp-resources.js'
 
 const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim() ?? ''
 const json = (value) => JSON.stringify(value, null, 2)
@@ -11,7 +12,7 @@ const SECTIONS = ['top', 'about', 'resources', 'services', 'work', 'hobbies', 'p
 
 function profile() {
   return {
-    name: 'Kevin Heidema',
+    name: 'Kevin',
     brand: 'KevTheDev',
     role: 'Shopify developer and AI automation specialist',
     location: 'Greater Vancouver area, BC, Canada',
@@ -47,20 +48,11 @@ function work() {
   return { projects, note: text(document.querySelector('.work-nda p:not(.eyebrow)')) }
 }
 
-function resources() {
-  return [...document.querySelectorAll('#resources a.res-card')].map((card) => ({
-    title: text(card.querySelector('h3')),
-    url: card.href,
-    type: text(card.querySelector('.eyebrow')).replace(/^\d+\s*/, ''),
-    description: text(card.querySelector('h3 + p')),
-  }))
-}
-
 const tools = [
   {
     name: 'get_profile',
     title: 'About Kevin',
-    description: 'Who Kevin Heidema (KevTheDev) is: role, location, bio, photo, links and hobbies.',
+    description: 'Who Kevin (KevTheDev) is: role, location, bio, photo, links and hobbies.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
     execute: async () => json(profile()),
@@ -80,14 +72,6 @@ const tools = [
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
     execute: async () => json(work()),
-  },
-  {
-    name: 'get_resources',
-    title: 'Free resources',
-    description: "Kevin's free guides and resources (for example, step-by-step instructions for running an AI model locally), with links.",
-    inputSchema: { type: 'object', properties: {} },
-    annotations: { readOnlyHint: true },
-    execute: async () => json(resources()),
   },
   {
     name: 'show_section',
@@ -132,13 +116,6 @@ const tools = [
 ]
 
 export function initWebMCP() {
-  const modelContext = document.modelContext ?? navigator.modelContext
-  if (!modelContext?.registerTool) return
-  for (const tool of tools) {
-    try {
-      Promise.resolve(modelContext.registerTool(tool)).catch((err) => console.warn('WebMCP:', tool.name, err))
-    } catch (err) {
-      console.warn('WebMCP:', tool.name, err)
-    }
-  }
+  // Free guides and lessons first (the same tools every page registers), then the home-page tools.
+  registerTools([...resourceTools, ...tools])
 }
