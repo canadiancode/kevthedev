@@ -37,7 +37,7 @@ export const ERROR_TEXT = {
   'device-lost': 'The graphics chip gave up on this model (usually not enough memory), so here is a recorded run instead.',
   'no-webgpu': "This browser can't run the model (no WebGPU), so here is a recorded run instead.",
   'no-f16': "This graphics chip can't run this model build. Try a smaller model.",
-  storage: "There isn't enough free storage in this browser for the model.",
+  storage: "This browser couldn't store the model. Either there isn't enough free storage, or this is a private window (private windows can't keep model files). Try a normal window.",
   network: 'The download stopped. Check your connection and try again; finished parts are kept.',
   aborted: 'Stopped.',
   crashed: 'The model crashed, probably out of memory, so here is a recorded run instead.',

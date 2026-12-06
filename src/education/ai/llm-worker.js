@@ -44,6 +44,9 @@ function describe(err) {
   else if (name === 'WllamaAbortError' || name === 'AbortError') kind = 'aborted'
   else if (err?.type === 'kv_cache_full' || /context (window )?size|exceed(s|ed)? (the )?(available )?context|kv cache|kv_cache|n_ctx/i.test(message)) kind = 'context'
   else if (/device (was )?lost|GPUDevice.*lost/i.test(message)) kind = 'device-lost'
+  // Safari/WebKit storage (OPFS) failures are a DOMException "UnknownError" whose message says "(e.g. out of memory)".
+  // They happen in private windows, which can't keep files: a storage problem, not a memory one. Check before 'oom'.
+  else if (name === 'UnknownError' || /unknown transient reason/i.test(message)) kind = 'storage'
   else if (/out of memory|OutOfMemory|failed to allocate|insufficient memory|Cannot enlarge memory|Aborted\(OOM\)/i.test(message)) kind = 'oom'
   else if (name === 'QuotaExceededError' || /quota/i.test(message)) kind = 'storage'
   else if (err?.type === 'download_error' || /fetch|network|Failed to fetch|NetworkError|load failed/i.test(message)) kind = 'network'
