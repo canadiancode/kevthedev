@@ -284,6 +284,37 @@ button.e-bar:hover { background: rgb(255 255 255 / 0.04); }
 
 .e-progress { height: 8px; border-radius: 999px; background: var(--bg-3); overflow: hidden; margin: 12px 0 8px; }
 .e-progress-fill { display: block; height: 100%; width: 0; background: var(--copper); transition: width 0.25s; }
+/* No number yet (or busy after the download): a stripe sweeps across so it never looks frozen. */
+.e-progress { position: relative; }
+.e-progress.is-busy::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgb(210 154 108 / 0.85), transparent);
+  animation: e-sweep 1.3s ease-in-out infinite;
+}
+@keyframes e-sweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* Small "working on it" circle */
+.e-spinner {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.55em;
+  vertical-align: -0.15em;
+  border: 2px solid rgb(210 154 108 / 0.25);
+  border-top-color: var(--copper);
+  border-radius: 50%;
+  animation: e-spin 0.8s linear infinite;
+}
+@keyframes e-spin { to { transform: rotate(360deg); } }
+.e-consent-loading { display: flex; align-items: center; }
+.e-consent.is-checking .e-consent-line { display: flex; align-items: center; color: var(--muted); }
+.e-consent-clock { color: var(--dim); font-variant-numeric: tabular-nums; }
+.e-consent-hint { margin-top: 4px; }
 
 /* Chat bubbles ---------------------------------------------------------- */
 .e-bubble { max-width: 88%; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-3); }
@@ -377,7 +408,11 @@ button.e-bar:hover { background: rgb(255 255 255 / 0.04); }
 
 @media (prefers-reduced-motion: reduce) {
   .e-bar-fill, .e-progress-fill, .e-stage { transition: none; }
+  /* Calmer, but still clearly "working": slow pulse instead of spinning and sweeping. */
+  .e-spinner { animation: e-pulse 1.6s ease-in-out infinite; border-color: var(--copper); }
+  .e-progress.is-busy::after { animation: e-pulse 1.6s ease-in-out infinite; width: 100%; transform: none; }
 }
+@keyframes e-pulse { 50% { opacity: 0.35; } }
 
 /* "Education" in the header crumb goes back to the lesson list. */
 .g-crumb .e-crumb-link { color: inherit; text-decoration: none; transition: color 0.2s; }

@@ -7,7 +7,7 @@
    States: ask -> downloading (progress + cancel) -> ready (status line + delete button)
            ask -> replay (visitor chose the recorded run)       error -> message + retry / replay */
 
-import { h, button, progressBar } from '../ui.js'
+import { h, button, progressBar, spinner } from '../ui.js'
 import { detect, setTierOverride } from './capabilities.js'
 import { TIERS, TIER_ORDER, EMBEDDER, TOKENIZERS, DEFAULT_TOKENIZER, resolveChatModel, formatMB, sourceInfo } from './models.config.js'
 import * as llm from './llm.js'
@@ -60,11 +60,18 @@ export function consentCard(o) {
     opts.kind === 'embedder' ? embed.isCached() : opts.kind === 'tokenizer' ? tok.isCached(opts.tokenizer) : llm.isCached(eff())
 
   async function init() {
+    showChecking()
     caps = await detect()
     if (opts.kind === 'model' && !caps.webgpu) return showNoGpu()
     const cached = await isCached()
     if (cached && opts.autoLoadCached) return start()
     showAsk(cached)
+  }
+
+  // Shown at once, so the card never sits empty while the device and the browser storage are checked.
+  function showChecking() {
+    el.className = 'e-consent is-checking'
+    set(h('p', { class: 'e-consent-line' }, spinner(), opts.kind === 'model' ? 'Checking what this device can run…' : 'Checking this browser…'))
   }
 
   function replayBtn(label = 'Use the recorded run instead') {
@@ -120,18 +127,36 @@ export function consentCard(o) {
     const w = what()
     ctrl = new AbortController()
     const bar = progressBar()
-    const status = h('p', { class: 'e-consent-small', text: 'Starting…' })
+    bar.busy(true) // until the first real number arrives
+    const status = h('span', { text: opts.kind === 'model' ? 'Starting the AI engine…' : 'Starting…' })
+    const clock = h('span', { class: 'e-consent-clock' })
+    const hint = h('p', { class: 'e-consent-small e-consent-hint', hidden: true,
+      text: opts.kind === 'model'
+        ? "Still working, nothing is stuck. The first load can take a minute while your graphics chip gets the model ready."
+        : 'Still working, nothing is stuck.' })
     el.className = 'e-consent is-busy'
     set(
-      h('h3', { text: `Loading ${w.name}` }),
+      h('h3', { class: 'e-consent-loading' }, spinner(), `Loading ${w.name}`),
       bar.el,
-      status,
+      h('p', { class: 'e-consent-small e-consent-status' }, status, clock),
+      hint,
       h('div', { class: 'e-consent-actions' }, button('Cancel', { variant: 'ghost', onClick: () => ctrl.abort() })),
     )
+    // A ticking clock and, after a while, a reassuring line: the page is visibly alive even when the
+    // download hasn't reported anything yet (WebLLM starting) or is done but the GPU is still compiling.
+    const t0 = performance.now()
+    const tick = setInterval(() => {
+      const s = Math.round((performance.now() - t0) / 1000)
+      clock.textContent = s >= 2 ? ` · ${s} s` : ''
+      if (s >= 8) hint.hidden = false
+    }, 500)
     const onProgress = (p) => {
-      bar.set(p.progress || 0)
+      const frac = p.progress || 0
+      bar.set(frac)
+      bar.busy(frac <= 0 || frac >= 1)
       if (p.total) status.textContent = `${formatMB(p.loaded / 1e6)} of ${formatMB(p.total / 1e6)}`
-      else if (p.text) status.textContent = p.text.replace(/\[.*?\]\s*/g, '').slice(0, 140)
+      else if (frac >= 1 && opts.kind === 'model') status.textContent = 'Getting your graphics chip ready…'
+      else if (p.text) status.textContent = p.text.replace(/\[.*?\]\s*/g, '').replace(/,?\s*\d+ secs? elapsed\.?/i, '').slice(0, 140)
     }
     try {
       if (opts.kind === 'embedder') info = await embed.load({ onProgress, signal: ctrl.signal })
@@ -144,6 +169,8 @@ export function consentCard(o) {
       if (err.kind === 'aborted') return showAsk(false)
       showError(err)
       opts.onError?.(err)
+    } finally {
+      clearInterval(tick)
     }
   }
 

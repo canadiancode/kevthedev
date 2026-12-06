@@ -258,7 +258,17 @@ export function progressBar() {
       fill.style.width = `${pct}%`
       el.setAttribute('aria-valuenow', String(pct))
     },
+    /** Moving stripe for "working, but no number yet" (starting up, or busy after the download). */
+    busy(on) {
+      el.classList.toggle('is-busy', on)
+      if (on) el.removeAttribute('aria-valuenow')
+    },
   }
+}
+
+/** Small spinning circle that says "working on it". */
+export function spinner() {
+  return h('span', { class: 'e-spinner', 'aria-hidden': 'true' })
 }
 
 // ---------------------------------------------------------------- Chat
