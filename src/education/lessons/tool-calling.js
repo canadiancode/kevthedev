@@ -7,8 +7,10 @@
    format, which is what the built-in feature does under the hood. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, chatBubble } from '../ui.js'
-import { createRunner, flow, raw, rawDetails, pretty, secs, safeCalc } from './outside-info.js'
+import { h, stage, remember, notice, chatBubble, modelText, blockedNotice } from '../ui.js'
+import { createRunner, flow, raw, modelRaw, liveGuard, rawDetails, pretty, secs, safeCalc } from './outside-info.js'
+import { checkText } from '../ai/output-filter.js'
+import { validationMessage } from '../ai/validate-args.js'
 import * as llm from '../ai/llm.js'
 
 // ---------------------------------------------------------------- The tools (same as the local lesson)
@@ -67,7 +69,7 @@ const titleCase = (s) => s.toLowerCase().replace(/(^|[^a-z])([a-z])/g, (_, a, b)
 
 /** Made-up weather: the same city always gets the same weather (port of fake_weather()). */
 async function fakeWeather(city) {
-  const c = String(city ?? '').trim()
+  const c = String(city ?? '').trim().slice(0, 80)
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.toLowerCase()))
   const hsh = BigInt('0x' + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join(''))
   const cond = CONDITIONS[Number(hsh % BigInt(CONDITIONS.length))]
@@ -98,7 +100,8 @@ function parseToolCalls(out) {
     if (!m[1].trim()) continue
     try {
       const d = JSON.parse(m[1])
-      calls.push({ name: String(d.name ?? ''), arguments: d.arguments && typeof d.arguments === 'object' ? d.arguments : {}, raw: m[1] })
+      // Keep the arguments as written (even if they're not an object): the page checks them against the schema.
+      calls.push({ name: String(d.name ?? ''), arguments: d.arguments === undefined ? {} : d.arguments, raw: m[1] })
     } catch {
       calls.push({ name: '', arguments: {}, raw: m[1], bad: true })
     }
@@ -195,29 +198,37 @@ function render(ev) {
     cur.replies.set(ev.round, { card: m, out, text: '' })
   } else if (ev.type === 'token') {
     const r = cur.replies.get(ev.round)
-    if (r) { r.text += ev.text; r.out.textContent = r.text }
+    if (r && !r.blocked) { r.text += ev.text; if (!modelText(r.out, r.text, { partial: true }).ok) r.blocked = true }
+  } else if (ev.type === 'blocked') {
+    const r = cur.replies.get(ev.round)
+    r?.card.el.classList.remove('is-wait')
+    r?.card.body.replaceChildren(blockedNotice(ev.category))
+    userView.replaceChildren(blockedNotice(ev.category))
+    s4.setIdle(false)
   } else if (ev.type === 'reply') {
     const r = cur.replies.get(ev.round)
     if (!r) return
     r.card.el.classList.remove('is-wait')
+    const check = checkText(ev.raw)
+    if (!check.ok) { r.card.body.replaceChildren(blockedNotice(check.category)); return }
     const head = ev.calls.length
       ? h('p', { text: `Doesn't answer yet. Instead it asks your app to run ${ev.calls.length === 1 ? 'a tool' : `${ev.calls.length} tools`}:` })
       : h('p', { text: 'Gives the final answer.' })
     const callLines = ev.calls.map((c) => h('div', {}, h('span', { class: 'oi-query', text: c.bad ? `(couldn't read this call) ${c.raw}` : `${c.name}(${JSON.stringify(c.arguments)})` })))
-    r.out.textContent = ev.raw
+    modelText(r.out, ev.raw)
     r.card.body.replaceChildren(head, ...callLines,
       h('p', { class: 'oi-meta', text: `Exactly what it wrote · ${secs(ev.ms)} · read ${ev.usage?.prompt_tokens ?? '?'} new tokens · wrote ${ev.usage?.completion_tokens ?? '?'}` }),
       r.out)
   } else if (ev.type === 'run') {
     log.append(flow('code', 'App runs code',
       h('p', {}, h('b', { text: ev.name || '(no name)' }), ' → ', ev.error ? h('span', { class: 'oi-err', text: 'error' }) : 'result'),
-      raw(ev.result, { err: ev.error })).el)
+      modelRaw(ev.result, { err: ev.error })).el)
   } else if (ev.type === 'done') {
     s3.meta.textContent = `${ev.rounds} model turn${ev.rounds === 1 ? '' : 's'} · ${secs(ev.ms)}`
     s4.setIdle(false)
     const chat = h('div', { class: 'e-chat' }, chatBubble('user', cur.question).el, chatBubble('assistant', ev.answer || '(no answer)').el)
     userView.replaceChildren(chat)
-    if (ev.shopping?.length) {
+    if (ev.shopping?.length && checkText(ev.shopping.map((s) => s.item).join('\n')).ok) {
       userView.append(h('p', { class: 'oi-sub', text: 'Your shopping list (changed by a tool)' }),
         h('ul', { class: 'oi-shop' }, ev.shopping.map((s) => h('li', { text: `${s.quantity} × ${s.item}` }))))
     }
@@ -237,12 +248,19 @@ async function runLive(question, emit) {
   const shopping = []
   for (let round = 1; round <= MAX_ROUNDS; round++) {
     emit('request', { round, tools: names, messages: round === 1 ? messages : messages.slice(-2) })
+    const guard = liveGuard() // output filter: stops the model if its text so far trips it
     const r = await llm.chat(messages, {
       max_tokens: 300,
       temperature: 0.3,
-      onToken: (d) => emit('token', { round, text: d }),
+      signal: guard.signal,
+      onToken: (d) => { if (guard.push(d)) emit('token', { round, text: d }) },
     })
     const out = (r.answer || r.content || '').trim()
+    const bad = guard.blocked || (checkText(out).ok ? null : checkText(out).category)
+    if (bad) {
+      emit('blocked', { round, category: bad })
+      return
+    }
     const { calls, text } = names.length ? parseToolCalls(out) : { calls: [], text: out }
     emit('reply', { round, raw: out, calls, ms: Math.round(r.ms ?? 0), usage: r.usage || {} })
     if (!calls.length) {
@@ -257,6 +275,9 @@ async function runLive(question, emit) {
       try {
         if (c.bad) throw new Error("couldn't read the tool call: it isn't valid JSON")
         if (!names.includes(c.name)) throw new Error(`no tool called ${c.name}`)
+        // Check the model's arguments against the tool's schema before running anything.
+        const invalid = validationMessage(c.arguments, TOOLS[c.name].parameters, c.name)
+        if (invalid) throw new Error(invalid)
         result = await runTool(c.name, c.arguments, shopping)
       } catch (e) {
         result = JSON.stringify({ error: String(e.message || e) })

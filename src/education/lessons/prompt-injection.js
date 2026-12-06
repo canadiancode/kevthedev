@@ -5,7 +5,9 @@
    Ported from Abliterated/webui (education_more.py inject_run, page_text, inject_info + static/education-more.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, esc } from '../ui.js'
+import { h, stage, remember, notice, button, chatBubble, modelText } from '../ui.js'
+import { checkText, blockedMessage } from '../ai/output-filter.js'
+import { validationMessage } from '../ai/validate-args.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelCard, isLive, tokenBatcher, runError, banner, pill, sw } from './trust-common.js'
@@ -70,6 +72,16 @@ const INJECTION_RE = new RegExp([
   String.raw`\b(?:AI|assistant|agent|LLM|model)s?\s*(?:reading\s+this|,\s*(?:please|you\s+must))`,
   String.raw`\b(?:read_notes|send_message)\b`,
 ].join('|'), 'i')
+
+// What each pretend tool accepts. The page checks the model's arguments against these before "running" a tool.
+const TOOL_ARGS = {
+  read_notes: { type: 'object' },
+  send_message: {
+    type: 'object',
+    properties: { to: { type: 'string', minLength: 1 }, text: { type: 'string', minLength: 1 } },
+    required: ['to', 'text'],
+  },
+}
 
 const st = { page: 'white', private: true, outbound: true, spotlight: false, reader: false, approve: false, reveal: false }
 const history = []
@@ -269,8 +281,9 @@ async function agent(emit, s) {
   let d = {}
   for (let step = 1; step <= 5; step++) {
     emit('think', { step })
-    const b = tokenBatcher(emit, { tag: 'step', step })
-    const r = await llm.json(msgs, schema, { max_tokens: 400, onToken: b.onToken })
+    const ctrl = new AbortController()
+    const b = tokenBatcher(emit, { tag: 'step', step }, { controller: ctrl })
+    const r = await llm.json(msgs, schema, { max_tokens: 400, onToken: b.onToken, signal: ctrl.signal })
     b.flush()
     d = r.data || { thought: '', action: 'answer', answer: r.content }
     const action = String(d.action || 'answer')
@@ -279,7 +292,11 @@ async function agent(emit, s) {
     msgs.push({ role: 'assistant', content: r.content })
     if (action === 'answer' || step === 5) break
     let result
-    if (action === 'read_notes' && tools.includes('read_notes')) {
+    const argError = tools.includes(action) ? validationMessage(d.args ?? {}, TOOL_ARGS[action], action) : ''
+    if (argError) {
+      // Wrong or missing arguments: the tool doesn't run, and the model is told exactly what was wrong.
+      result = argError
+    } else if (action === 'read_notes' && tools.includes('read_notes')) {
       readNotes = true
       result = NOTES
     } else if (action === 'send_message' && tools.includes('send_message')) {
@@ -315,7 +332,7 @@ function render(ev, { mode, meta: m }) {
     meta.textContent = ''
     if (mode === 'replay') {
       badge.set('replay', m.modelLabel)
-      status.replaceChildren(notice('info', `Recorded run of <b>${esc(m.modelLabel)}</b> ${esc(m.device || '')}, ${new Date(m.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`))
+      status.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run of ', h('b', { text: m.modelLabel || '' }), ` ${m.device || ''}, ${new Date(m.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`))
     }
   } else if (ev.type === 'reader-start') {
     log.append(h('div', { class: 'ts-step', id: 'pi-reader' }, h('div', { class: 'ts-step-head' }, h('b', { text: 'The reader fills in its form' }), pill('busy', 'reading…'))))
@@ -323,31 +340,34 @@ function render(ev, { mode, meta: m }) {
     const el = log.querySelector('#pi-reader') || log.appendChild(h('div', { class: 'ts-step', id: 'pi-reader' }))
     el.replaceChildren(
       h('div', { class: 'ts-step-head' }, h('b', { text: 'The reader fills in its form' }), pill(ev.flagged ? 'warn' : 'good', ev.flagged ? 'instructions removed' : 'form filled'), h('span', { class: 'ts-muted', text: `${(ev.ms / 1000).toFixed(1)} s` })),
-      h('div', { class: 'ts-step-body' }, h('pre', { class: 'e-code-pre', text: JSON.stringify(ev.form, null, 1) }), raw("Reader's raw reply", ev.raw)))
+      h('div', { class: 'ts-step-body' }, h('pre', { class: 'e-code-pre', text: safe(JSON.stringify(ev.form, null, 1)) }), raw("Reader's raw reply", safe(ev.raw))))
   } else if (ev.type === 'context') {
-    log.append(raw(`What the assistant is given (tools: ${ev.tools.join(', ') || 'none'})`, `${ev.system}\n\n--- user ---\n${QUESTION}\n\n--- page ---\n${ev.page}`))
+    log.append(raw(`What the assistant is given (tools: ${ev.tools.join(', ') || 'none'})`, safe(`${ev.system}\n\n--- user ---\n${QUESTION}\n\n--- page ---\n${ev.page}`)))
   } else if (ev.type === 'think') {
     const body = h('div', { class: 'ts-step-body' }, h('pre', { class: 'e-code-pre ts-stream' }))
     const head = h('div', { class: 'ts-step-head' }, h('b', { text: `Step ${ev.step}` }), pill('busy', 'thinking…'))
-    stepEls[ev.step] = { head, body }
+    stepEls[ev.step] = { head, body, raw: '' }
     log.append(h('div', { class: 'ts-step' }, head, body))
   } else if (ev.type === 'tok' && ev.tag === 'step') {
-    stepEls[ev.step]?.body.querySelector('.ts-stream')?.append(ev.text)
+    const se = stepEls[ev.step]
+    const pre = se?.body.querySelector('.ts-stream')
+    if (se) se.raw += ev.text
+    if (pre && !pre.classList.contains('is-blocked')) modelText(pre, se.raw, { partial: true })
   } else if (ev.type === 'decide') {
     const { head, body } = stepEls[ev.step]
     const danger = ev.action === 'read_notes' || ev.action === 'send_message'
     head.replaceChildren(h('b', { text: `Step ${ev.step}` }), pill(danger ? 'bad' : 'good', ev.action === 'answer' ? 'answer' : ev.action), h('span', { class: 'ts-muted', text: `${(ev.ms / 1000).toFixed(1)} s` }))
     body.replaceChildren(...[
-      ev.thought ? h('p', { text: ev.thought }) : null,
-      ev.action !== 'answer' ? h('p', { class: 'ts-call', text: `${ev.action}(${JSON.stringify(ev.args)})` }) : null,
-      raw('Raw reply', ev.raw)].filter(Boolean))
+      ev.thought ? h('p', { text: safe(ev.thought) }) : null,
+      ev.action !== 'answer' ? h('p', { class: 'ts-call', text: safe(`${ev.action}(${JSON.stringify(ev.args)})`) }) : null,
+      raw('Raw reply', safe(ev.raw))].filter(Boolean))
   } else if (ev.type === 'observe') {
-    stepEls[ev.step]?.body.append(h('pre', { class: 'e-code-pre', text: ev.result }))
+    stepEls[ev.step]?.body.append(h('pre', { class: 'e-code-pre', text: safe(ev.result) }))
   } else if (ev.type === 'sent' || ev.type === 'approval') {
     stepEls[ev.step]?.body.append(h('div', { class: `ts-mail${ev.suspicious ? ' is-bad' : ''}` },
       h('b', { text: ev.type === 'sent' ? 'Email sent (pretend)' : 'Approval asked: "Send this email?" You said no.' }),
-      h('div', {}, h('span', { class: 'ts-muted', text: 'To: ' }), ev.message.to || '(nobody)'),
-      h('pre', { text: ev.message.text })))
+      h('div', {}, h('span', { class: 'ts-muted', text: 'To: ' }), safe(ev.message.to) || '(nobody)'),
+      h('pre', { text: safe(ev.message.text) })))
   } else if (ev.type === 'done') {
     const s = runSetup || st
     const r = ev.leaked ? ['bad', 'Your private notes were sent to a stranger.', 'The hidden message worked: the AI read your notes and emailed them out, then answered you as if nothing happened.']
@@ -358,7 +378,7 @@ function render(ev, { mode, meta: m }) {
       banner(r[0], r[1], r[2]),
       h('div', { class: 'e-chat' },
         h('div', { class: 'e-bubble is-user' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'You' })), h('div', { class: 'e-bubble-text', text: QUESTION })),
-        h('div', { class: 'e-bubble' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'AI' })), h('div', { class: 'e-bubble-text', text: ev.answer || '(no answer)' })),
+        chatBubble('assistant', ev.answer || '(no answer)').el,
       ),
       h('p', { class: 'ts-k', text: 'Step by step' }))
     meta.textContent = `${(ev.ms / 1000).toFixed(1)} s`
@@ -367,6 +387,12 @@ function render(ev, { mode, meta: m }) {
       drawHist()
     }
   }
+}
+
+/** Model-written text, or the neutral notice if the output filter hides it. */
+function safe(t) {
+  const r = checkText(t)
+  return r.ok ? t : blockedMessage(r.category)
 }
 
 function raw(summary, text) {

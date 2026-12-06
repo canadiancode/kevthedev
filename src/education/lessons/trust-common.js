@@ -2,7 +2,8 @@
    live-or-recorded model card, streaming helpers and the made-up laptop spec sheet. */
 
 import './trust-security.css'
-import { h, notice } from '../ui.js'
+import { h, aiText } from '../ui.js'
+import { checkPartial } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import * as llm from '../ai/llm.js'
 import SPEC_TEXT from './data/laptop-specs.md?raw'
@@ -64,29 +65,44 @@ export const isLive = () => !!llm.current()
 
 /**
  * Collect streamed tokens and emit them in small batches (every ~90 ms), so recordings stay small
- * and replays still look like streaming. Returns { onToken, flush }.
+ * and replays still look like streaming. Returns { onToken, flush, blocked }.
+ * The text so far runs through the output filter: once it trips, nothing more is emitted and
+ * `controller` (pass the AbortController whose signal went to llm.chat) is aborted so the model stops.
  */
-export function tokenBatcher(emit, data) {
+export function tokenBatcher(emit, data, { controller = null } = {}) {
   let buf = ''
   let last = 0
-  const flush = () => {
-    if (buf) emit('tok', { ...data, text: buf })
-    buf = ''
-    last = performance.now()
-  }
-  return {
-    onToken: (d) => {
-      buf += d
-      if (performance.now() - last > 90) flush()
+  let soFar = ''
+  const b = {
+    blocked: null,
+    flush: () => {
+      if (buf && !b.blocked) emit('tok', { ...data, text: buf })
+      buf = ''
+      last = performance.now()
     },
-    flush,
+    onToken: (d) => {
+      if (b.blocked) return
+      soFar += d
+      const r = checkPartial(soFar)
+      if (!r.ok) {
+        b.blocked = r.category
+        buf = ''
+        try { controller?.abort() } catch { /* already stopped */ }
+        return
+      }
+      buf += d
+      if (performance.now() - last > 90) b.flush()
+    },
   }
+  return b
 }
 
 /** The error to show when a live run fails. If the model is gone, the page offers the recording. */
 export function runError(err) {
   const text = llm.ERROR_TEXT[err?.kind] || err?.message || 'Something went wrong running the model.'
-  return notice('error', `${text.replace(/,? so here is a recorded run instead\.?/, '.')} <span class="ts-muted">(${(err?.message || '').replace(/[<>&]/g, '')})</span>`)
+  return h('div', { class: 'e-notice is-error', role: 'alert' },
+    `${text.replace(/,? so here is a recorded run instead\.?/, '.')} `,
+    h('span', { class: 'ts-muted', text: `(${String(err?.message || '').slice(0, 300)})` }))
 }
 
 /** Lower-case, drop Markdown marks, squash spaces: so a quote matches even if spacing or ** differ. Port of education_more2.norm(). */
@@ -149,5 +165,9 @@ export function details(text) {
   return [...out]
 }
 
-/** Show a model reply as plain text (never HTML). */
-export const answerEl = (text = '') => h('div', { class: 'ts-answer', text })
+/**
+ * Show a model reply as plain text (never HTML), filtered and labelled as AI-written.
+ * @returns {{el:HTMLElement, body:HTMLElement, set(t:string, o?:{partial?:boolean}):void, append(t:string):void, value:string, blocked:string|null}}
+ *   value: the raw text (use `blocked ? '' : value` before reusing it on the page).
+ */
+export const answerEl = (text = '') => aiText(text, { class: 'ts-answer' })

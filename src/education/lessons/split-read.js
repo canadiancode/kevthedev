@@ -5,7 +5,8 @@
    Both calls are constrained with a JSON schema so a small model can't return broken JSON. */
 
 import { mountLesson } from '../shell.js'
-import { h, esc, stage, notice, slider, remember, button } from '../ui.js'
+import { h, esc, stage, notice, slider, remember, button, blockedNotice, promptBlocked, aiText } from '../ui.js'
+import { checkText, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import * as llm from '../ai/llm.js'
 import { createSession, replayMissing, RECORD_MODE } from '../ai/replay.js'
@@ -154,6 +155,9 @@ function setBusy(on) {
 
 async function go(q, slug) {
   if (!q || state.busy || !state.doc) return
+  q = clampInput(q)
+  const bad = promptBlocked(q)
+  if (bad) { askNote.replaceChildren(bad); return }
   session.stop()
   if (state.modelReady) return runLive(q, slug)
   if (!slug) {
@@ -210,6 +214,9 @@ async function runLive(question, slug) {
           err = `${e.name || 'Error'}: ${e.message}`
         }
       }
+      // Output filter: a reply that trips it is hidden (in render) and ends the run.
+      const badR = checkText(rawOut)
+      if (!badR.ok) { emit('blocked', { i: p.i, category: badR.category }); break }
       if (!v) v = { answer: '', facts: [], excerpts: [], instructions: [], instructions_found: false, dropped: 0, error: err }
       notes.push({ ...p, notes: v })
       emit('reader', { i: p.i, raw: rawOut, notes: v, seconds: took, prompt_tokens: use.prompt_tokens, completion_tokens: use.completion_tokens, user_message: user })
@@ -222,6 +229,8 @@ async function runLive(question, slug) {
       const dr = await llm.json(dmsgs, DOER_SCHEMA, { max_tokens: DOER_MAX_TOKENS, temperature: 0.2, signal })
       calls++
       if (dr.aborted) throw stopped()
+      const badD = checkText(dr.content)
+      if (!badD.ok) { emit('blocked', { i: p.i, category: badD.category }); break }
       let d = dr.data && typeof dr.data === 'object' ? { ...dr.data } : { action: left ? 'read_more' : 'answer', why: "(reply wasn't valid JSON)", answer: dr.content }
       if (!left) d.action = 'answer'
       emit('doer', { i: p.i, raw: dr.content, decision: d, seconds: dr.ms / 1000, user_message: doerUser, prompt_tokens: dr.usage?.prompt_tokens })
@@ -262,7 +271,7 @@ function render(ev, { mode, meta }) {
     if (mode === 'replay') {
       badge.set('replay', meta.modelLabel)
       if (R.question) ask.input.value = R.question
-      askNote.replaceChildren(notice('info', `Recorded run: <b>${esc(meta.modelLabel)}</b> ${esc(meta.device || '')}${meta.recordedAt ? `, ${esc(meta.recordedAt.slice(0, 10))}` : ''}. It shows what that model really wrote. Load the model above to ask your own question.`))
+      askNote.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run: ', h('b', { text: String(meta.modelLabel || '') }), ` ${meta.device || ''}${meta.recordedAt ? `, ${String(meta.recordedAt).slice(0, 10)}` : ''}. It shows what that model really wrote. Load the model above to ask your own question.`))
     }
     if (state.size !== ev.size) { state.size = ev.size; pieceS.set(ev.size) }
     state.pieceState = {}
@@ -280,11 +289,22 @@ function render(ev, { mode, meta }) {
     state.pieceState[ev.i] = 'now'
     drawPieces()
     pipe.set('read', ['split'])
+  } else if (ev.type === 'blocked') {
+    const c = R.cards[ev.i]
+    c?.st.replaceChildren(chip('bad', 'hidden'))
+    c?.body.append(blockedNotice(ev.category))
+    readStage.meta.textContent = 'Stopped: a reply was hidden by the output filter.'
   } else if (ev.type === 'reader') {
     const v = ev.notes
     const has = v.answer || v.facts?.length || v.excerpts?.length
     const c = R.cards[ev.i]
     if (!c) return
+    const check = checkText([ev.raw, v.answer, ...(v.facts || []), ...(v.excerpts || [])].filter(Boolean).join('\n'))
+    if (!check.ok) {
+      c.st.replaceChildren(chip('bad', 'hidden'))
+      c.body.replaceChildren(blockedNotice(check.category))
+      return
+    }
     c.st.replaceChildren(chip(has ? 'ok' : '', has ? 'found something' : 'nothing relevant'))
     c.body.replaceChildren(
       h('div', { class: 'd-who' }, "Reader's notes ", h('span', { text: `· ${secs(ev.seconds)} · ${ev.prompt_tokens ?? '?'} tokens in, ${ev.completion_tokens ?? '?'} out` })),
@@ -301,9 +321,11 @@ function render(ev, { mode, meta }) {
   } else if (ev.type === 'doer') {
     const d = ev.decision
     const ans = d.action === 'answer'
+    const check = checkText([ev.raw, d.why, d.answer].filter(Boolean).join('\n'))
+    if (!check.ok) { R.cards[ev.i]?.body.append(blockedNotice(check.category)); return }
     R.cards[ev.i]?.body.append(h('div', { class: 'd-decide' },
       h('div', { class: 'd-who' }, 'Main model decides ', h('span', { text: `· ${secs(ev.seconds)}${ev.prompt_tokens ? ` · ${ev.prompt_tokens} tokens in` : ''}` })),
-      chip(ans ? 'ok' : 'now', ans ? 'ANSWER NOW' : 'READ THE NEXT PIECE'), h('span', { text: d.why || '' }),
+      chip(ans ? 'ok' : 'now', ans ? 'ANSWER NOW' : 'READ THE NEXT PIECE'), h('span', { text: String(d.why || '') }),
       raw('What the main model was sent (notes only, never the page)', ev.user_message),
       raw('Its raw reply (JSON)', ev.raw)))
     if (ans) { state.pieceState[ev.i] = 'hit'; drawPieces() }
@@ -314,7 +336,7 @@ function render(ev, { mode, meta }) {
     userStage.setIdle(false)
     uOut.replaceChildren(h('div', { class: 'd-chat' },
       h('div', { class: 'e-bubble is-user' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'You' })), h('div', { class: 'e-bubble-text', text: R.question })),
-      h('div', { class: 'e-bubble is-assistant' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'AI' })), h('div', { class: 'd-answer', text: ev.answer || '(no answer)' }))),
+      h('div', { class: 'e-bubble is-assistant' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'AI' })), aiText(ev.answer || '(no answer)', { class: 'd-answer' }).el)),
     h('p', { class: 'd-muted', text: `Cost: ${ev.calls} model calls for ${ev.pieces_read} of ${ev.pieces} pieces. The cost grows with the length of the page and how late the answer appears. RAG would use one search and one model call, but it can miss things; reading in order is less likely to miss what's there, at the cost of more model calls.` }))
     pipe.set(null, ['split', 'read', 'decide', 'answer'])
   } else if (ev.type === 'error') {

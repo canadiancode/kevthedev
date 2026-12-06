@@ -417,3 +417,10 @@ button.e-bar:hover { background: rgb(255 255 255 / 0.04); }
 /* "Education" in the header crumb goes back to the lesson list. */
 .g-crumb .e-crumb-link { color: inherit; text-decoration: none; transition: color 0.2s; }
 .g-crumb .e-crumb-link:hover, .g-crumb .e-crumb-link:focus-visible { color: var(--copper); }
+
+/* Model output: the "written by a small AI model" tag and the notice for hidden answers ---------- */
+.e-ai-label { margin: 6px 0 0; font-size: 0.72rem; line-height: 1.3; color: var(--dim); }
+.e-ai-label::before { content: 'AI · '; font-weight: 700; letter-spacing: 0.04em; }
+.e-bubble .e-ai-label { margin-top: 4px; }
+.is-blocked { font-style: italic; color: var(--muted); }
+.e-blocked { margin: 6px 0; }

@@ -4,7 +4,8 @@
    Ported from Abliterated/webui (education_more.py agent_run/agent_tool + static/education-more.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, examples, textInput, button, toggle, slider, codeView, details, chatBubble, notice } from '../ui.js'
+import { h, stage, remember, examples, textInput, button, toggle, slider, codeView, details, chatBubble, notice, modelText, aiLabel, blockedNotice, promptBlocked } from '../ui.js'
+import { clampInput } from '../ai/output-filter.js'
 import { createSession } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelControl, runOrReplay, exampleState, runLine, secs } from './agents-kit.js'
@@ -57,7 +58,8 @@ function drawFiles() {
     }, h('span', { 'aria-hidden': 'true', text: '📄 ' }), n, isNew ? h('b', { text: ' new' }) : null)
   }))
   fileView.el.hidden = !state.view || !(state.view in state.files)
-  if (!fileView.el.hidden) fileView.set(state.files[state.view])
+  // Files the agent wrote are model output: shown as text, through the output filter.
+  if (!fileView.el.hidden) modelText(fileView.pre, state.files[state.view])
 }
 
 // 2 · Task -------------------------------------------------------------------
@@ -125,7 +127,7 @@ s3.setIdle(true)
 s4.setIdle(true)
 
 // Step-by-step: turn events wait in a queue until "Next step" ------------------
-const GATED = ['think', 'decide', 'observe', 'done', 'full']
+const GATED = ['think', 'decide', 'observe', 'done', 'full', 'blocked']
 function onEvent(ev, ctx) {
   if (state.stepMode && GATED.includes(ev.type)) {
     state.queue.push([ev, ctx])
@@ -193,11 +195,19 @@ function draw(ev, { mode, meta }) {
       const s = String(v)
       return `${k}: ${JSON.stringify(s.length > 60 ? `${s.slice(0, 60)}…` : s)}`
     }).join(', ')
+    // Everything in a decision was written by the model: text only, through the output filter.
+    const thoughtEl = h('p')
+    modelText(thoughtEl, ev.thought || '(no thought given)')
+    const actEl = h('p', { class: 'ag-mono' })
+    modelText(actEl, `${ev.action}(${argText})`)
+    const rawView = codeView('')
+    modelText(rawView.pre, ev.raw || '(empty)')
     card.querySelector('.ag-turn-b').append(
-      h('div', { class: 'ag-lp' }, h('span', { class: 'ag-lp-k is-think', text: 'Think' }), h('p', { text: ev.thought || '(no thought given)' })),
-      fin ? null : h('div', { class: 'ag-lp' }, h('span', { class: 'ag-lp-k is-act', text: 'Act' }), h('p', { class: 'ag-mono', text: `${ev.action}(${argText})` })),
+      h('div', { class: 'ag-lp' }, h('span', { class: 'ag-lp-k is-think', text: 'Think' }), thoughtEl),
+      fin ? null : h('div', { class: 'ag-lp' }, h('span', { class: 'ag-lp-k is-act', text: 'Act' }), actEl),
       h('p', { class: 'ag-mem', text: `Memory: the model re-read ${ev.messages} messages (about ${ev.tokens.toLocaleString()} tokens) to make this decision · ${secs(ev.ms)}` }),
-      details('Raw reply (JSON)', ev.raw || '(empty)'),
+      details('Raw reply (JSON)', rawView.el),
+      aiLabel(),
     )
     // Same tool call three times in a row: point it out (worked out from the steps shown, nothing made up).
     const key = `${ev.action}(${JSON.stringify(ev.args || {})})`
@@ -216,10 +226,16 @@ function draw(ev, { mode, meta }) {
     const card = log.querySelector(`[data-step="${ev.step}"] .ag-turn-b`)
     const text = ev.result.length > 700 ? `${ev.result.slice(0, 700)}\n…` : ev.result
     const pre = h('pre', { class: `ag-look${ev.error ? ' is-error' : ''}` })
-    pre.textContent = text
+    modelText(pre, text) // results echo what the model asked for (file names, text it wrote)
     card?.append(h('div', { class: 'ag-lp' }, h('span', { class: 'ag-lp-k is-look', text: 'Look' }), pre))
   } else if (ev.type === 'full') {
     log.append(notice('warn', `The conversation has grown to about ${ev.tokens.toLocaleString()} tokens. That no longer leaves room in the model's 4,096-token window, so the app stops the agent here.`))
+  } else if (ev.type === 'blocked') {
+    phase(null)
+    log.querySelector(`[data-step="${ev.step}"] .ag-pill`)?.replaceWith(h('span', { class: 'ag-pill', text: 'HIDDEN' }))
+    log.append(blockedNotice(ev.category))
+    s4.setIdle(false)
+    result.replaceChildren(blockedNotice(ev.category))
   } else if (ev.type === 'stopped') {
     phase(null)
     log.append(notice('info', 'Stopped.'))
@@ -234,7 +250,12 @@ function draw(ev, { mode, meta }) {
     const made = [...state.changed]
     result.replaceChildren(...[
       h('div', { class: 'e-chat' }, chatBubble('user', state.goal).el, chatBubble('assistant', ev.summary || '(no summary)', { name: 'Agent' }).el),
-      ...made.map((n) => codeView(state.files[n] || '', { title: `${n} (written by the agent)` }).el),
+      ...made.map((n) => {
+        const v = codeView('', { title: `${n} (written by the agent)` })
+        modelText(v.pre, state.files[n] || '')
+        v.el.append(aiLabel())
+        return v.el
+      }),
       made.length ? null : h('p', { class: 'e-empty ag-gap', text: 'The agent didn’t write any files this run.' }),
     ].filter(Boolean))
   }
@@ -242,9 +263,12 @@ function draw(ev, { mode, meta }) {
 
 // Live run --------------------------------------------------------------------
 async function start() {
-  const goal = input.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const goal = clampInput(input.value.replace(/\s+/g, ' ').trim(), 500)
   if (!goal && ctl.live) return input.focus()
   if (state.busy) return
+  // Check the visitor's task before it goes to the model.
+  const bad = ctl.live ? promptBlocked(goal) : null
+  if (bad) return ctl.note(bad)
   state.busy = true
   state.queue = []
   drawButtons()

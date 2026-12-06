@@ -7,7 +7,8 @@
    Example questions play a recorded run when the models aren't loaded. */
 
 import { mountLesson } from '../shell.js'
-import { h, esc, stage, notice, slider, remember } from '../ui.js'
+import { h, esc, stage, notice, slider, remember, modelText, promptBlocked } from '../ui.js'
+import { checkPartial, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import * as llm from '../ai/llm.js'
 import * as embed from '../ai/embed.js'
@@ -239,17 +240,29 @@ function drawMap(qpt = null, picked = []) {
   const sy = (y) => (pad + ((y - y0) / (y1 - y0 || 1)) * (H - 2 * pad)).toFixed(1)
   const secs = [...new Set(state.chunks.map((c) => c.section))]
   const hue = (s) => Math.round((secs.indexOf(s) / secs.length) * 330)
-  let svg = `<svg class="d-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Meaning map of the chunks">`
-  if (qpt) picked.forEach((id) => { const p = pts[id - 1]; if (p) svg += `<line x1="${sx(qpt[0])}" y1="${sy(qpt[1])}" x2="${sx(p[0])}" y2="${sy(p[1])}" stroke="#d29a6c" stroke-width="1.5" stroke-dasharray="4 3"/>` })
+  // Built with DOM calls (createElementNS), not an SVG string: no HTML sinks involved.
+  const NS = 'http://www.w3.org/2000/svg'
+  const svgEl = (tag, attrs = {}, text = null) => {
+    const el = document.createElementNS(NS, tag)
+    for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v))
+    if (text != null) el.textContent = text
+    return el
+  }
+  const svg = svgEl('svg', { class: 'd-map', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Meaning map of the chunks' })
+  if (qpt) picked.forEach((id) => { const p = pts[id - 1]; if (p) svg.append(svgEl('line', { x1: sx(qpt[0]), y1: sy(qpt[1]), x2: sx(p[0]), y2: sy(p[1]), stroke: '#d29a6c', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' })) })
   state.chunks.forEach((c, i) => {
     const p = pts[i]
     if (!p) return
     const on = picked.includes(c.id)
-    svg += `<g><title>#${c.id} ${esc(c.section)}</title><circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${on ? 9 : 7}" fill="hsl(${hue(c.section)} 60% 62%)"${on ? ' stroke="#d29a6c" stroke-width="3"' : ''} opacity="${qpt && !on ? 0.4 : 1}"/>` +
-      `<text x="${(+sx(p[0]) + 11).toFixed(1)}" y="${(+sy(p[1]) + 4).toFixed(1)}"${on ? ' class="is-on"' : ''}>#${c.id}${!qpt || on ? ' ' + esc(shortSection(c.section).slice(0, 24)) : ''}</text></g>`
+    const g = svgEl('g')
+    g.append(
+      svgEl('title', {}, `#${c.id} ${c.section}`),
+      svgEl('circle', { cx: sx(p[0]), cy: sy(p[1]), r: on ? 9 : 7, fill: `hsl(${hue(c.section)} 60% 62%)`, stroke: on ? '#d29a6c' : null, 'stroke-width': on ? '3' : null, opacity: qpt && !on ? 0.4 : 1 }),
+      svgEl('text', { x: (+sx(p[0]) + 11).toFixed(1), y: (+sy(p[1]) + 4).toFixed(1), class: on ? 'is-on' : null }, `#${c.id}${!qpt || on ? ' ' + shortSection(c.section).slice(0, 24) : ''}`))
+    svg.append(g)
   })
-  if (qpt) svg += `<text class="d-star" x="${sx(qpt[0])}" y="${(+sy(qpt[1]) + 8).toFixed(1)}" text-anchor="middle">★</text>`
-  const map = h('div', { html: svg + '</svg>' })
+  if (qpt) svg.append(svgEl('text', { class: 'd-star', x: sx(qpt[0]), y: (+sy(qpt[1]) + 8).toFixed(1), 'text-anchor': 'middle' }, '★'))
+  const map = h('div', {}, svg)
   mapBox.replaceChildren(map, h('div', { class: 'd-map-note', html: `<b>The meaning map.</b> Each dot is a chunk. Its ${idx.dims} numbers are squashed down to 2 so it fits on a page (PCA), so distances are only approximate. Chunks about similar things land near each other. After you ask a question, it shows up as a <b class="d-star-k">★</b>, with lines to the chunks it picked.` }))
 }
 
@@ -279,6 +292,9 @@ function reset(running = true) {
 async function go(q, slug) {
   if (!q || state.busy) return
   if (!state.doc) return
+  q = clampInput(q)
+  const bad = promptBlocked(q)
+  if (bad) { askNote.replaceChildren(bad); return }
   session.stop()
   const live = state.embedReady
   if (state.modelReady && !state.embedReady) {
@@ -352,10 +368,20 @@ async function runLive(q, slug) {
     emit('generate_start', { model: model.label })
     const t0 = performance.now()
     let first = null
+    // Output filter: once the text so far trips it, stop the model (render() hides the text too).
+    const ctrl = new AbortController()
+    let soFar = ''
     const r = await llm.chat(msgs, {
       max_tokens: MAX_TOKENS,
       temperature: 0.2,
-      onToken: (d) => { if (first == null) first = performance.now(); emit('token', { text: d }) },
+      signal: ctrl.signal,
+      onToken: (d) => {
+        if (ctrl.signal.aborted) return
+        if (first == null) first = performance.now()
+        soFar += d
+        if (!checkPartial(soFar).ok) ctrl.abort()
+        emit('token', { text: d })
+      },
     })
     emit('done', {
       answer: (r.answer || '').trim(), thinking: r.thinking || '', finish: r.finish_reason,
@@ -386,7 +412,7 @@ function render(ev, { mode, meta }) {
       badge.set('replay', meta.modelLabel)
       if (meta.input?.question) ask.input.value = meta.input.question
       if (meta.input?.k) { kS.set(meta.input.k); state.st.k = meta.input.k }
-      askNote.replaceChildren(notice('info', `Recorded run: <b>${esc(meta.modelLabel)}</b> ${esc(meta.device || '')}${meta.recordedAt ? `, ${esc(meta.recordedAt.slice(0, 10))}` : ''}. It shows what that model really wrote. Load the models above to run it yourself.`))
+      askNote.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run: ', h('b', { text: String(meta.modelLabel || '') }), ` ${meta.device || ''}${meta.recordedAt ? `, ${String(meta.recordedAt).slice(0, 10)}` : ''}. It shows what that model really wrote. Load the models above to run it yourself.`))
     }
     const live = state.liveIdx && state.liveIdx.size === ev.size && state.liveIdx.overlap === ev.overlap
     setIndex({ size: ev.size, overlap: ev.overlap, vectors: live ? state.liveIdx.vectors : null, pts: ev.pts, dims: ev.dims, ms: ev.ms, cached: ev.cached })
@@ -426,7 +452,7 @@ function render(ev, { mode, meta }) {
     const texts = ev.chunk_ids.map((id) => byId[id]?.text).filter(Boolean)
     aOut.replaceChildren(...ev.messages.flatMap((m) => [
       h('p', { class: 'd-label', text: m.role === 'system' ? 'system (fixed instructions)' : 'user (built by the template)' }),
-      h('pre', { class: 'd-pre', html: highlight(m.content, texts) })]),
+      h('pre', { class: 'd-pre' }, highlight(m.content, texts))]),
     ev.dropped ? notice('warn', `${ev.dropped} of the top ${ev.chunk_ids.length + ev.dropped} chunks were left out so the prompt fits the model's memory (4,096 tokens, including the answer).`) : '')
     pipe.set('generate', ['index', 'query', 'retrieve', 'augment'])
   } else if (ev.type === 'no_model') {
@@ -439,10 +465,13 @@ function render(ev, { mode, meta }) {
     gOut.replaceChildren(h('p', { class: 'd-label', text: 'Answer text, as it streams' }), R.rawEl)
   } else if (ev.type === 'token') {
     R.raw += ev.text
-    if (R.rawEl) R.rawEl.textContent = R.raw
+    if (R.rawEl && !R.blocked && !modelText(R.rawEl, R.raw, { partial: true }).ok) R.blocked = true
   } else if (ev.type === 'done') {
-    if (R.rawEl) { R.rawEl.textContent = R.raw || ev.answer; R.rawEl.classList.remove('is-caret') }
-    if (ev.thinking) gOut.prepend(h('details', { class: 'e-details' }, h('summary', { text: "Model's thinking" }), pre(ev.thinking)))
+    if (R.rawEl) {
+      if (!R.blocked && !modelText(R.rawEl, R.raw || ev.answer).ok) R.blocked = true
+      R.rawEl.classList.remove('is-caret')
+    }
+    if (ev.thinking && !R.blocked) { const t = pre(''); if (modelText(t, ev.thinking).ok) gOut.prepend(h('details', { class: 'e-details' }, h('summary', { text: "Model's thinking" }), t)) }
     genStage.meta.textContent += ` · ${ev.prompt_tokens ?? '?'} tokens in, ${ev.completion_tokens ?? '?'} out · first token ${ev.ttft_s ?? '?'} s · total ${ev.total_s} s`
     if (ev.finish === 'length') gOut.append(notice('warn', `The answer hit the ${MAX_TOKENS}-token limit and was cut off.`))
     showUser(R.q || ask.input.value, ev.answer, R.used || R.picked || [])
@@ -453,10 +482,22 @@ function render(ev, { mode, meta }) {
   }
 }
 
+/** The prompt as nodes: chunk texts wrapped in <mark>, the question in <span class="d-q">. Text nodes only. */
 function highlight(text, texts) {
-  let html = esc(text)
-  for (const t of texts) { const e = esc(t); html = html.split(e).join(`<mark>${e}</mark>`) }
-  return html.replace(/(Question: )([\s\S]*)$/, '$1<span class="d-q">$2</span>')
+  const marks = (str) => {
+    let parts = [str]
+    for (const t of texts.filter(Boolean)) {
+      parts = parts.flatMap((p) => {
+        if (typeof p !== 'string') return [p]
+        const bits = p.split(t)
+        return bits.flatMap((b, i) => (i ? [h('mark', { text: t }), b] : [b]))
+      })
+    }
+    return parts.filter((p) => p !== '')
+  }
+  const m = text.match(/^([\s\S]*?Question: )([\s\S]*)$/)
+  if (!m) return marks(text)
+  return [...marks(m[1]), h('span', { class: 'd-q' }, marks(m[2]))]
 }
 
 function showChunk(id) {

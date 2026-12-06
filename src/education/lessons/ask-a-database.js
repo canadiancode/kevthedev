@@ -5,8 +5,10 @@
    Data: Abliterated/education/sql/cafe.db (made by make_db.py), copied unchanged to public/edu/data/. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, chatBubble, button, textInput, examples as exampleChips } from '../ui.js'
-import { createRunner, flow, raw, rawDetails, secs, table } from './outside-info.js'
+import { h, stage, remember, notice, chatBubble, button, textInput, modelText, blockedNotice, examples as exampleChips } from '../ui.js'
+import { createRunner, flow, raw, rawDetails, modelRaw, liveGuard, secs, table } from './outside-info.js'
+import { readOnlySql, MAX_SQL_CHARS } from './sql-guard.js'
+import { checkText } from '../ai/output-filter.js'
 import * as llm from '../ai/llm.js'
 
 const SQL_SYS = (schema) => `You turn questions about a small café's sales into ONE SQLite query.
@@ -84,27 +86,12 @@ function dbCall(type, sql, timeout = 0) {
   })
 }
 
-/** Remove comments and the insides of quotes, so keywords inside text don't count. */
-function bareSql(sql) {
-  // One left-to-right pass, so a "--" inside quotes isn't mistaken for a comment (and vice versa).
-  return sql.replace(/'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`[^`]*`?|\[[^\]]*\]?|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, (m) =>
-    m.startsWith('--') || m.startsWith('/*') ? ' ' : m[0] === "'" ? "''" : '""')
-}
-const WRITE_WORDS = /\b(insert|update|delete|replace|drop|alter|create|attach|detach|pragma|vacuum|reindex|begin|commit|rollback|savepoint|release|analyze|upsert)\b(?!\s*\()/i // replace(...) as a function is fine
-
-/** Run one read-only query. Throws { message, blocked } for anything but a single SELECT. */
+/** Run one read-only query. Throws { message, blocked } for anything but a single SELECT (sql-guard.js;
+    the worker checks again, and its database is opened with PRAGMA query_only). */
 async function runSql(sql) {
-  // Small models often write "...; LIMIT 50" (the prompt asks for a LIMIT). That's one query, not two.
-  sql = sql.replace(/;\s*(LIMIT\s+\d+\s*;?\s*)$/i, ' $1')
-  const bare = bareSql(sql).trim().replace(/;\s*$/, '')
-  if (!bare) throw Object.assign(new Error('The query is empty.'), { blocked: false })
-  if (WRITE_WORDS.test(bare)) {
-    throw Object.assign(new Error(`attempt to change the database (${bare.match(WRITE_WORDS)[1].toUpperCase()}): this database is read-only`), { blocked: true })
-  }
-  if (bare.includes(';')) throw Object.assign(new Error("Only one query at a time is allowed: remove the ';' in the middle and keep a single SELECT."), { blocked: false })
-  if (!/^(select|with)\b/i.test(bare)) throw Object.assign(new Error('Only SELECT queries are allowed here.'), { blocked: false })
+  const clean = readOnlySql(sql)
   try {
-    return await dbCall('run', sql.trim().replace(/;\s*$/, ''), QUERY_TIMEOUT_MS)
+    return await dbCall('run', clean, QUERY_TIMEOUT_MS)
   } catch (err) {
     // SQLite's own read-only lock caught a write the check above missed.
     if (/readonly/i.test(err?.message || '')) err.blocked = true
@@ -203,7 +190,7 @@ const s5 = stage({
   title: 'Or write the SQL yourself',
   explain: "No model needed for this part. Type a query, or edit one the model wrote, and run it on the same database. Only a single <code>SELECT</code> runs; anything that would change the data is refused.",
 })
-const sqlInput = textInput({ rows: 4, mono: true, value: TRY_SQL[0].value })
+const sqlInput = textInput({ rows: 4, mono: true, value: TRY_SQL[0].value, maxLength: MAX_SQL_CHARS })
 const sqlOut = h('div')
 const runOwn = async () => {
   sqlOut.replaceChildren(h('p', { class: 'oi-meta', text: 'Running…' }))
@@ -223,6 +210,11 @@ s5.body.append(sqlInput,
 // ---------------------------------------------------------------- Render (live and recorded runs)
 
 let cur = null
+const CODE_ANSWERS = [
+  "I can't do that: this database is read-only, so nothing can be changed or deleted. Nothing was changed.",
+  "I couldn't write a query that works for that question.",
+  "The query found no matching data, so I can't answer that from this database.",
+]
 
 function reset(question) {
   cur = { question, tries: new Map(), answerBubble: null }
@@ -252,19 +244,32 @@ function render(ev) {
   } else if (ev.type === 'token') {
     const t = tryCard(ev.attempt)
     t.text += ev.text
-    t.out.textContent = t.text
+    modelText(t.out, t.text, { partial: true })
+  } else if (ev.type === 'blocked') {
+    // The model's reply tripped the output filter: its text isn't shown, and the run stopped.
+    const t = cur.tries.get(ev.attempt)
+    if (t) { t.f.el.classList.remove('is-wait'); t.tag.className = 'oi-tag is-bad'; t.tag.textContent = 'hidden'; t.out.replaceChildren(blockedNotice(ev.category)) }
+    if (cur.answer && ev.attempt == null) { cur.answer.f.el.classList.remove('is-wait'); cur.answer.out.replaceChildren(blockedNotice(ev.category)) }
+    s4.setIdle(false)
+    userView.replaceChildren(blockedNotice(ev.category))
   } else if (ev.type === 'sql') {
     const t = tryCard(ev.attempt)
     t.f.el.classList.remove('is-wait')
     t.tag.className = 'oi-tag is-now'
     t.tag.textContent = 'running…'
-    const edit = button('Edit this query yourself', { variant: 'quiet', small: true, onClick: () => { sqlInput.value = ev.sql; s5.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); sqlInput.focus() } })
+    // The model wrote the explanation, the SQL and the raw reply: all three go through the output filter.
+    const hidden = [ev.explain, ev.sql, ev.raw].map((x) => checkText(x || '')).find((r) => !r.ok)
+    if (hidden) {
+      t.f.body.replaceChildren(h('p', { class: 'oi-meta' }, `${secs(ev.ms)} · `, t.tag), blockedNotice(hidden.category))
+      return
+    }
+    const edit = button('Edit this query yourself', { variant: 'quiet', small: true, onClick: () => { sqlInput.value = ev.sql.slice(0, MAX_SQL_CHARS); s5.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); sqlInput.focus() } })
     t.f.body.replaceChildren(
       h('p', { class: 'oi-meta' }, `${secs(ev.ms)} · `, t.tag),
       h('p', { text: ev.explain || '' }),
       sqlView(ev.sql || '(no SQL)'),
       ...(ev.sql ? [edit] : []),
-      rawDetails('Raw reply (JSON)', ev.raw))
+      h('details', { class: 'e-details' }, h('summary', { text: 'Raw reply (JSON)' }), modelRaw(ev.raw || '')))
   } else if (ev.type === 'result') {
     const t = tryCard(ev.attempt)
     t.tag.className = 'oi-tag is-ok'
@@ -286,12 +291,15 @@ function render(ev) {
     log.append(f.el)
     cur.answer = { f, out, text: '' }
   } else if (ev.type === 'answer_token') {
-    if (cur.answer) { cur.answer.text += ev.text; cur.answer.out.textContent = cur.answer.text }
+    if (cur.answer) { cur.answer.text += ev.text; modelText(cur.answer.out, cur.answer.text, { partial: true }) }
   } else if (ev.type === 'done') {
     cur.answer?.f.el.classList.remove('is-wait')
+    if (cur.answer) modelText(cur.answer.out, cur.answer.text)
     s3.meta.textContent = `${ev.attempts} tr${ev.attempts === 1 ? 'y' : 'ies'} · ${secs(ev.ms)}`
     s4.setIdle(false)
-    userView.replaceChildren(h('div', { class: 'e-chat' }, chatBubble('user', cur.question).el, chatBubble('assistant', ev.answer || '(no answer)').el))
+    // Some answers are fixed text written by the page's code, not the model: no AI label on those.
+    const byCode = CODE_ANSWERS.includes(ev.answer)
+    userView.replaceChildren(h('div', { class: 'e-chat' }, chatBubble('user', cur.question).el, chatBubble('assistant', ev.answer || '(no answer)', { ai: !byCode }).el))
   } else if (ev.type === 'error') {
     const n = notice('error', '')
     n.textContent = ev.error
@@ -313,7 +321,10 @@ async function runLive(question, emit) {
     const t = performance.now()
     // At temperature 0 a retry would repeat the same query, so loosen it a little after a failure.
     const temperature = attempt === 1 ? 0 : 0.6
-    const r = await llm.json(msgs, SQL_SCHEMA, { max_tokens: 300, temperature, onToken: (d) => emit('token', { attempt, text: d }) })
+    const g = liveGuard()
+    const r = await llm.json(msgs, SQL_SCHEMA, { max_tokens: 300, temperature, signal: g.signal, onToken: (d) => { if (g.push(d)) emit('token', { attempt, text: d }) } })
+    const bad = g.blocked || (checkText(r.content).ok ? null : checkText(r.content).category)
+    if (bad) { emit('blocked', { attempt, category: bad }); return }
     const sql = String(r.data?.sql ?? '').trim()
     emit('sql', { attempt, sql, explain: r.data?.explain ?? '', raw: r.content, ms: Math.round(performance.now() - t) })
     msgs.push({ role: 'assistant', content: r.content })
@@ -348,11 +359,14 @@ async function runLive(question, emit) {
   }
   const tableText = [result.columns.join(' | '), ...result.rows.slice(0, 30).map((r) => r.join(' | '))].join('\n')
   emit('answer_start', {})
+  const ga = liveGuard()
   const a = await llm.json(
     [{ role: 'system', content: SQL_ANSWER_SYS }, { role: 'user', content: `Question: ${question}\n\nQuery result:\n${tableText}` }],
     ANSWER_SCHEMA,
-    { max_tokens: 200, onToken: (d) => emit('answer_token', { text: d }) },
+    { max_tokens: 200, signal: ga.signal, onToken: (d) => { if (ga.push(d)) emit('answer_token', { text: d }) } },
   )
+  const badA = ga.blocked || (checkText(a.content).ok ? null : checkText(a.content).category)
+  if (badA) { emit('blocked', { category: badA }); return }
   emit('done', { answer: String(a.data?.answer ?? a.content).trim(), attempts: attempt, ms: Math.round(performance.now() - t0) })
 }
 

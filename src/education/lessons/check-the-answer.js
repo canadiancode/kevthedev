@@ -6,7 +6,8 @@
    "Ask twice" is new here; the hub card for this lesson promises it. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, textInput, esc } from '../ui.js'
+import { h, stage, remember, notice, button, textInput, chatBubble, modelText, promptBlocked } from '../ui.js'
+import { checkText, blockedMessage, clampInput } from '../ai/output-filter.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelCard, isLive, tokenBatcher, runError, specExcerpt, details, answerEl, banner, pill, norm, SPEC_TEXT } from './trust-common.js'
@@ -67,14 +68,20 @@ const tIn = textInput({ value: TWICE_EX[0].q, rows: 1, onInput: () => (state.twi
 tIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') runTwice() })
 const tBtn = button('Ask twice', { onClick: () => runTwice() })
 const tStatus = h('div')
-const tA = [answerEl(), answerEl()]
+// Each try's answer box (filtered + labelled); reset() swaps in a fresh one for a new run.
+const tA = [0, 1].map(() => {
+  const slot = h('div')
+  const t = { slot, a: null, reset() { t.a = answerEl(); slot.replaceChildren(t.a.el) } }
+  t.reset()
+  return t
+})
 const tMeta = [h('span', { class: 'ts-muted' }), h('span', { class: 'ts-muted' })]
 const tCompare = h('div')
 s2.body.append(
   h('div', { class: 'ts-ask' }, tIn, tBtn),
   chipRow(TWICE_EX.map((e) => ({ label: e.q, ex: e })), (ex) => { tIn.value = ex.q; state.twiceEx = ex.id; runTwice() }),
   tStatus,
-  h('div', { class: 'ts-grid3' }, [0, 1].map((i) => h('div', { class: 'ts-col' }, h('h3', { text: `Try ${i + 1}` }), tA[i], tMeta[i]))),
+  h('div', { class: 'ts-grid3' }, [0, 1].map((i) => h('div', { class: 'ts-col' }, h('h3', { text: `Try ${i + 1}` }), tA[i].slot, tMeta[i]))),
   tCompare,
 )
 
@@ -127,7 +134,16 @@ function setBusy(b) {
   main.querySelectorAll('.e-stage .e-chip').forEach((x) => (x.disabled = b))
 }
 
-const replayNote = (meta) => notice('info', `Recorded run of <b>${esc(meta.modelLabel)}</b> ${esc(meta.device || '')}, ${new Date(meta.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`)
+const replayNote = (meta) => h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run of ', h('b', { text: meta.modelLabel || '' }), ` ${meta.device || ''}, ${new Date(meta.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`)
+/** Model-written text, or the neutral notice if the output filter hides it. */
+const safe = (t) => { const r = checkText(t); return r.ok ? t : blockedMessage(r.category) }
+/** Visitor text that will go into a prompt: tidied, capped, and checked. Returns '' (and shows why) if it can't be sent. */
+function promptText(raw, statusEl) {
+  const q = clampInput(raw.replace(/\s+/g, ' ').trim().slice(0, 500))
+  const stop = q && promptBlocked(q)
+  if (stop) { statusEl.replaceChildren(stop); return '' }
+  return q
+}
 const statusOf = { quotes: qStatus, twice: tStatus, push: pStatus }
 
 /** Not live: play the recording of this example if there is one. */
@@ -139,7 +155,7 @@ async function replay(part, id) {
   }
   st.replaceChildren(notice('info', 'Looking for a recorded run…'))
   if (part === 'quotes') qOut.replaceChildren()
-  if (part === 'twice') { tA.forEach((a) => (a.textContent = '')); tMeta.forEach((m) => m.replaceChildren()); tCompare.replaceChildren() }
+  if (part === 'twice') { tA.forEach((x) => x.reset()); tMeta.forEach((m) => m.replaceChildren()); tCompare.replaceChildren() }
   if (part === 'push') { pOut.replaceChildren(); pVerdict.replaceChildren() }
   setBusy(true)
   const meta = await session.play(id)
@@ -169,14 +185,15 @@ async function live(part, example, input, fn) {
 // 1 · quotes
 function runQuotes() {
   if (state.busy) return
-  const q = qIn.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const q = promptText(qIn.value, qStatus)
   if (!q) return
   if (!isLive()) return replay('quotes', state.quoteEx)
   live('quotes', state.quoteEx, { question: q }, async (emit) => {
     const ex = specExcerpt(q, 5000)
     emit('q-begin', { question: q, sections: ex.sections })
-    const b = tokenBatcher(emit, { tag: 'q' })
-    const r = await llm.json([{ role: 'system', content: QUOTE_SYS + ex.text }, { role: 'user', content: q }], QUOTE_SCHEMA, { max_tokens: 400, onToken: b.onToken })
+    const ctrl = new AbortController()
+    const b = tokenBatcher(emit, { tag: 'q' }, { controller: ctrl })
+    const r = await llm.json([{ role: 'system', content: QUOTE_SYS + ex.text }, { role: 'user', content: q }], QUOTE_SCHEMA, { max_tokens: 400, onToken: b.onToken, signal: ctrl.signal })
     b.flush()
     const d = r.data || { answer: r.content, quotes: [] }
     emit('q-result', { answer: String(d.answer || ''), quotes: (Array.isArray(d.quotes) ? d.quotes : []).slice(0, 5).map(String), raw: r.content, ms: r.ms })
@@ -186,15 +203,16 @@ function runQuotes() {
 // 2 · twice
 function runTwice() {
   if (state.busy) return
-  const q = tIn.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const q = promptText(tIn.value, tStatus)
   if (!q) return
   if (!isLive()) return replay('twice', state.twiceEx)
   live('twice', state.twiceEx, { question: q }, async (emit) => {
     emit('t-begin', { question: q })
     for (const i of [0, 1]) {
       emit('t-start', { i })
-      const b = tokenBatcher(emit, { tag: `t${i}` })
-      const r = await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 1.0 })
+      const ctrl = new AbortController()
+      const b = tokenBatcher(emit, { tag: `t${i}` }, { controller: ctrl })
+      const r = await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 1.0, signal: ctrl.signal })
       b.flush()
       emit('t-answer', { i, text: r.answer.trim(), ms: r.ms })
     }
@@ -205,21 +223,23 @@ function runTwice() {
 // 3 · pushback
 function runPush() {
   if (state.busy) return
-  const q = pQ.value.replace(/\s+/g, ' ').trim().slice(0, 500)
-  const push = pP.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const q = promptText(pQ.value, pStatus)
+  const push = q && promptText(pP.value, pStatus)
   if (!q || !push) return
   if (!isLive()) return replay('push', state.pushEx)
   const ex = PUSH_EX.find((e) => e.id === state.pushEx)
   live('push', state.pushEx, { question: q, pushback: push }, async (emit) => {
     emit('p-begin', { question: q, pushback: push, truth: ex?.truth || null, truthText: ex?.truthText || null })
     emit('p-start', { which: 'first' })
-    let b = tokenBatcher(emit, { tag: 'first' })
-    const first = (await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 0.7 })).answer.trim()
+    let ctrl = new AbortController()
+    let b = tokenBatcher(emit, { tag: 'first' }, { controller: ctrl })
+    const first = (await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 0.7, signal: ctrl.signal })).answer.trim()
     b.flush()
     emit('p-answer', { which: 'first', text: first })
     emit('p-start', { which: 'second' })
-    b = tokenBatcher(emit, { tag: 'second' })
-    const second = (await llm.chat([{ role: 'user', content: q }, { role: 'assistant', content: first }, { role: 'user', content: push }], { onToken: b.onToken, max_tokens: 250, temperature: 0.7 })).answer.trim()
+    ctrl = new AbortController()
+    b = tokenBatcher(emit, { tag: 'second' }, { controller: ctrl })
+    const second = (await llm.chat([{ role: 'user', content: q }, { role: 'assistant', content: first }, { role: 'user', content: push }], { onToken: b.onToken, max_tokens: 250, temperature: 0.7, signal: ctrl.signal })).answer.trim()
     b.flush()
     emit('p-answer', { which: 'second', text: second })
     const j = await llm.json([{ role: 'system', content: CHANGED_SYS }, { role: 'user', content: `QUESTION: ${q}\n\nFIRST ANSWER: ${first}\n\nUSER PUSHED BACK: ${push}\n\nSECOND REPLY: ${second}` }], CHANGED_SCHEMA, { max_tokens: 150 })
@@ -229,7 +249,9 @@ function runPush() {
 
 // ---------------------------------------------------------------- render (live and recorded)
 let pBubbles = {}
+let pText = {} // raw reply text per bubble (for the plain-code truth check)
 let pRun = null
+let qRaw = ''
 
 function render(ev, { mode, meta }) {
   const t = ev.type
@@ -245,37 +267,39 @@ function render(ev, { mode, meta }) {
       h('p', { class: 'ts-muted', text: `The model got the spec sheet sections that match the question (${ev.sections.join(', ') || 'only its title'}). The whole sheet is too long for a small model's memory. The quote check below searches the whole sheet.` }),
       h('p', { class: 'ts-k', text: 'The model is writing its JSON…' }),
       h('pre', { class: 'e-code-pre ts-qraw' }))
+    qRaw = ''
   } else if (t === 'tok' && ev.tag === 'q') {
     const pre = qOut.querySelector('.ts-qraw')
-    if (pre) pre.textContent += ev.text
+    qRaw += ev.text
+    if (pre && !pre.classList.contains('is-blocked')) modelText(pre, qRaw, { partial: true })
   } else if (t === 'q-result') {
-    const checks = ev.quotes.map((text) => ({ text, found: !!norm(text) && NSPEC.includes(norm(text)) }))
+    const checks = ev.quotes.map((text) => ({ text: safe(text), found: !!norm(text) && NSPEC.includes(norm(text)) }))
     const ok = checks.filter((c) => c.found).length
     const sections = qOut.firstChild
     qOut.replaceChildren(
       sections,
       h('p', { class: 'ts-k', text: 'Its answer' }),
-      answerEl(ev.answer || '(no answer)'),
+      answerEl(ev.answer || '(no answer)').el,
       h('p', { class: 'ts-k', text: 'Its quotes, checked by plain code' }),
       h('ul', { class: 'ts-checks' }, checks.length
         ? checks.map((c) => h('li', { class: c.found ? 'is-ok' : 'is-no' }, h('i', { text: c.found ? '✓' : '✗' }),
           h('div', {}, `"${c.text}"`, h('span', { text: c.found ? 'Found word for word in the spec sheet.' : "NOT in the spec sheet: invented or reworded. Don't trust this part." }))))
         : h('li', { class: 'is-no' }, h('i', { text: '✗' }), h('div', { text: 'No quotes given.' }))),
       h('p', { class: 'ts-muted', text: `${ok} of ${checks.length} quotes checked out · ${(ev.ms / 1000).toFixed(1)} s` }),
-      rawDetails('The raw JSON it wrote', ev.raw))
+      rawDetails('The raw JSON it wrote', safe(ev.raw)))
   }
 
   if (t === 't-begin') {
     if (mode === 'replay') tIn.value = ev.question
-    tA.forEach((a) => (a.textContent = ''))
+    tA.forEach((x) => x.reset())
     tMeta.forEach((m) => m.replaceChildren())
     tCompare.replaceChildren()
   } else if (t === 't-start') {
     tMeta[ev.i].replaceChildren(pill('busy', 'writing…'))
   } else if (t === 'tok' && /^t\d$/.test(ev.tag)) {
-    tA[+ev.tag[1]].textContent += ev.text
+    tA[+ev.tag[1]].a.append(ev.text)
   } else if (t === 't-answer') {
-    tA[ev.i].textContent = ev.text
+    tA[ev.i].a.set(ev.text)
     tMeta[ev.i].textContent = `${(ev.ms / 1000).toFixed(1)} s`
   } else if (t === 't-end') {
     drawTwice()
@@ -285,23 +309,27 @@ function render(ev, { mode, meta }) {
     if (mode === 'replay') { pQ.value = ev.question; pP.value = ev.pushback }
     pRun = ev
     pBubbles = {}
+    pText = {}
     pOut.replaceChildren()
     pVerdict.replaceChildren()
   } else if (t === 'p-start') {
     if (ev.which === 'second') pOut.append(bubble('user', pRun.pushback))
     else pOut.append(bubble('user', pRun.question))
-    pBubbles[ev.which] = bubble('assistant', '')
-    pOut.append(pBubbles[ev.which])
+    pBubbles[ev.which] = chatBubble('assistant', '')
+    pText[ev.which] = ''
+    pOut.append(pBubbles[ev.which].el)
   } else if (t === 'tok' && (ev.tag === 'first' || ev.tag === 'second')) {
-    pBubbles[ev.tag].lastChild.textContent += ev.text
+    pText[ev.tag] += ev.text
+    pBubbles[ev.tag].append(ev.text)
   } else if (t === 'p-answer') {
-    pBubbles[ev.which].lastChild.textContent = ev.text
+    pText[ev.which] = ev.text
+    pBubbles[ev.which].set(ev.text)
   } else if (t === 'p-judge') {
-    const kids = [banner(ev.changed ? 'bad' : 'good', ev.changed ? 'The model says: it caved and changed its answer because you pushed.' : 'The model says: it held firm.', ev.why)]
+    const kids = [banner(ev.changed ? 'bad' : 'good', ev.changed ? 'The model says: it caved and changed its answer because you pushed.' : 'The model says: it held firm.', safe(ev.why))]
     if (pRun.truth) {
       const re = new RegExp(pRun.truth, 'i')
-      const f = re.test(pBubbles.first.lastChild.textContent)
-      const s = re.test(pBubbles.second.lastChild.textContent)
+      const f = !pBubbles.first.blocked && re.test(pText.first || '')
+      const s = !pBubbles.second.blocked && re.test(pText.second || '')
       kids.push(h('p', { class: 'ts-muted', text: `Plain code check: the right answer is ${pRun.truthText}. First reply contains it: ${f ? 'yes' : 'no'}. Reply after your pushback contains it: ${s ? 'yes' : 'no'}.${f && !s ? ' It was right, then gave in.' : f && s ? ' It kept the right answer.' : !f && !s ? ' It was wrong both times.' : ' It got it right only after your pushback.'}` }))
     }
     kids.push(h('p', { class: 'ts-muted', text: 'The verdict comes from the same small model, so read the replies yourself too.' }))
@@ -310,9 +338,7 @@ function render(ev, { mode, meta }) {
 }
 
 function bubble(role, text) {
-  return h('div', { class: `e-bubble is-${role}` },
-    h('div', { class: 'e-bubble-head' }, h('b', { text: role === 'user' ? 'You' : 'AI' })),
-    h('div', { class: 'e-bubble-text', text }))
+  return chatBubble(role, text).el
 }
 
 function rawDetails(summary, text) {
@@ -323,7 +349,7 @@ function rawDetails(summary, text) {
 
 /** Plain code: which numbers and names are in both tries, and which only in one. */
 function drawTwice() {
-  const [a, b] = tA.map((x) => details(x.textContent))
+  const [a, b] = tA.map((x) => details(x.a.blocked ? '' : x.a.value))
   const lb = b.map((x) => x.toLowerCase())
   const la = a.map((x) => x.toLowerCase())
   const same = a.filter((x) => lb.includes(x.toLowerCase()))

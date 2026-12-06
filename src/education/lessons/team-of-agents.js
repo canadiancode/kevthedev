@@ -4,7 +4,8 @@
    Ported from Abliterated/webui (education_more.py team_run/measure/check + static/education-more.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, examples, textInput, button, toggle, slider, details, notice } from '../ui.js'
+import { h, stage, remember, examples, textInput, button, toggle, slider, details, notice, codeView, modelText, aiLabel, blockedNotice, promptBlocked } from '../ui.js'
+import { checkText, clampInput } from '../ai/output-filter.js'
 import { createSession } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelControl, runOrReplay, exampleState, runLine, secs } from './agents-kit.js'
@@ -163,7 +164,7 @@ function checkList(c) {
     c.results.length
       ? h('ul', { class: 'ag-checks' }, c.results.map((r) => h('li', { class: r.ok === true ? 'is-ok' : 'is-no' },
         h('span', { 'aria-hidden': 'true', text: r.ok === true ? '✓' : '✗' }),
-        h('div', {}, h('b', { text: r.item || '(no item)' }), h('span', { text: r.why || '' })))))
+        h('div', {}, mt('b', r.item || '(no item)'), mt('span', r.why || '')))))
       : h('p', { class: 'e-empty', text: "The Checker's reply couldn't be read, so it counts as not passed." }),
     h('div', { class: 'ag-facts' },
       ...Object.entries(c.facts).map(([k, v]) => h('span', {}, `${k.replace(/_/g, ' ')}: `, h('b', { text: String(v) }))),
@@ -176,7 +177,20 @@ function box(who, title, meta, ...inner) {
     ...inner)
 }
 
-const quote = (t) => h('blockquote', { class: 'ag-quote', text: t || '(empty)' })
+// Everything the roles write is model output: text only, through the output filter (live and replay).
+function mt(tag, text, cls) {
+  const el = h(tag, { class: cls })
+  modelText(el, text)
+  return el
+}
+/** A draft, with the AI label. */
+const quote = (t) => h('div', {}, mt('blockquote', t || '(empty)', 'ag-quote'), aiLabel())
+/** Collapsible text that holds model output (raw replies, prompts with earlier drafts in them). */
+function mdetails(label, text) {
+  const v = codeView('')
+  modelText(v.pre, text)
+  return details(label, v.el)
+}
 
 function draw(ev, { mode, meta }) {
   log.querySelector('.ag-working')?.remove()
@@ -196,30 +210,36 @@ function draw(ev, { mode, meta }) {
     log.append(h('p', { class: 'ag-working', text: `${ROLES[ev.who][0]} ${ROLES[ev.who][1]} is working…` }))
   } else if (ev.type === 'plan') {
     log.append(box('planner', "Planner: here's the checklist", secs(ev.ms),
-      h('ol', { class: 'ag-clist' }, ev.checklist.map((c) => h('li', { text: c }))),
+      h('ol', { class: 'ag-clist' }, ev.checklist.map((c) => mt('li', c))),
+      aiLabel(),
       details('What the Planner was given', ev.sent),
-      details('Raw reply', ev.raw || '(empty)')))
+      mdetails('Raw reply', ev.raw || '(empty)')))
   } else if (ev.type === 'solo') {
     state.soloRun = ev
     log.append(box('solo', 'For comparison, one AI alone: one try, no checker', score(ev.check),
       quote(ev.draft),
       h('details', { class: 'e-details' }, h('summary', { text: 'How the Checker grades it' }), checkList(ev.check)),
-      details('What the solo AI was given', ev.sent)))
+      mdetails('What the solo AI was given', ev.sent)))
     log.lastChild.classList.add('is-aside')
   } else if (ev.type === 'draft') {
     log.append(box('writer', `Writer: draft ${ev.round}${ev.round > 1 ? " (fixing the Checker's feedback)" : ''}`, secs(ev.ms),
       quote(ev.draft),
-      details('What the Writer was given', ev.sent),
-      details('Raw reply', ev.raw || '(empty)')))
+      mdetails('What the Writer was given', ev.sent),
+      mdetails('Raw reply', ev.raw || '(empty)')))
   } else if (ev.type === 'check') {
     state.team = ev
     const b = box('checker', `Checker: ${ev.pass ? '✓ approved' : '✗ sent back for changes'}`, `${score(ev)} · ${secs(ev.ms)}`,
       checkList(ev),
-      details('What the Checker was given', ev.sent),
-      details('Raw reply', ev.raw || '(empty)'))
+      mdetails('What the Checker was given', ev.sent),
+      mdetails('Raw reply', ev.raw || '(empty)'))
     b.classList.add(ev.pass ? 'is-pass' : 'is-fail')
     log.append(b)
     if (!ev.pass && !ev.last) log.append(h('p', { class: 'ag-backarrow', text: '↺ The failed items go back to the Writer as feedback' }))
+  } else if (ev.type === 'blocked') {
+    lit(null)
+    log.append(blockedNotice(ev.category))
+    s3.setIdle(false)
+    cmp.replaceChildren(blockedNotice(ev.category))
   } else if (ev.type === 'stopped') {
     lit(null)
     log.append(notice('info', 'Stopped.'))
@@ -242,9 +262,11 @@ function draw(ev, { mode, meta }) {
 
 // Live run ------------------------------------------------------------------------
 async function start() {
-  const task = input.value.replace(/\s+/g, ' ').trim().slice(0, 600)
+  const task = clampInput(input.value.replace(/\s+/g, ' ').trim(), 600)
   if (!task && ctl.live) return input.focus()
   if (state.busy) return
+  const bad = ctl.live ? promptBlocked(task) : null
+  if (bad) return ctl.note(bad)
   state.busy = true
   drawButtons()
   try {
@@ -258,6 +280,10 @@ async function start() {
 }
 
 class Stopped extends Error {}
+/** A reply tripped the output filter: the run stops and the page shows a notice instead. */
+class Blocked extends Error {
+  constructor(category) { super('blocked'); this.category = category }
+}
 
 async function runLive(task) {
   const ctrl = (state.ctrl = new AbortController())
@@ -270,6 +296,8 @@ async function runLive(task) {
     const r = await llm.json([{ role: 'system', content: SYS[role] }, { role: 'user', content: user }], schema, { max_tokens: maxTokens, signal: ctrl.signal })
     if (r.aborted) throw new Stopped()
     calls++
+    const ok = checkText(r.content)
+    if (!ok.ok) throw new Blocked(ok.category)
     return r
   }
   const check = async (checklist, draft) => {
@@ -322,6 +350,7 @@ async function runLive(task) {
     emit('done', { draft, passed: !!c?.pass, rounds: Math.min(rnd, state.rounds), calls, ms: Math.round(performance.now() - t0) })
   } catch (err) {
     if (err instanceof Stopped) return emit('stopped', {})
+    if (err instanceof Blocked) return emit('blocked', { category: err.category })
     throw err
   }
 }

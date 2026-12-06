@@ -1,28 +1,58 @@
-# Cloudflare Pages response headers.
-# The guide pages hand people prompts to paste into an AI that can run commands,
-# so they get a strict policy: only this site's own scripts, no framing, no plugins.
-/instructions/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/).
+# A request gets the headers of EVERY rule whose path matches, in file order, and a header set by two rules
+# is joined with a comma. Two Content-Security-Policy values joined that way are two policies, and the
+# browser enforces both. So each narrower block below first removes the site-wide CSP ("! Content-Security-Policy",
+# which only removes what earlier rules added) and then sets its own: every path ends up with exactly one CSP.
+# Headers set here once (nosniff, HSTS, ...) must not be repeated in a narrower block, or they'd be doubled.
+
+# Site-wide baseline: the home page and anything not matched below.
+#   The two 'sha256-...' sources allow the home page's two inline blocks (index.html <head>): the "Lights On"
+#   intro <script> and its <style>. Hashes are of the BUILT dist/index.html (Vite minifies the <style>), so if
+#   either block or the Vite/CSS minifier changes, recompute them from dist/index.html or the intro breaks.
+#   data: in img-src: src/style.css uses an inline SVG (data:image/svg+xml) as a background.
+#   api.web3forms.com: the contact form (src/contact.js). cloudflareinsights: Cloudflare Web Analytics,
+#   which Cloudflare injects into every page.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-IWZ8Q0L2q3S0dKyvS7XQ+wy1KFN1WaRFVJEEOcCYGAc=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-SYN/yydRFGQ+DuSESqcd7YnOGmyVKEhAplJr9evDc/o=' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), browsing-topics=(), display-capture=(), xr-spatial-tracking=(), accelerometer=(), gyroscope=(), magnetometer=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# The guide pages hand people prompts to paste into an AI that can run commands,
+# so they get a strict policy: only this site's own scripts (no analytics either), no framing, no plugins, no forms.
+/instructions/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # Education lessons run small AI models in the visitor's browser (see src/education/README.md and
-# Abliterated/education/WEBSITE_TECH_STACK.md, section 7). On top of the strict policy above:
-#   'wasm-unsafe-eval'  lets WebAssembly run (ONNX Runtime, wllama/llama.cpp). Not 'unsafe-eval'.
-#   worker-src blob:    the models run in Web Workers.
-#   connect-src         model files download from Hugging Face (huggingface.co redirects to *.hf.co storage).
-#   cloudflareinsights  Cloudflare Web Analytics (cookie-free visit counts), which Cloudflare adds to every page.
-# ONNX Runtime's .wasm (/ort/) and wllama's .wasm (/wllama/) are served from this site.
+# Abliterated/education/WEBSITE_TECH_STACK.md, section 7). On top of the baseline:
+#   'wasm-unsafe-eval'  lets WebAssembly run (ONNX Runtime, wllama/llama.cpp, sql.js). Not 'unsafe-eval'.
+#   worker-src blob:    the models run in Web Workers; wllama starts its inference worker from a blob.
+#   connect-src         model files: huggingface.co answers with a redirect to Hugging Face's storage CDN.
+#                       Seen Dec 2026: us.aws.cdn.hf.co (path xet-bridge-us). HF has moved this host several times
+#                       (cdn-lfs*.hf.co, cas-bridge.xethub.hf.co, us.aws/us.gcp.cdn.hf.co) and runs regional ones
+#                       (*.xethub-eu.hf.co), so *.hf.co (HF's own domain, any depth) instead of one exact host.
+#   cloudflareinsights  Cloudflare Web Analytics.
+#   Trusted Types       innerHTML-style sinks only accept values from the 'edu-html' or 'default' policy
+#                       (src/education/trusted-types.js).
+#   COOP + COEP         cross-origin isolation. require-corp works because every cross-origin load here is
+#                       CORS (Hugging Face sends Access-Control-Allow-Origin, the analytics <script> has
+#                       crossorigin) or sends Cross-Origin-Resource-Policy: cross-origin (Google Fonts, analytics).
 /education/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default edu-html
+  Cross-Origin-Embedder-Policy: require-corp
 
-# Lesson workers (wllama, Transformers.js, sql.js) get their policy from their own script's
-# response, not from the page, so give the worker scripts the same limits: this site plus
-# Hugging Face for model files, and WebAssembly allowed. worker-src blob: because wllama starts its own
-# inference worker (from a blob) inside the chat-model worker. A CSP on ordinary scripts, styles and images is ignored, so this only affects the workers.
+# Lesson workers (wllama, Transformers.js, sql.js) get their CSP from their own script's response, not from
+# the page, so the worker scripts get the same limits: this site plus Hugging Face, WebAssembly allowed.
+# A CSP on ordinary scripts and styles is ignored, so this only affects the workers.
+# COEP is required here too: a page with COEP require-corp refuses to start a dedicated worker whose script
+# response has no COEP. The site's own .wasm (/wllama/, /ort/, sql.js in /assets/) get CORP same-origin above.
 /assets/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.hf.co; object-src 'none'; base-uri 'none'
+  Cross-Origin-Embedder-Policy: require-corp

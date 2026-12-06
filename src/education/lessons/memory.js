@@ -4,7 +4,8 @@
    Ported from Abliterated/webui (education_more.py memory_chat/ntok + static/education-more.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, button, slider, textInput, chatBubble, notice, sleep } from '../ui.js'
+import { h, stage, remember, button, slider, textInput, chatBubble, notice, sleep, modelText, aiLabel, promptBlocked } from '../ui.js'
+import { checkText, clampInput } from '../ai/output-filter.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelControl, runLine, secs, estTokens, tokenBatcher } from './agents-kit.js'
@@ -149,7 +150,8 @@ function drawButtons() {
 function buildSent(hist, { mode, window, facts }) {
   let system = SYS
   if (mode === 'facts' && facts.length) system += `\n\nSAVED MEMORY (facts from earlier chats):\n${facts.map((f) => `- ${f}`).join('\n')}`
-  const rows = hist.map((m) => ({ role: m.role, content: m.content, tokens: estTokens(m.content), kept: true }))
+  // A reply hidden by the output filter is left out of what gets sent back to the model.
+  const rows = hist.filter((m) => !m.blocked).map((m) => ({ role: m.role, content: m.content, tokens: estTokens(m.content), kept: true }))
   if (mode === 'none') rows.slice(0, -1).forEach((r) => (r.kept = false))
   else if (mode === 'window') {
     // keep the newest messages that fit in the window; the latest one always goes
@@ -190,7 +192,7 @@ function drawSent() {
   sentBox.replaceChildren(
     h('div', { class: 'ag-sentlist' }, d.sent.map((m) => h('div', { class: `ag-sm is-${m.role}${m.kept ? '' : ' is-gone'}` },
       h('div', { class: 'ag-sm-h' }, h('b', { text: names[m.role] }), h('span', { text: `about ${m.tokens} tokens` }), m.kept ? null : h('span', { class: 'ag-forgot', text: 'not sent: forgotten' })),
-      h('div', { class: 'ag-sm-t', text: m.content.length > 260 ? `${m.content.slice(0, 260)}…` : m.content })))),
+      sentText(m)))),
     h('div', { class: 'ag-membar' },
       h('span', {}, 'Sent this turn: ', h('b', { text: `about ${kept.reduce((n, m) => n + m.tokens, 0)} tokens` })),
       d.mode === 'window' ? h('span', { class: 'ag-dim', text: `(memory size ${d.window} tokens, plus the instructions)` }) : null),
@@ -198,11 +200,21 @@ function drawSent() {
   s2.meta.textContent = `${kept.length} of ${d.sent.length} messages sent${d.ms ? ` · ${secs(d.ms)}` : ''}`
 }
 
+/** One message in the "what was sent" panel. The model's own replies go through the output filter. */
+function sentText(m) {
+  const el = h('div', { class: 'ag-sm-t' })
+  const t = m.content.length > 260 ? `${m.content.slice(0, 260)}…` : m.content
+  if (m.role === 'assistant') modelText(el, t)
+  else el.textContent = t
+  return el
+}
+
 function drawNotebook(facts = state.facts, { readOnly = false } = {}) {
   s3.meta.textContent = `${facts.length} fact${facts.length === 1 ? '' : 's'}`
   if (!facts.length) return notebook.replaceChildren(h('p', { class: 'e-empty', text: 'Nothing saved yet.' }))
   notebook.replaceChildren(
-    h('ul', { class: 'ag-notebook' }, facts.map((f, i) => h('li', {}, h('span', { text: f }), readOnly ? null : h('button', {
+    // The facts were written by the model: text only, through the output filter, with the AI label.
+    h('ul', { class: 'ag-notebook' }, facts.map((f, i) => h('li', {}, notebookText(f), readOnly ? null : h('button', {
       type: 'button',
       title: 'Delete this fact',
       'aria-label': `Delete: ${f}`,
@@ -212,8 +224,15 @@ function drawNotebook(facts = state.facts, { readOnly = false } = {}) {
         drawNotebook()
       },
     }, '×')))),
+    aiLabel(),
     readOnly ? null : button('Forget everything', { variant: 'ghost', small: true, onClick: () => { state.facts = []; saveFacts(); drawNotebook() } }),
   )
+}
+
+function notebookText(f) {
+  const el = h('span')
+  modelText(el, f)
+  return el
 }
 
 function saveFacts() {
@@ -259,17 +278,19 @@ function draw(ev, { mode, meta }) {
     }
   } else if (ev.type === 'reply') {
     state.pending = null
-    state.msgs.push({ role: 'assistant', content: ev.text })
+    state.msgs.push({ role: 'assistant', content: ev.text, blocked: !checkText(ev.text).ok })
     if (state.last) state.last.ms = ev.ms
     drawChat()
     drawSent()
   } else if (ev.type === 'facts') {
+    // Facts that trip the output filter are never saved or shown.
+    const fresh = ev.new_facts.filter((f) => checkText(f).ok)
     if (mode === 'live') {
-      state.facts.push(...ev.new_facts)
+      state.facts.push(...fresh)
       saveFacts()
       drawNotebook()
-    } else drawNotebook(ev.all, { readOnly: true })
-    if (ev.new_facts.length) chatBox.append(h('p', { class: 'ag-saved', text: `Saved to the notebook: ${ev.new_facts.join(' ')}` }))
+    } else drawNotebook((ev.all || []).filter((f) => checkText(f).ok), { readOnly: true })
+    if (fresh.length) chatBox.append(h('p', { class: 'ag-saved', text: `Saved to the notebook: ${fresh.join(' ')}` }))
   }
 }
 
@@ -279,7 +300,7 @@ async function turn(emit, text) {
   const hist = [...state.msgs]
   const sent = buildSent(hist, { mode: state.mode, window: state.window, facts: state.facts })
   emit('sent', { sent, mode: state.mode, window: state.window })
-  const tok = tokenBatcher(emit, 'token')
+  const tok = tokenBatcher(emit, 'token', 150, { controller: state.ctrl })
   const r = await llm.chat(sent.filter((m) => m.kept).map(({ role, content }) => ({ role, content })), {
     max_tokens: 200,
     temperature: 0.7,
@@ -288,7 +309,7 @@ async function turn(emit, text) {
   })
   tok.flush()
   emit('reply', { text: r.answer.trim() || '(the model returned an empty reply; try sending again)', ms: Math.round(r.ms || 0) })
-  if (r.aborted) return false
+  if (r.aborted || tok.blocked || !checkText(r.answer).ok) return false
   if (state.mode === 'facts') {
     const f = await llm.json([{ role: 'system', content: FACTS_SYS }, {
       role: 'user',
@@ -302,12 +323,14 @@ async function turn(emit, text) {
 }
 
 async function send() {
-  const text = msgIn.value.replace(/\s+/g, ' ').trim().slice(0, 2000)
+  const text = clampInput(msgIn.value.replace(/\s+/g, ' ').trim())
   if (!text || state.busy) return
   if (!ctl.live) {
     ctl.note(notice('info', 'Load the model above to chat. Without it, you can play the recorded demos below the chat.'))
     return
   }
+  const bad = promptBlocked(text)
+  if (bad) return ctl.note(bad)
   ctl.note(null)
   msgIn.value = ''
   state.busy = true

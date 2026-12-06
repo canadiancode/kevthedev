@@ -2,6 +2,7 @@
    Live runs, recorded runs and the "run your own text" rules work the same way in all four. */
 
 import { h, notice, esc } from '../ui.js'
+import { checkPartial } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { detect } from '../ai/capabilities.js'
 import { replayMissing } from '../ai/replay.js'
@@ -105,23 +106,36 @@ export async function runOrReplay({ ctl, session, badge, example, runLive, repla
 
 /**
  * Streamed text, sent on as one event every ~150 ms instead of one per token (smaller recordings, same text).
- * @returns {{onToken:(delta:string)=>void, flush:()=>void}}
+ * The text so far runs through the output filter: once it trips, nothing more is emitted and
+ * `controller` (whose signal went to llm.chat) is aborted so the model stops writing.
+ * @returns {{onToken:(delta:string)=>void, flush:()=>void, blocked:string|null}}
  */
-export function tokenBatcher(emit, type, ms = 150) {
+export function tokenBatcher(emit, type, ms = 150, { controller = null } = {}) {
   let buf = ''
   let last = 0
-  const flush = () => {
-    if (buf) emit(type, { text: buf })
-    buf = ''
-    last = performance.now()
-  }
-  return {
+  let soFar = ''
+  const b = {
+    blocked: null,
     onToken(d) {
+      if (b.blocked) return
+      soFar += d
+      const r = checkPartial(soFar)
+      if (!r.ok) {
+        b.blocked = r.category
+        buf = ''
+        try { controller?.abort() } catch { /* already stopped */ }
+        return
+      }
       buf += d
-      if (performance.now() - last >= ms) flush()
+      if (performance.now() - last >= ms) b.flush()
     },
-    flush,
+    flush() {
+      if (buf && !b.blocked) emit(type, { text: buf })
+      buf = ''
+      last = performance.now()
+    },
   }
+  return b
 }
 
 /** "Recorded run · Qwen2.5 0.5B · in the browser · 5 Dec 2026" */

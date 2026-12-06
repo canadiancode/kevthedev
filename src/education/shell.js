@@ -5,6 +5,7 @@
    const { main } = mountLesson({ slug: 'tokens', idea: 'AI reads <b>tokens</b>...' })
    main.append(...) */
 
+import './trusted-types.js' // first: registers the Trusted Types policies before anything touches the DOM
 import { downloadsBar } from './ai/downloads.js'
 import '../guide/guide.css'
 import './lesson.css'

@@ -2,7 +2,8 @@
    Ported from Abliterated/webui (education_more2.py prompt_run() + static/education-more2.js, PROMPT_SETS). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, button, notice, esc } from '../ui.js'
+import { h, stage, remember, button, notice, esc, aiText, promptBlocked } from '../ui.js'
+import { checkPartial, clampInput, MAX_INPUT_CHARS } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
@@ -57,7 +58,7 @@ const stopBtn = button('Stop', { variant: 'ghost', onClick: () => { st.stop = tr
 stopBtn.hidden = true
 const grid = h('div', { class: 'bp-grid' })
 const cols = STYLE.map((label, i) => {
-  const ta = h('textarea', { class: 'e-input bp-in', rows: 6, spellcheck: 'false', 'aria-label': `Prompt ${i + 1}` })
+  const ta = h('textarea', { class: 'e-input bp-in', rows: 6, spellcheck: 'false', maxlength: MAX_INPUT_CHARS, 'aria-label': `Prompt ${i + 1}` })
   ta.addEventListener('input', () => { st.prompts[i] = ta.value })
   const out = h('div', { class: 'bp-out' })
   const metaEl = h('p', { class: 'bp-meta' })
@@ -134,13 +135,14 @@ function render(ev, { mode, meta }) {
     drawPrompts()
   } else if (ev.type === 'start') {
     answers[ev.i] = ''
+    cols[ev.i].ai = null
     cols[ev.i].out.replaceChildren(h('p', { class: 'e-empty', text: 'Writing…' }))
     cols[ev.i].metaEl.textContent = ''
   } else if (ev.type === 'token') {
     answers[ev.i] += ev.text
-    cols[ev.i].out.replaceChildren(h('div', { class: 'bp-answer', text: answers[ev.i] }))
+    answerBox(ev.i).set(answers[ev.i], { partial: true })
   } else if (ev.type === 'result') {
-    cols[ev.i].out.replaceChildren(h('div', { class: 'bp-answer', text: ev.answer.trim() || '(no answer)' }))
+    answerBox(ev.i).set(ev.answer.trim() || '(no answer)')
     cols[ev.i].metaEl.textContent = [
       `${ev.words} words`,
       ev.ms != null ? `${(ev.ms / 1000).toFixed(1)} s` : '',
@@ -151,12 +153,29 @@ function render(ev, { mode, meta }) {
   }
 }
 
+/** The column's answer: model text, filtered and labelled (ui.js aiText). */
+function answerBox(i) {
+  const c = cols[i]
+  if (!c.ai) {
+    c.ai = aiText('', { class: 'bp-answer' })
+    c.out.replaceChildren(c.ai.el)
+  }
+  return c.ai
+}
+
 // ------------------------------------------------------------------- live
 
 let ctrl = null
 
 async function runAll() {
   if (st.busy || st.mode !== 'live') return
+  st.prompts = st.prompts.map((p) => clampInput(p))
+  // Check the visitor's prompts first: a prompt that trips the filter isn't sent.
+  const bad = st.prompts.map((p) => promptBlocked(p))
+  if (bad.some(Boolean)) {
+    bad.forEach((n, i) => cols[i].out.replaceChildren(...(n ? [n] : [])))
+    return
+  }
   st.busy = true
   st.stop = false
   update()
@@ -171,11 +190,17 @@ async function runAll() {
       ctrl = new AbortController()
       let buf = ''
       let last = 0
+      let soFar = ''
+      let blocked = false
       const r = await llm.chat([{ role: 'user', content: st.prompts[i] }], {
         max_tokens: MAX_TOKENS,
         temperature: 0.3,
         signal: ctrl.signal,
         onToken: (d) => {
+          if (blocked) return
+          soFar += d
+          // Stop this answer once it trips the output filter (the column shows the notice).
+          if (!checkPartial(soFar).ok) { blocked = true; emit('token', { i, text: buf + d }); buf = ''; ctrl.abort(); return }
           buf += d
           if (performance.now() - last > 120) { emit('token', { i, text: buf }); buf = ''; last = performance.now() }
         },

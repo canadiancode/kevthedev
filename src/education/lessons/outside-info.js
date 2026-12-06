@@ -2,7 +2,8 @@
    the live-or-recorded runner, message cards, a safe calculator and a result table. */
 
 import './outside-info.css'
-import { h, button, textInput, examples as exampleChips, notice } from '../ui.js'
+import { h, button, textInput, examples as exampleChips, notice, modelText, promptBlocked } from '../ui.js'
+import { checkPartial, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
@@ -56,6 +57,10 @@ export function createRunner({ slug, badge, render, reset, runLive, examples, pl
 
   async function ask(question, key = null) {
     if (!question || state.busy) return
+    question = clampInput(question)
+    // Output filter on the way in: a harmful prompt isn't sent to the model.
+    const bad = promptBlocked(question)
+    if (bad) { status.replaceChildren(bad); return }
     if (!key) key = examples.find((x) => x.label.toLowerCase() === question.toLowerCase())?.key || null
     state.busy = true
     go.disabled = true
@@ -110,6 +115,37 @@ export function raw(text, { err = false } = {}) {
   return pre
 }
 
+/**
+ * Model-written (or model-influenced) raw text, run through the output filter first.
+ * partial: still streaming. Returns the <pre>; check pre.classList.contains('is-blocked').
+ */
+export function modelRaw(text, { err = false, partial = false } = {}) {
+  const pre = h('pre', { class: `oi-raw${err ? ' is-err' : ''}` })
+  modelText(pre, typeof text === 'string' ? text : JSON.stringify(text, null, 2), { partial })
+  return pre
+}
+
+/**
+ * For a live llm.chat/llm.json call: pass `signal` to the call and `push(delta)` from onToken.
+ * Once the text so far trips the output filter, the call is aborted and `blocked` holds the category.
+ */
+export function liveGuard() {
+  const ctrl = new AbortController()
+  let soFar = ''
+  const g = {
+    signal: ctrl.signal,
+    blocked: null,
+    push(d) {
+      if (g.blocked) return false
+      soFar += d
+      const r = checkPartial(soFar)
+      if (!r.ok) { g.blocked = r.category; ctrl.abort() }
+      return !g.blocked
+    },
+  }
+  return g
+}
+
 /** Collapsible raw block. */
 export function rawDetails(summary, text) {
   return h('details', { class: 'e-details' }, h('summary', { text: summary }), raw(text))
@@ -131,6 +167,7 @@ export function table(cols, rows) {
    (a tiny parser, never eval). Commas and $ are ignored, like the original. */
 export function safeCalc(expr) {
   const s = String(expr ?? '').replace(/[,$]/g, '')
+  if (s.length > 200) throw new Error('the expression is too long (200 characters at most)')
   let i = 0
   const ws = () => { while (s[i] === ' ' || s[i] === '\t') i++ }
   const fail = () => { throw new Error('only numbers and + - * / % ** ( ) are allowed') }

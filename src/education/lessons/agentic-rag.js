@@ -4,7 +4,8 @@
    enforced with a JSON schema. Plain RAG's single search with the raw question is shown next to it. */
 
 import { mountLesson } from '../shell.js'
-import { h, esc, stage, notice, slider, remember, button } from '../ui.js'
+import { h, esc, stage, notice, slider, remember, button, blockedNotice, promptBlocked } from '../ui.js'
+import { checkText, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import * as llm from '../ai/llm.js'
 import * as embed from '../ai/embed.js'
@@ -124,6 +125,9 @@ function setBusy(on) {
 
 async function go(q, slug) {
   if (!q || state.busy) return
+  q = clampInput(q)
+  const bad = promptBlocked(q)
+  if (bad) { askNote.replaceChildren(bad); return }
   session.stop()
   if (state.modelReady && state.embedReady && state.doc) return runLive(q, slug)
   if (!slug) {
@@ -181,6 +185,12 @@ async function runLive(question, slug) {
       emit('think', { step })
       const r = await llm.json(msgs, AGENT_SCHEMA, { max_tokens: STEP_MAX_TOKENS, temperature: 0.2, signal })
       if (r.aborted) throw stopped()
+      // Output filter: a step that trips it is hidden (in render) and ends the run.
+      const bad = checkText(r.content)
+      if (!bad.ok) {
+        emit('blocked', { step, category: bad.category })
+        break
+      }
       let d = r.data && typeof r.data === 'object' ? { ...r.data } : { thought: "(reply wasn't valid JSON, so it's treated as the answer)", action: 'answer', answer: r.content }
       if (force || !['search', 'answer'].includes(d.action) || (d.action === 'search' && !String(d.query || '').trim())) {
         if (d.action !== 'answer') d = { ...d, action: 'answer', answer: d.answer || d.thought || '' }
@@ -229,7 +239,7 @@ function render(ev, { mode, meta }) {
       if (R.question) ask.input.value = R.question
       if (meta.input?.k) { kS.set(meta.input.k); state.st.k = meta.input.k }
       if (meta.input?.max_searches) { maxS.set(meta.input.max_searches); state.st.max_searches = meta.input.max_searches }
-      askNote.replaceChildren(notice('info', `Recorded run: <b>${esc(meta.modelLabel)}</b> ${esc(meta.device || '')}${meta.recordedAt ? `, ${esc(meta.recordedAt.slice(0, 10))}` : ''}. It shows what that model really wrote. Load the models above to ask your own question.`))
+      askNote.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run: ', h('b', { text: String(meta.modelLabel || '') }), ` ${meta.device || ''}${meta.recordedAt ? `, ${String(meta.recordedAt).slice(0, 10)}` : ''}. It shows what that model really wrote. Load the models above to ask your own question.`))
     }
     baseStage.setIdle(false)
     loopStage.setIdle(false)
@@ -247,15 +257,25 @@ function render(ev, { mode, meta }) {
     const srch = d.action === 'search'
     const s = R.steps[ev.step]
     if (!s) return
+    const check = checkText([d.thought, d.query, d.answer, ev.raw].filter(Boolean).join('\n'))
+    if (!check.ok) {
+      s.st.replaceChildren(chip('bad', 'HIDDEN'))
+      s.body.replaceChildren(blockedNotice(check.category))
+      return
+    }
     s.st.replaceChildren(chip(srch ? 'now' : 'ok', srch ? 'SEARCH' : 'ANSWER'))
     s.body.replaceChildren(
       h('div', { class: 'd-who' }, 'Thought ', h('span', { text: `· ${secs(ev.seconds)} · ${ev.prompt_tokens ?? '?'} tokens in` })),
-      h('p', { text: d.thought || '' }),
+      h('p', { text: String(d.thought || '') }),
       srch ? h('div', { class: 'd-who', text: 'Search it wrote' }) : '',
       srch ? h('p', { class: 'd-query', text: `"${d.query}"` }) : '',
       ev.forced && !srch ? h('p', { class: 'd-muted', text: 'Out of searches (or room), so it was told to answer now.' }) : '',
       raw('Raw reply (JSON)', ev.raw))
     pipe.set(srch ? 'search' : 'answer', ['q', 'think'])
+  } else if (ev.type === 'blocked') {
+    const s = R.steps[ev.step]
+    if (s) { s.st.replaceChildren(chip('bad', 'HIDDEN')); s.body.replaceChildren(blockedNotice(ev.category)) }
+    loopStage.meta.textContent = 'Stopped: the reply was hidden by the output filter.'
   } else if (ev.type === 'search') {
     ev.results.forEach((r) => (R.seen[r.id] = r))
     R.found = [...new Set([...R.found, ...ev.results.map((r) => r.id)])]

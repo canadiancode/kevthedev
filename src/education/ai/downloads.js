@@ -7,6 +7,7 @@
    footer.append(downloadsBar()) */
 
 import './downloads.css'
+import { VERIFIED_DIR } from './sha256.js'
 
 const isOurs = (name) => name.startsWith('webllm') || name === 'transformers-cache'
 
@@ -45,9 +46,13 @@ const fmt = (mb) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.max(1
 
 /** Delete every model file this site downloaded. Open lessons need a reload afterwards. */
 export async function deleteAllDownloads() {
-  try {
-    await (await navigator.storage.getDirectory()).removeEntry('cache', { recursive: true })
-  } catch {}
+  // 'cache': the chat models (wllama). VERIFIED_DIR: the "this file matched its SHA-256" markers.
+  const root = await navigator.storage.getDirectory().catch(() => null)
+  for (const dir of ['cache', VERIFIED_DIR]) {
+    try {
+      await root?.removeEntry(dir, { recursive: true })
+    } catch {}
+  }
   const names = await caches.keys().catch(() => [])
   await Promise.all(names.filter(isOurs).map((n) => caches.delete(n)))
   if (indexedDB.databases) {

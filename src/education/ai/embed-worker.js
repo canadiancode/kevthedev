@@ -1,9 +1,17 @@
 /* Transformers.js embedder in a Web Worker. Imported dynamically on the first 'load' message.
-   Runs on WASM with one thread (no cross-origin isolation on this site), with ONNX Runtime's
-   .wasm served from /ort/ (the CSP blocks the default CDN).
+   Runs on WASM with one thread, with ONNX Runtime's .wasm served from /ort/ (never the jsDelivr CDN
+   Transformers.js defaults to; the CSP blocks it anyway).
+
+   Every file from Hugging Face (config, tokenizer, ONNX model) is checked against its SHA-256 in
+   models.config.js before it's used, both when it downloads and when it comes from the browser cache
+   (pinTransformersDownloads in sha256.js). A download that doesn't match fails the load; a cached copy
+   that doesn't match is deleted and downloaded again (and that copy is checked too).
 
    Messages in:  { id, type: 'load', repo, dtype } | { id, type: 'embed', texts, pooling }
    Messages out: { id, type: 'progress'|'done'|'error', ... } */
+
+import { pinTransformersDownloads } from './sha256.js'
+import { PINNED_HF_FILES } from './models.config.js'
 
 let T = null
 let extractor = null
@@ -12,6 +20,8 @@ async function lib() {
   if (T) return T
   T = await import('@huggingface/transformers')
   T.env.allowLocalModels = false // never look for models on this site
+  T.env.useWasmCache = false // ONNX Runtime's .wasm loads straight from /ort/, not via Cache Storage
+  pinTransformersDownloads(T, PINNED_HF_FILES)
   // Only the .wasm comes from /ort/; the JS glue is bundled with ONNX Runtime's wasm build
   // (see the alias in vite.config.js), so nothing is imported from a URL at run time.
   T.env.backends.onnx.wasm.wasmPaths = { wasm: new URL('/ort/ort-wasm-simd-threaded.wasm', self.location.origin).href }
@@ -49,6 +59,6 @@ self.onmessage = async ({ data: msg }) => {
       post({ id, type: 'done', result: { vectors: out.tolist(), ms: Math.round(performance.now() - t0) } })
     } else throw new Error(`Unknown message ${type}`)
   } catch (err) {
-    post({ id, type: 'error', error: { name: err?.name || 'Error', message: String(err?.message || err) } })
+    post({ id, type: 'error', error: { name: err?.name || 'Error', message: String(err?.message || err), kind: err?.kind || null } })
   }
 }

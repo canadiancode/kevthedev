@@ -14,7 +14,26 @@
 
    Ported from Abliterated/education/mcp/mini_mcp.py and its three example servers. */
 
+import { validationMessage } from '../ai/validate-args.js'
+
 export const PROTOCOL_VERSION = '2025-06-18'
+
+/** Forgive small slips before checking: "standard" for "Standard", {"name": "storage_4tb"} for "storage_4tb". */
+function tidyArgs(args, schema) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) return args
+  const out = { ...args }
+  const fix = (v, s) => {
+    if (s?.enum && typeof v === 'object' && v && !Array.isArray(v)) v = v.name ?? v.upgrade ?? v.id ?? v // small models sometimes wrap the value
+    if (s?.enum && typeof v === 'string') return s.enum.find((e) => String(e).toLowerCase() === v.trim().toLowerCase()) ?? v
+    return v
+  }
+  for (const [k, s] of Object.entries(schema.properties || {})) {
+    if (!(k in out)) continue
+    if (s.type === 'array' && s.items) out[k] = (Array.isArray(out[k]) ? out[k] : [out[k]]).map((v) => fix(v, s.items))
+    else out[k] = fix(out[k], s)
+  }
+  return out
+}
 
 export class Server {
   constructor(name, version, instructions = '') {
@@ -42,7 +61,11 @@ export class Server {
       const t = this.tools.get(params.name)
       if (!t) throw Object.assign(new Error(`Unknown tool: ${params.name}`), { code: -32601 })
       try {
-        const text = await t.fn(params.arguments || {})
+        // Check the arguments against the tool's JSON Schema first: a readable error, never "[object Object]".
+        const args = tidyArgs(params.arguments ?? {}, t.spec.inputSchema)
+        const invalid = validationMessage(args, t.spec.inputSchema)
+        if (invalid) throw new Error(invalid)
+        const text = await t.fn(args)
         return { content: [{ type: 'text', text: String(text) }], isError: false }
       } catch (e) {
         // A tool failing is a normal result the model can read, not a protocol error.
@@ -136,9 +159,7 @@ export function storeServer() {
       const c = cfg(configuration)
       let total = BASE[c]
       const lines = [`${title(c)} base price: ${usd(BASE[c])}`]
-      for (const raw of Array.isArray(upgrades) ? upgrades : [upgrades]) {
-        // Small models sometimes send {"name": "storage_4tb"} instead of the plain string.
-        const u = typeof raw === 'string' ? raw : String(raw?.name ?? raw?.upgrade ?? raw?.id ?? JSON.stringify(raw))
+      for (const u of upgrades) { // already checked against the schema: plain strings from the enum
         const cost = UPGRADES[`${c}|${u}`]
         if (cost == null) {
           const ok = Object.keys(UPGRADES).filter((k) => k.startsWith(`${c}|`)).map((k) => k.split('|')[1])

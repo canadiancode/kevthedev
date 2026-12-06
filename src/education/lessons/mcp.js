@@ -7,8 +7,9 @@
    the servers as real programs over stdio; a web page can't, so here they're JavaScript objects. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, chatBubble, button, slider } from '../ui.js'
-import { createRunner, flow, raw, rawDetails, pretty, secs, safeCalc } from './outside-info.js'
+import { h, stage, remember, notice, chatBubble, button, slider, modelText, blockedNotice } from '../ui.js'
+import { createRunner, flow, raw, modelRaw, liveGuard, rawDetails, pretty, secs, safeCalc } from './outside-info.js'
+import { checkText } from '../ai/output-filter.js'
 import { PROTOCOL_VERSION, docsServer, storeServer, utilsServer } from './mcp-server.js'
 import serverSource from './mcp-server.js?raw'
 import * as llm from '../ai/llm.js'
@@ -113,7 +114,7 @@ function rpcRow(ev) {
       h('span', { class: 'oi-dir', text: out ? `host → ${ev.server}` : `${ev.server} → host` }),
       ...what,
       ev.ms != null ? h('span', { class: 'oi-wire-ms', text: `${ev.ms} ms` }) : null),
-    raw(JSON.stringify(m, null, 2)))
+    modelRaw(JSON.stringify(m, null, 2))) // tool calls and results carry model-written text: filtered
 }
 
 function toolsTable(servers) {
@@ -274,11 +275,19 @@ function render(ev) {
     cur.steps.set(ev.step, { f, tag, out, text: '' })
   } else if (ev.type === 'token') {
     const s = cur.steps.get(ev.step)
-    if (s) { s.text += ev.text; s.out.textContent = s.text }
+    if (s && !s.blocked) { s.text += ev.text; if (!modelText(s.out, s.text, { partial: true }).ok) s.blocked = true }
+  } else if (ev.type === 'blocked') {
+    const s = cur.steps.get(ev.step)
+    s?.f.el.classList.remove('is-wait')
+    s?.f.body.replaceChildren(blockedNotice(ev.category))
+    userView.replaceChildren(blockedNotice(ev.category))
+    s6.setIdle(false)
   } else if (ev.type === 'step') {
     const s = cur.steps.get(ev.step)
     if (!s) return
     const d = ev.decision
+    const check = checkText(ev.raw)
+    if (!check.ok) { s.f.el.classList.remove('is-wait'); s.f.body.replaceChildren(blockedNotice(check.category)); return }
     const call = d.action === 'call'
     s.f.el.classList.remove('is-wait')
     s.tag.className = `oi-tag ${call ? 'is-now' : 'is-ok'}`
@@ -286,13 +295,13 @@ function render(ev) {
     s.f.body.replaceChildren(
       h('p', { class: 'oi-meta' }, s.tag, ` ${secs(ev.ms)} · read ${ev.prompt_tokens ?? '?'} new tokens`),
       h('p', { class: 'oi-sub', text: 'Thought' }),
-      h('p', { text: d.thought || '' }),
+      h('p', { text: String(d.thought || '') }),
       ...(call ? [h('p', { class: 'oi-sub', text: 'Tool it picked' }), h('div', {}, h('span', { class: 'oi-query', text: `${d.tool || ''}(${JSON.stringify(d.arguments || {})})` }))] : []),
       rawDetails('Raw reply (JSON)', ev.raw))
   } else if (ev.type === 'call') {
     cur.used.push(ev.tool)
     const s = cur.steps.get(ev.step)
-    s?.f.body.append(h('p', { class: 'oi-sub', text: ev.missing ? 'No such tool: the host tells the model' : 'Result handed back to the model' }), raw(ev.text, { err: ev.is_error || ev.missing }))
+    s?.f.body.append(h('p', { class: 'oi-sub', text: ev.missing ? 'No such tool: the host tells the model' : 'Result handed back to the model' }), modelRaw(ev.text, { err: ev.is_error || ev.missing }))
   } else if (ev.type === 'done') {
     cur.step = null
     s4.meta.textContent = `${ev.calls} tool call${ev.calls === 1 ? '' : 's'} · ${ev.steps} model call${ev.steps === 1 ? '' : 's'} · ${secs(ev.ms)}`
@@ -340,7 +349,13 @@ async function runLive(question, emit) {
     if (force) msgs.push({ role: 'user', content: "You've used all your tool calls. Answer now." })
     emit('think', { step })
     const t = performance.now()
-    const r = await llm.json(msgs, schema, { max_tokens: 300, onToken: (d) => emit('token', { step, text: d }) })
+    const guard = liveGuard() // output filter: stops the model if its text so far trips it
+    const r = await llm.json(msgs, schema, { max_tokens: 300, signal: guard.signal, onToken: (d) => { if (guard.push(d)) emit('token', { step, text: d }) } })
+    const bad = guard.blocked || (checkText(r.content).ok ? null : checkText(r.content).category)
+    if (bad) {
+      emit('blocked', { step, category: bad })
+      return
+    }
     let d = r.data
     if (!d || typeof d !== 'object') d = { thought: "(reply wasn't valid JSON, so it's treated as the answer)", action: 'answer', answer: r.content }
     if (force || d.action !== 'call') d = { ...d, action: 'answer', answer: d.answer || d.thought || '' }

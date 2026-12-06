@@ -4,7 +4,8 @@
    Ported from Abliterated/webui (education_more2.py thinking_run() / think_stream() + static/education-more2.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, examples, textInput, button, notice, esc } from '../ui.js'
+import { h, stage, remember, examples, textInput, button, notice, esc, aiLabel, blockedNotice, promptBlocked } from '../ui.js'
+import { checkText, checkPartial, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import { detect } from '../ai/capabilities.js'
@@ -140,6 +141,7 @@ function render(ev, { mode, meta }) {
   } else if (ev.type === 'start') {
     const c = cols[ev.tag]
     c.raw = ''
+    c.blocked = null
     c.think.hidden = true
     c.thinkText.textContent = ''
     c.answer.replaceChildren(h('p', { class: 'e-empty', text: ev.tag === 'on' ? 'Thinking…' : 'Writing…' }))
@@ -147,6 +149,10 @@ function render(ev, { mode, meta }) {
   } else if (ev.type === 'delta') {
     const c = cols[ev.tag]
     c.raw += ev.text
+    if (c.blocked) return
+    // Thinking and answer are both model text: hide everything once either trips the output filter.
+    const chk = checkPartial(c.raw)
+    if (!chk.ok) return hideCol(c, chk.category)
     const { thinking, answer } = llm.splitThinking(c.raw)
     if (ev.tag === 'on' && (thinking || c.raw.includes('<think>'))) {
       c.think.hidden = false
@@ -155,24 +161,34 @@ function render(ev, { mode, meta }) {
       c.thinkText.textContent = thinking
       c.thinkText.scrollTop = c.thinkText.scrollHeight
     }
-    if (answer) c.answer.replaceChildren(h('div', { class: 'th-bubble', text: answer }))
+    if (answer) c.answer.replaceChildren(h('div', { class: 'th-bubble', text: answer }), aiLabel())
   } else if (ev.type === 'result') {
     const c = cols[ev.tag]
+    const chk = checkText(`${ev.thinking || ''}\n${ev.answer || ''}`)
+    if (c.blocked || !chk.ok) return hideCol(c, c.blocked || chk.category)
     if (ev.thinking) {
       c.think.hidden = false
       c.think.open = false
       c.think.firstChild.textContent = `Its thinking (${words(ev.thinking).toLocaleString()} words)`
       c.thinkText.textContent = ev.thinking
     }
-    c.answer.replaceChildren(ev.answer.trim()
-      ? h('div', { class: 'th-bubble', text: ev.answer.trim() })
-      : notice('warn', ev.cut ? `It used up its ${THINK_TOKENS.toLocaleString()}-token budget while still thinking, so it never answered. Small models often go round in circles.` : 'No answer.'))
+    c.answer.replaceChildren(...ev.answer.trim()
+      ? [h('div', { class: 'th-bubble', text: ev.answer.trim() }), aiLabel()]
+      : [notice('warn', ev.cut ? `It used up its ${THINK_TOKENS.toLocaleString()}-token budget while still thinking, so it never answered. Small models often go round in circles.` : 'No answer.')])
     c.meta.replaceChildren(
       h('b', { text: ev.ms != null ? `${(ev.ms / 1000).toFixed(1)} s` : '' }),
       ` · ${ev.tokens ?? '?'} tokens written`)
   } else if (ev.type === 'error') {
     cols[ev.tag || 'off'].answer.replaceChildren(notice('error', esc(ev.text)))
   }
+}
+
+/** A column whose text tripped the output filter: no thinking, just the notice. */
+function hideCol(c, category) {
+  c.blocked = category
+  c.think.hidden = true
+  c.thinkText.textContent = ''
+  c.answer.replaceChildren(blockedNotice(category))
 }
 
 // ------------------------------------------------------------------- live
@@ -184,12 +200,18 @@ async function runOne(emit, tag, thinking) {
   ctrl = new AbortController()
   let buf = ''
   let last = 0
-  const r = await llm.chat([{ role: 'user', content: st.q.trim() + SUFFIX }], {
+  let soFar = ''
+  let blocked = false
+  const r = await llm.chat([{ role: 'user', content: clampInput(st.q.trim()) + SUFFIX }], {
     max_tokens: thinking ? THINK_TOKENS : OFF_TOKENS,
     temperature: 0.6,
     enable_thinking: thinking,
     signal: ctrl.signal,
     onToken: (d) => {
+      if (blocked) return
+      soFar += d
+      // Stop the model as soon as its text trips the output filter; the page shows the notice instead.
+      if (!checkPartial(soFar).ok) { blocked = true; emit('delta', { tag, text: buf + d }); buf = ''; ctrl.abort(); return }
       buf += d
       if (performance.now() - last > 150) { emit('delta', { tag, text: buf }); buf = ''; last = performance.now() }
     },
@@ -201,6 +223,9 @@ async function runOne(emit, tag, thinking) {
 
 async function ask() {
   if (st.busy || st.mode !== 'live' || !st.q.trim()) return
+  st.q = clampInput(st.q)
+  const stop = promptBlocked(st.q)
+  if (stop) { cols.off.answer.replaceChildren(stop); return }
   st.busy = true
   update()
   const cur = llm.current()

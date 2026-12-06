@@ -6,7 +6,7 @@
 
 import './local-stack.css'
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, stats, textInput } from '../ui.js'
+import { h, stage, remember, notice, button, stats, textInput, aiText, promptBlocked } from '../ui.js'
 import { consentCard } from '../ai/consent.js'
 import { detect } from '../ai/capabilities.js'
 import * as llm from '../ai/llm.js'
@@ -199,6 +199,8 @@ async function runTrace() {
   const m = llm.current()
   const text = promptBox.value.trim()
   if (!m || trace.running || !text) return
+  const stop = promptBlocked(text.slice(0, 600))
+  if (stop) { traceNote.replaceChildren(stop); return }
   trace.running = true
   trace.ctrl = new AbortController()
   runBtn.disabled = true
@@ -214,10 +216,11 @@ async function runTrace() {
   stepEls[1].data.append(pre(layout.text), h('p', { class: 'ra-small', text: layout.note }))
   mark(2, 'on')
   mark(3, 'on')
-  const answer = h('div', { class: 'ls-answer' })
+  // The model's reply: filtered by the output filter as it streams, and labelled as AI-written.
+  const answer = aiText('', { class: 'ls-answer' })
   const live = stats([{ label: 'Reading your message…', muted: true }])
   stepEls[4].data.append(live.el)
-  stepEls[5].data.append(answer)
+  stepEls[5].data.append(answer.el)
 
   const t0 = performance.now()
   let tFirst = null
@@ -236,11 +239,13 @@ async function runTrace() {
           mark(5, 'on')
         }
         n++
-        answer.textContent += delta
+        answer.append(delta)
+        if (answer.blocked) trace.ctrl.abort() // stop writing once the text trips the filter
         const el = (now - tFirst) / 1000
         live.set([{ value: n, label: 'tokens written' }, el > 0.3 ? { value: ((n - 1) / el).toFixed(1), label: 'tokens per second' } : null].filter(Boolean))
       },
     })
+    answer.set(answer.value)
     const u = r.usage || {}
     const ex = u.extra || {}
     const ttft = ex.time_to_first_token_s ?? (tFirst != null ? (tFirst - t0) / 1000 : null)
@@ -254,7 +259,7 @@ async function runTrace() {
       ex.decode_tokens_per_s ? { value: ex.decode_tokens_per_s.toFixed(1), label: 'tokens written per second', big: true } : null,
     ].filter(Boolean))
     stepEls.forEach((s) => { s.el.classList.remove('is-on'); s.el.classList.add('is-done') })
-    const why = r.aborted ? 'You stopped it.' : r.finish_reason === 'length' ? 'It hit the length limit this page set (160 tokens).' : 'The model wrote its "done" marker.'
+    const why = answer.blocked ? 'The page stopped it: the reply tripped this site\'s word filter.' : r.aborted ? 'You stopped it.' : r.finish_reason === 'length' ? 'It hit the length limit this page set (160 tokens).' : 'The model wrote its "done" marker.'
     stepEls[5].data.append(h('p', { class: 'ra-small', text: `${why} Measured just now on this device with ${m.label}.` }))
     if (ex.prefill_tokens_per_s && ex.decode_tokens_per_s) {
       const ratio = ex.prefill_tokens_per_s / ex.decode_tokens_per_s

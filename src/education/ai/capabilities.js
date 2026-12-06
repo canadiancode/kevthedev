@@ -9,7 +9,8 @@ const TIER_KEY = 'edu-tier'
 
 /**
  * @returns {Promise<{webgpu:boolean, f16:boolean, mobile:boolean, deviceMemory:number|null,
- *   maxBufferMB:number|null, adapter:string, tier:'full'|'standard'|'light'|'replay', autoTier:string, reason:string}>}
+ *   maxBufferMB:number|null, adapter:string, tier:'full'|'standard'|'light'|'replay', autoTier:string, reason:string,
+ *   crossOriginIsolated:boolean, cores:number|null}>}
  */
 export function detect() {
   // Cache the promise, not the result, so concurrent callers share one object.
@@ -22,7 +23,10 @@ async function probe() {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || // iPadOS pretends to be a Mac
     Math.min(screen.width, screen.height) < 600
   const deviceMemory = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null
-  const out = { webgpu: false, f16: false, mobile, deviceMemory, maxBufferMB: null, adapter: '', tier: 'replay', autoTier: 'replay', reason: '' }
+  const out = { webgpu: false, f16: false, mobile, deviceMemory, maxBufferMB: null, adapter: '', tier: 'replay', autoTier: 'replay', reason: '',
+    // Multithreaded WebAssembly (wllama uses up to hardwareConcurrency / 2 threads) needs a
+    // cross-origin isolated page (COOP + COEP headers); without it the chat model runs on one thread.
+    crossOriginIsolated: !!globalThis.crossOriginIsolated, cores: navigator.hardwareConcurrency || null }
 
   if (!('gpu' in navigator)) {
     out.reason = "This browser doesn't support WebGPU, which the chat models need."

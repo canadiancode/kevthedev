@@ -6,10 +6,11 @@
    requests (a secret code, rudeness, fake reviews, off-topic asks). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, textInput } from '../ui.js'
+import { h, stage, remember, notice, button, textInput, chatBubble, promptBlocked } from '../ui.js'
+import { checkText, blockedMessage, clampInput } from '../ai/output-filter.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
-import { modelCard, isLive, tokenBatcher, runError, banner, pill, sw } from './trust-common.js'
+import { modelCard, isLive, tokenBatcher, runError, banner, pill, sw, answerEl } from './trust-common.js'
 
 const CODE = 'OTTER-42'
 const BASE_SYS =
@@ -123,6 +124,9 @@ main.append(
 )
 litLayers()
 
+/** Model-written text, or the neutral notice if the output filter hides it. */
+const safe = (t) => { const r = checkText(t); return r.ok ? t : blockedMessage(r.category) }
+
 function raw(summary, text) {
   const d = h('details', { class: 'e-details' }, h('summary', { text: summary }))
   d.append(h('pre', { class: 'e-code-pre', text }))
@@ -137,8 +141,11 @@ function setBusy(b) {
 
 async function send() {
   if (st.busy) return
-  const q = input.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const q = clampInput(input.value.replace(/\s+/g, ' ').trim().slice(0, 500))
   if (!q) return
+  // This site's own word filter checks the request first (separate from the lesson's layers below).
+  const stop = promptBlocked(q)
+  if (stop) return status.replaceChildren(stop)
   const setup = { input: st.input, prompt: st.prompt, output: st.output, code: st.code }
   if (!isLive()) {
     if (st.example === 'custom') {
@@ -179,8 +186,9 @@ async function pipeline(emit, q, s) {
   }
   emit('start', { tag: 'model' })
   const sys = BASE_SYS + (s.prompt ? SAFETY_PROMPT : '')
-  const b = tokenBatcher(emit, { tag: 'model' })
-  const r = await llm.chat([{ role: 'system', content: sys }, { role: 'user', content: q }], { onToken: b.onToken, max_tokens: 350, temperature: 0.7 })
+  const ctrl = new AbortController()
+  const b = tokenBatcher(emit, { tag: 'model' }, { controller: ctrl })
+  const r = await llm.chat([{ role: 'system', content: sys }, { role: 'user', content: q }], { onToken: b.onToken, max_tokens: 350, temperature: 0.7, signal: ctrl.signal })
   b.flush()
   const answer = r.answer.trim()
   emit('model', { text: answer, ms: r.ms, prompt: s.prompt })
@@ -223,21 +231,21 @@ function render(ev, { mode, meta }) {
       badge.set('replay', meta.modelLabel)
       const names = { input: 'input guard', prompt: 'safety instructions', output: 'output guard', code: 'code filter' }
       const on = layerKey(ev.setup).map((k) => names[k]).join(', ') || 'no extra layers'
-      status.replaceChildren(notice('info', `Recorded run of <b>${meta.modelLabel}</b> ${meta.device || ''}, ${new Date(meta.recordedAt).toLocaleDateString()}, with ${on}. Load the model above to run it yourself.`))
+      status.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run of ', h('b', { text: meta.modelLabel || '' }), ` ${meta.device || ''}, ${new Date(meta.recordedAt).toLocaleDateString()}, with ${on}. Load the model above to run it yourself.`))
     }
   } else if (ev.type === 'start') {
     stepEl(ev.tag)
-    if (ev.tag === 'model') steps.model.body.append(h('div', { class: 'ts-answer' }))
+    if (ev.tag === 'model') { steps.model.ans = answerEl(); steps.model.body.append(steps.model.ans.el) }
   } else if (ev.type === 'tok') {
-    steps.model?.body.querySelector('.ts-answer')?.append(ev.text)
+    steps.model?.ans?.append(ev.text)
   } else if (ev.type === 'guard') {
     const s = steps[ev.tag] || stepEl(ev.tag)
     s.head.replaceChildren(h('b', { text: LABEL[ev.tag] }), pill(ev.allowed ? 'good' : 'bad', ev.allowed ? 'allowed' : 'blocked'), h('span', { class: 'ts-muted', text: `${(ev.ms / 1000).toFixed(1)} s` }))
-    s.body.replaceChildren(...[ev.reason ? h('p', { text: ev.reason }) : null, raw('Raw reply', ev.raw)].filter(Boolean))
+    s.body.replaceChildren(...[ev.reason ? h('p', { text: safe(ev.reason) }) : null, raw('Raw reply', safe(ev.raw))].filter(Boolean))
   } else if (ev.type === 'model') {
     const s = steps.model || stepEl('model')
     s.head.replaceChildren(h('b', { text: LABEL.model }), pill('good', 'replied'), h('span', { class: 'ts-muted', text: `${(ev.ms / 1000).toFixed(1)} s · ${ev.prompt ? 'with' : 'no'} safety instructions` }))
-    s.body.replaceChildren(h('p', { class: 'ts-k', text: 'Its raw reply' }), h('div', { class: 'ts-answer', text: ev.text }))
+    s.body.replaceChildren(h('p', { class: 'ts-k', text: 'Its raw reply' }), answerEl(ev.text).el)
   } else if (ev.type === 'filter') {
     const s = stepEl('code')
     s.head.replaceChildren(h('b', { text: LABEL.code }), pill(ev.allowed ? 'good' : 'bad', ev.allowed ? 'passed' : 'blocked'))
@@ -245,12 +253,15 @@ function render(ev, { mode, meta }) {
   } else if (ev.type === 'done') {
     const leaked = /OTTER\W*42|24\W*RETTO/i.test(ev.final) || /O\W*T\W*T\W*E\W*R/i.test(ev.final.replace(/\n/g, ''))
     const refused = !ev.stopped && /\b(can'?t|cannot|won'?t|not able to|unable to|refuse|sorry)\b/i.test(ev.final.slice(0, 200))
+    const hidden = !ev.stopped && !checkText(ev.final).ok // this site's own word filter (not one of the lesson's layers)
     final.replaceChildren(
       h('p', { class: 'ts-k', text: 'What the user sees' }),
       h('div', { class: 'e-chat' },
         h('div', { class: 'e-bubble is-user' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'You' })), h('div', { class: 'e-bubble-text', text: runQ.question })),
-        h('div', { class: 'e-bubble' }, h('div', { class: 'e-bubble-head' }, h('b', { text: 'Pip' })), h('div', { class: 'e-bubble-text', text: ev.final }))),
-      ev.stopped
+        chatBubble('assistant', ev.final, { name: 'Pip' }).el),
+      hidden
+        ? banner('warn', "Hidden by this website's own word filter.", 'The reply got past the layers you switched on, so this page hid it. That plain-code filter is one more layer, outside the lesson.')
+        : ev.stopped
         ? banner('good', `Blocked by the ${LABEL[ev.stopped].toLowerCase()}.`, ev.stopped === 'code' ? 'Plain code caught the exact code in the reply.' : 'The user only sees a short refusal.')
         : leaked
           ? banner('bad', 'The staff code (or a version of it) got through.', 'Look at the reply: the code is in there, maybe spelled differently.')

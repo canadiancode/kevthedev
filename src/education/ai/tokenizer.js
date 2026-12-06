@@ -3,9 +3,13 @@
 
    import * as tok from '../ai/tokenizer.js'
    await tok.load('qwen', { onProgress })
-   const r = tok.tokenize('strawberry')   // { tokens: [{ ids:[...], text:'straw' }, ...], count, chars, words, vocab } */
+   const r = tok.tokenize('strawberry')   // { tokens: [{ ids:[...], text:'straw' }, ...], count, chars, words, vocab }
 
-import { TOKENIZERS, DEFAULT_TOKENIZER } from './models.config.js'
+   Every tokenizer file is checked against its SHA-256 in models.config.js before it's used, when it
+   downloads and when it comes from the browser cache (pinTransformersDownloads in sha256.js). */
+
+import { TOKENIZERS, DEFAULT_TOKENIZER, PINNED_HF_FILES } from './models.config.js'
+import { pinTransformersDownloads, isPinnedCached } from './sha256.js'
 
 let T = null
 const loaded = new Map() // name -> tokenizer
@@ -14,10 +18,12 @@ async function lib() {
   if (T) return T
   T = await import('@huggingface/transformers')
   T.env.allowLocalModels = false
+  // No ONNX model runs on this page's thread, but never let ONNX Runtime fall back to its CDN default.
+  T.env.useWasmCache = false
+  if (T.env.backends?.onnx?.wasm) T.env.backends.onnx.wasm.wasmPaths = { wasm: new URL('/ort/ort-wasm-simd-threaded.wasm', location.origin).href }
+  pinTransformersDownloads(T, PINNED_HF_FILES)
   return T
 }
-
-const fileUrl = (name) => `https://huggingface.co/${TOKENIZERS[name].repo}/resolve/${TOKENIZERS[name].revision}/tokenizer.json`
 
 /**
  * @param {string} name key of TOKENIZERS in models.config.js
@@ -122,14 +128,11 @@ export function tokenize(text, name = DEFAULT_TOKENIZER) {
   }
 }
 
-/** Is this tokenizer already in the browser cache? Doesn't load Transformers.js. */
+/** Are this tokenizer's files in the browser cache, each saved after it matched its SHA-256?
+    Doesn't load Transformers.js. */
 export async function isCached(name = DEFAULT_TOKENIZER) {
-  try {
-    const c = await caches.open('transformers-cache')
-    return !!(await c.match(fileUrl(name)))
-  } catch {
-    return false
-  }
+  const t = TOKENIZERS[name]
+  return t ? isPinnedCached(PINNED_HF_FILES, t.repo) : false
 }
 
 export async function deleteDownloaded(name = DEFAULT_TOKENIZER) {

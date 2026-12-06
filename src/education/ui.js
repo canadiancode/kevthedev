@@ -3,7 +3,15 @@
    so lessons can append them anywhere.
 
    Text from the user or a model always goes in through textContent or esc(), never raw HTML.
-   Never use style="" attributes or <style> tags: the CSP blocks them. Set el.style.x in JS or add a class. */
+   Never use style="" attributes or <style> tags: the CSP blocks them. Set el.style.x in JS or add a class.
+
+   The `html` option goes through the Trusted Types policy "edu-html" (trusted-types.js), which only keeps
+   a short allow-list of tags (b, i, em, strong, code, br, a few classed spans, same-site links). Anything a
+   model wrote is shown with the helpers below (modelText, aiText, chatBubble), which filter it with
+   ai/output-filter.js and label it as AI-written. */
+
+import { trustedHTML } from './trusted-types.js'
+import { checkText, checkPartial, blockedMessage, MAX_INPUT_CHARS } from './ai/output-filter.js'
 
 /** Escape text for use inside an HTML string. */
 export function esc(s) {
@@ -21,7 +29,7 @@ export function h(tag, attrs = {}, ...children) {
     if (v == null || v === false) continue
     if (k === 'class') el.className = v
     else if (k === 'text') el.textContent = v
-    else if (k === 'html') el.innerHTML = v
+    else if (k === 'html') el.innerHTML = trustedHTML(v)
     else if (k === 'dataset') Object.assign(el.dataset, v)
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v)
     else if (v === true) el.setAttribute(k, '')
@@ -127,9 +135,9 @@ export function toggle(label, { checked = false, onChange } = {}) {
   return { el: h('label', { class: 'e-toggle' }, input, ' ', label), input }
 }
 
-/** Text area or one-line input styled for lessons. */
-export function textInput({ value = '', rows = 3, placeholder = '', mono = false, onInput } = {}) {
-  const el = rows > 1 ? h('textarea', { class: `e-input${mono ? ' is-mono' : ''}`, rows, placeholder, spellcheck: 'false' }) : h('input', { class: `e-input${mono ? ' is-mono' : ''}`, placeholder, spellcheck: 'false' })
+/** Text area or one-line input styled for lessons. maxLength caps what a visitor can type (default 2,000). */
+export function textInput({ value = '', rows = 3, placeholder = '', mono = false, onInput, maxLength = MAX_INPUT_CHARS } = {}) {
+  const el = rows > 1 ? h('textarea', { class: `e-input${mono ? ' is-mono' : ''}`, rows, placeholder, spellcheck: 'false', maxlength: maxLength }) : h('input', { class: `e-input${mono ? ' is-mono' : ''}`, placeholder, spellcheck: 'false', maxlength: maxLength })
   el.value = value
   if (onInput) el.addEventListener('input', () => onInput(el.value))
   return el
@@ -275,29 +283,109 @@ export function spinner() {
 
 /**
  * A chat bubble. role: 'user' | 'assistant' | 'system' | 'tool'. Text is set with textContent.
- * @returns {{el:HTMLElement, text:HTMLElement, set(t:string):void, append(t:string):void, setMeta(t:string):void, setThinking(t:string):void}}
+ * Assistant bubbles (ai: true by default) are model output: their text runs through the output filter
+ * and they carry the "written by a small AI model" label.
+ * @returns {{el:HTMLElement, text:HTMLElement, set(t:string):void, append(t:string):void, setMeta(t:string):void, setThinking(t:string):void, blocked:string|null}}
  */
-export function chatBubble(role, text = '', { name = '', meta = '' } = {}) {
+export function chatBubble(role, text = '', { name = '', meta = '', ai = role === 'assistant' } = {}) {
   const who = name || { user: 'You', assistant: 'AI', system: 'Instructions', tool: 'Tool' }[role] || role
   const body = h('div', { class: 'e-bubble-text' })
-  body.textContent = text
   const metaEl = h('span', { class: 'e-bubble-meta', text: meta })
   let thinkEl = null
-  const el = h('div', { class: `e-bubble is-${role}` }, h('div', { class: 'e-bubble-head' }, h('b', { text: who }), metaEl), body)
-  return {
+  let full = ''
+  const el = h('div', { class: `e-bubble is-${role}` }, h('div', { class: 'e-bubble-head' }, h('b', { text: who }), metaEl), body, ai ? aiLabel() : null)
+  const api = {
     el,
     text: body,
-    set: (t) => { body.textContent = t },
-    append: (t) => { body.textContent += t },
+    blocked: null,
+    set: (t, { partial = false } = {}) => {
+      full = String(t ?? '')
+      if (!ai) { body.textContent = full; return }
+      if (api.blocked) return
+      const r = modelText(body, full, { partial })
+      if (!r.ok) { api.blocked = r.category; thinkEl?.remove() }
+    },
+    append: (t) => api.set(full + t, { partial: true }),
     setMeta: (t) => { metaEl.textContent = t },
     setThinking: (t) => {
+      if (ai && api.blocked) return
       if (!thinkEl) {
         thinkEl = h('details', { class: 'e-bubble-think' }, h('summary', { text: 'What it was thinking' }), h('div'))
         el.insertBefore(thinkEl, body)
       }
-      thinkEl.lastChild.textContent = t
+      if (ai) modelText(thinkEl.lastChild, t, { partial: true })
+      else thinkEl.lastChild.textContent = t
     },
   }
+  api.set(text)
+  return api
+}
+
+// ---------------------------------------------------------------- Model output
+
+export const AI_LABEL = 'Written by a small AI model on your device, not by Kevin.'
+
+/** The small tag under every free-text model answer. */
+export function aiLabel(text = AI_LABEL) {
+  return h('p', { class: 'e-ai-label', text })
+}
+
+/** The neutral notice shown instead of a hidden answer (or a prompt that wasn't sent). Plain text. */
+export function blockedNotice(category, { prompt = false } = {}) {
+  return h('div', { class: 'e-notice is-warn e-blocked', role: 'status', text: blockedMessage(category, { prompt }) })
+}
+
+/**
+ * Put model-written text into an element, as text, after running the output filter.
+ * If it trips the filter, the element gets the neutral notice instead. partial: the text is still
+ * streaming (the last, possibly cut-off word is ignored until more arrives).
+ * @returns {{ok:boolean, category?:string}}
+ */
+export function modelText(el, text, { partial = false } = {}) {
+  const t = String(text ?? '')
+  const r = partial ? checkPartial(t) : checkText(t)
+  if (r.ok) {
+    el.classList?.remove('is-blocked')
+    el.textContent = t
+    return r
+  }
+  el.classList?.add('is-blocked')
+  el.textContent = blockedMessage(r.category)
+  return r
+}
+
+/**
+ * A model answer block: filtered text plus the AI label.
+ * @returns {{el:HTMLElement, body:HTMLElement, set(t:string, o?:{partial?:boolean}):void, append(t:string):void, blocked:string|null}}
+ */
+export function aiText(text = '', { tag = 'div', class: cls = '', label = true } = {}) {
+  const body = h(tag, { class: cls })
+  const el = h('div', { class: 'e-ai-out' }, body, label ? aiLabel() : null)
+  let full = ''
+  const api = {
+    el,
+    body,
+    blocked: null,
+    set(t, { partial = false } = {}) {
+      full = String(t ?? '')
+      if (api.blocked) return
+      const r = modelText(body, full, { partial })
+      if (!r.ok) api.blocked = r.category
+    },
+    append(t) { api.set(full + t, { partial: true }) },
+    get value() { return full },
+  }
+  api.set(text)
+  return api
+}
+
+/**
+ * Check a visitor's prompt before it goes to the model.
+ * @returns {null | HTMLElement} null when fine, else a notice to show (and don't generate).
+ */
+export function promptBlocked(text) {
+  const r = checkText(text)
+  return r.ok ? null : blockedNotice(r.category, { prompt: true })
 }
 
 /** Wait helper for animations and replays. */

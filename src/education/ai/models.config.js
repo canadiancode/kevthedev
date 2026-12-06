@@ -11,11 +11,19 @@
 
    Every download is pinned to one exact commit (rev), so visitors get exactly the files that were
    checked, even if a repo changes later. To move to a newer upload: check the repo's new commit,
-   update rev and bytes here, and re-test. */
+   update rev and bytes here, and re-test.
+
+   Every file also has its SHA-256 fingerprint here. The browser checks each download against it before
+   the file is used (sha256.js; llm-worker.js for the chat models, Transformers.js's fetch and cache
+   hooks for the search model and tokenizers) and deletes a file that doesn't match. Where the numbers
+   come from: the GGUFs and the ONNX model are Git LFS files, whose SHA-256 Hugging Face publishes
+   (https://huggingface.co/api/models/<repo>/paths-info/<rev>); the small JSON files are plain Git
+   files (Hugging Face publishes their Git blob id, not a SHA-256). Every value below was also checked
+   by downloading the file at the pinned commit and running `shasum -a 256` on it (2026-12-06). */
 
 const QWEN = { creator: "Alibaba's Qwen team", owner: "the Qwen team's", license: 'Apache 2.0', licenseUrl: null }
 
-/** One entry per chat model. gguf: the maker's repo, the file, the commit and the exact size in bytes.
+/** One entry per chat model. gguf: the maker's repo, the file, the commit, the exact size in bytes and the SHA-256.
     vramMB: rough memory to run it with a 4,096-token window (weights + memory for the conversation). */
 function chat({ label, params, family, gguf, quant, vramMB, thinking = false, fullName, original, maker = QWEN }) {
   const url = `https://huggingface.co/${gguf.repo}/resolve/${gguf.rev}/${gguf.file}`
@@ -48,17 +56,20 @@ export const CHAT_MODELS = {
   'qwen3-0.6b': chat({
     label: 'Qwen3 0.6B', params: '0.6B', family: 'Qwen3', quant: '8-bit', vramMB: 1150, thinking: true,
     fullName: 'Qwen3 0.6B', original: 'Qwen/Qwen3-0.6B',
-    gguf: { repo: 'Qwen/Qwen3-0.6B-GGUF', file: 'Qwen3-0.6B-Q8_0.gguf', rev: '23749fefcc72300e3a2ad315e1317431b06b590a', bytes: 639446688 },
+    gguf: { repo: 'Qwen/Qwen3-0.6B-GGUF', file: 'Qwen3-0.6B-Q8_0.gguf', rev: '23749fefcc72300e3a2ad315e1317431b06b590a', bytes: 639446688,
+      sha256: '9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031' },
   }),
   'qwen3-1.7b': chat({
     label: 'Qwen3 1.7B', params: '1.7B', family: 'Qwen3', quant: '8-bit', vramMB: 2400, thinking: true,
     fullName: 'Qwen3 1.7B', original: 'Qwen/Qwen3-1.7B',
-    gguf: { repo: 'Qwen/Qwen3-1.7B-GGUF', file: 'Qwen3-1.7B-Q8_0.gguf', rev: '90862c4b9d2787eaed51d12237eafdfe7c5f6077', bytes: 1834426016 },
+    gguf: { repo: 'Qwen/Qwen3-1.7B-GGUF', file: 'Qwen3-1.7B-Q8_0.gguf', rev: '90862c4b9d2787eaed51d12237eafdfe7c5f6077', bytes: 1834426016,
+      sha256: '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a' },
   }),
   'qwen3-4b': chat({
     label: 'Qwen3 4B', params: '4B', family: 'Qwen3', quant: '4-bit (Q4_K_M)', vramMB: 3200, thinking: true,
     fullName: 'Qwen3 4B', original: 'Qwen/Qwen3-4B',
-    gguf: { repo: 'Qwen/Qwen3-4B-GGUF', file: 'Qwen3-4B-Q4_K_M.gguf', rev: 'bc640142c66e1fdd12af0bd68f40445458f3869b', bytes: 2497280256 },
+    gguf: { repo: 'Qwen/Qwen3-4B-GGUF', file: 'Qwen3-4B-Q4_K_M.gguf', rev: 'bc640142c66e1fdd12af0bd68f40445458f3869b', bytes: 2497280256,
+      sha256: '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5' },
   }),
 }
 
@@ -85,6 +96,13 @@ export const EMBEDDER = {
   label: 'bge-small-en-v1.5',
   dtype: 'fp32',
   file: 'onnx/model.onnx',
+  // Exactly the files Transformers.js fetches for this pipeline (checked by logging its requests).
+  files: {
+    'config.json': { bytes: 743, sha256: '094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750' },
+    'tokenizer.json': { bytes: 711396, sha256: 'd241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66' },
+    'tokenizer_config.json': { bytes: 366, sha256: '9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3' },
+    'onnx/model.onnx': { bytes: 133093490, sha256: '828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35' },
+  },
   downloadMB: 133,
   dims: 384,
   pooling: 'cls',
@@ -107,6 +125,10 @@ export const TOKENIZERS = {
     repo: 'Qwen/Qwen2.5-0.5B-Instruct',
     revision: '7ae557604adf67be50417f59c2c2f167def9a775',
     label: 'Qwen2.5 tokenizer',
+    files: {
+      'tokenizer.json': { bytes: 7031645, sha256: 'c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539' },
+      'tokenizer_config.json': { bytes: 7305, sha256: '5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583' },
+    },
     downloadMB: 7,
     source: {
       what: "The tokenizer of Qwen2.5 by Alibaba's Qwen team (no model, just its word list and rules)",
@@ -120,11 +142,17 @@ export const TOKENIZERS = {
 }
 export const DEFAULT_TOKENIZER = 'qwen'
 
+/** Every Hugging Face file Transformers.js may use, by repository: the pinned commit and each file's
+    SHA-256 and size. Anything else from Hugging Face is refused (see pinTransformersDownloads in sha256.js). */
+export const PINNED_HF_FILES = Object.fromEntries(
+  [EMBEDDER, ...Object.values(TOKENIZERS)].map((x) => [x.repo, { rev: x.revision, files: x.files }]),
+)
+
 /** Runtime files served from this site (not from Hugging Face), from official releases: the .wasm files are byte-for-byte copies; the JavaScript is bundled by this site. */
 export const RUNTIMES = {
   wllama: {
-    what: 'wllama (llama.cpp compiled to WebAssembly, runs the model on your graphics chip with WebGPU): about 11 MB',
-    from: 'From the official wllama release on npm (unmodified .wasm copy, JavaScript bundled by this site)',
+    what: 'wllama (llama.cpp compiled to WebAssembly, runs the model on your graphics chip with WebGPU): about 11 MB, or its 18 MB compatibility build on browsers that need it (Safari)',
+    from: 'From the official wllama release on npm (unmodified .wasm copies of @wllama/wllama and @wllama/wllama-compat, JavaScript bundled by this site)',
     project: 'https://github.com/ngxson/wllama',
     files: 'https://www.npmjs.com/package/@wllama/wllama',
     license: 'MIT',
@@ -155,7 +183,8 @@ export const DOWNLOAD_HOSTS =
  * Everything the consent card shows about a download, in one shape.
  * @param {'model'|'embedder'|'tokenizer'} kind
  * @param {object} [m] for 'model': the result of resolveChatModel()
- * @returns {{what:string, license:string, links:{label:string,href:string}[], note:string, files:string[], runtime:object, hosts:string}}
+ * @returns {{what:string, license:string, links:{label:string,href:string}[], note:string, files:string[],
+ *   fingerprints:{file:string, bytes:number, sha256:string, href:string}[], runtime:object, hosts:string}}
  */
 export function sourceInfo(kind, m) {
   if (kind === 'model') {
@@ -173,6 +202,7 @@ export function sourceInfo(kind, m) {
         `From ${m.source.repo}: ${m.gguf.file} (the whole model in one file, about ${formatMB(m.downloadMB)})`,
         'From this site: wllama.wasm (the runtime) and the wllama code',
       ],
+      fingerprints: [fingerprint(m.gguf.repo, m.rev, m.gguf.file, m.gguf)],
       runtime: RUNTIMES.wllama,
       hosts: DOWNLOAD_HOSTS,
     }
@@ -186,6 +216,7 @@ export function sourceInfo(kind, m) {
       note: src.buildNote,
       links: [{ label: `${EMBEDDER.repo} (the exact files, BAAI's own repository)`, href: src.repo }],
       files: [`From ${src.repo}: ${src.files}`, 'From this site: ort-wasm-simd-threaded.wasm (ONNX Runtime) and the Transformers.js code'],
+      fingerprints: fingerprints(EMBEDDER),
       runtime: RUNTIMES.ort,
       hosts: DOWNLOAD_HOSTS,
     }
@@ -198,10 +229,17 @@ export function sourceInfo(kind, m) {
     note: t.source.buildNote,
     links: [{ label: `${t.repo} (the exact files, the Qwen team's own repository)`, href: t.source.repo }],
     files: [`From ${t.source.repo}: ${t.source.files}`, 'From this site: the Transformers.js code'],
+    fingerprints: fingerprints(t),
     runtime: RUNTIMES.transformers,
     hosts: DOWNLOAD_HOSTS,
   }
 }
+
+/** One file's fingerprint for the source panel: name, size, SHA-256 and a link to the file at the pinned commit. */
+function fingerprint(repo, rev, file, f) {
+  return { file, bytes: f.bytes, sha256: f.sha256, href: `https://huggingface.co/${repo}/blob/${rev}/${file}` }
+}
+const fingerprints = (x) => Object.entries(x.files).map(([file, f]) => fingerprint(x.repo, x.revision, file, f))
 
 /** The exact commit every visitor downloads: short id for display, link to the files at that commit. */
 function pinned(repo, rev) {

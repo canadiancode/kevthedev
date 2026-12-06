@@ -4,15 +4,20 @@
    await embed.load({ onProgress, signal })
    const [q] = await embed.embed(['how heavy is it?'], { query: true })   // adds bge's query prefix
    const docs = await embed.embed(chunks)                                  // passages: no prefix
-   embed.cosine(q, docs[0]) */
+   embed.cosine(q, docs[0])
 
-import { EMBEDDER } from './models.config.js'
+   Leaving the page (pagehide) terminates the worker; after a back/forward-cache restore it's started
+   again (from the browser cache) on the next embed() call. */
+
+import { EMBEDDER, PINNED_HF_FILES } from './models.config.js'
+import { isPinnedCached } from './sha256.js'
 
 let worker = null
 let seq = 0
 const pending = new Map()
 let ready = false
 let loading = null
+let resume = false // was loaded when the page was hidden: load again on the next embed()
 
 function getWorker() {
   if (worker) return worker
@@ -27,7 +32,7 @@ function getWorker() {
       pending.delete(data.id)
       const e = new Error(data.error.message)
       e.name = data.error.name
-      e.kind = /fetch|network/i.test(e.message) ? 'network' : 'other'
+      e.kind = data.error.kind || (e.name === 'IntegrityError' ? 'integrity' : /fetch|network/i.test(e.message) ? 'network' : 'other')
       p.reject(e)
     } else p.onMessage?.(data)
   }
@@ -91,6 +96,10 @@ export function isReady() {
  * @returns {Promise<number[][]>}
  */
 export async function embed(texts, { query = false } = {}) {
+  if (!ready && resume) {
+    resume = false
+    await load()
+  }
   if (!ready) throw new Error('Load the search model first.')
   const input = query ? texts.map((t) => EMBEDDER.queryPrefix + t) : texts
   const r = await call('embed', { texts: input, pooling: EMBEDDER.pooling })
@@ -103,20 +112,26 @@ export function cosine(a, b) {
   return s
 }
 
-const modelUrl = () => `https://huggingface.co/${EMBEDDER.repo}/resolve/${EMBEDDER.revision}/${EMBEDDER.file}`
+/** Are all the embedder's files in the browser cache, each saved after it matched its SHA-256?
+    Doesn't load Transformers.js. */
+export function isCached() {
+  return isPinnedCached(PINNED_HF_FILES, EMBEDDER.repo)
+}
 
-/** Is the embedder already in the browser cache? Doesn't load Transformers.js. */
-export async function isCached() {
-  try {
-    const c = await caches.open('transformers-cache')
-    return !!(await c.match(modelUrl()))
-  } catch {
-    return false
-  }
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (!worker) return
+    resume = ready
+    kill(Object.assign(new Error('The page was closed.'), { kind: 'aborted' }))
+  })
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) resume = false
+  })
 }
 
 /** Remove the embedder's files from the browser cache. */
 export async function deleteDownloaded() {
+  resume = false
   kill(Object.assign(new Error('Model deleted.'), { kind: 'aborted' }))
   try {
     const c = await caches.open('transformers-cache')

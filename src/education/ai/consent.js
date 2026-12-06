@@ -13,6 +13,7 @@ import { TIERS, TIER_ORDER, EMBEDDER, TOKENIZERS, DEFAULT_TOKENIZER, resolveChat
 import * as llm from './llm.js'
 import * as embed from './embed.js'
 import * as tok from './tokenizer.js'
+import './downloads.css'
 
 export const PRIVACY_LINE =
   'Your text stays on your device. The model files come from Hugging Face, so they see that you downloaded them.'
@@ -153,6 +154,14 @@ export function consentCard(o) {
     const onProgress = (p) => {
       const frac = p.progress || 0
       bar.set(frac)
+      if (p.phase === 'verify') {
+        // The whole file is hashed and compared with its published SHA-256 before it's loaded.
+        bar.busy(frac >= 1)
+        status.textContent = frac >= 1
+          ? 'Fingerprint matched. Getting your graphics chip ready…'
+          : p.text || `Checking file fingerprint… ${Math.floor(frac * 100)}%`
+        return
+      }
       bar.busy(frac <= 0 || frac >= 1)
       if (p.total) status.textContent = `${formatMB(p.loaded / 1e6)} of ${formatMB(p.total / 1e6)}`
       else if (frac >= 1 && opts.kind === 'model') status.textContent = 'Getting your graphics chip ready…'
@@ -182,6 +191,7 @@ export function consentCard(o) {
         h('span', { class: 'e-consent-ok', 'aria-hidden': 'true', text: '✓' }),
         h('b', { text: info.name }),
         info.fromCache ? ' loaded from your browser.' : ' downloaded and ready. It runs on your device.',
+        h('span', { class: 'e-consent-small', text: ' Every file matched its published SHA-256 fingerprint.' }),
         used ? h('span', { class: 'e-consent-small', text: ` Browser storage used by this site: ${used}.` }) : null,
         h('span', { class: 'e-consent-small' }, ' Source: ', link(src().links[0].label.replace(/ \(.*$/, ''), src().links[0].href))),
       h('div', { class: 'e-consent-actions' }, deleteBtn()),
@@ -198,7 +208,9 @@ export function consentCard(o) {
 
   function showError(err) {
     el.className = 'e-consent is-error'
-    const text = (opts.kind === 'model' && llm.ERROR_TEXT[err.kind]) || 'Loading failed.'
+    const text = err.kind === 'integrity'
+      ? (opts.kind === 'model' ? llm.ERROR_TEXT.integrity : "A downloaded file didn't match the fingerprint its maker published, so it was deleted and not used. Try again.")
+      : (opts.kind === 'model' && llm.ERROR_TEXT[err.kind]) || 'Loading failed.'
     set(
       h('h3', { text: "That didn't work" }),
       h('p', { text: opts.replay ? text : text.replace(/,? so here is a recorded run instead\.?/, '.') }),
@@ -258,8 +270,24 @@ function sourceBlock(src) {
       h('li', {}, `${r.what}: ${r.from} (`, link(r.project.replace('https://', ''), r.project),
         r.files ? ', ' : '', r.files ? link(r.files.replace('https://', ''), r.files) : '', `). License: ${r.license}. Served from ${r.servedFrom}.`),
       h('li', { text: `Servers contacted for the download: ${src.hosts}, plus this site. Nothing you type is sent to any of them.` })))
-  return h('div', { class: 'e-consent-source' }, ...lines, more)
+  return h('div', { class: 'e-consent-source' }, ...lines, more, fingerprintBlock(src.fingerprints))
 }
+
+/** Each file's SHA-256 (short, with the full value one click away), as published by its maker. */
+function fingerprintBlock(list) {
+  if (!list?.length) return null
+  return h('details', { class: 'e-details e-consent-files e-fp' },
+    h('summary', { text: `File fingerprints (SHA-256), checked in your browser` }),
+    h('p', { class: 'e-fp-note', text: "Before a file is used, your browser computes its SHA-256 and compares it with the value below, which is the one the maker's repository publishes for that commit. A file that doesn't match is deleted, never used." }),
+    h('ul', { class: 'e-fp-files' },
+      ...list.map((f) => h('li', {},
+        h('span', { class: 'e-fp-file' }, link(f.file, f.href), ` · ${formatBytes(f.bytes)}`),
+        h('details', { class: 'e-fp-hash' },
+          h('summary', {}, h('code', { text: `${f.sha256.slice(0, 12)}…${f.sha256.slice(-8)}` }), h('span', { class: 'e-fp-more', text: ' show full' })),
+          h('code', { class: 'e-fp-full', text: f.sha256 }))))))
+}
+
+const formatBytes = (n) => (n >= 1e6 ? formatMB(n / 1e6) : n >= 1000 ? `${Math.round(n / 1000)} KB` : `${n} bytes`)
 
 async function storageUsed() {
   try {

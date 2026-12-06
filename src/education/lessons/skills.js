@@ -4,7 +4,8 @@
    Ported from Abliterated/webui (education_more2.py skills_run + static/education-more2.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, esc, stage, remember, examples, textInput, button, codeView, notice, chatBubble } from '../ui.js'
+import { h, stage, remember, examples, textInput, button, codeView, notice, chatBubble, modelText, aiLabel, promptBlocked } from '../ui.js'
+import { clampInput } from '../ai/output-filter.js'
 import { createSession } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelControl, runOrReplay, exampleState, runLine, secs, estTokens, tokenBatcher } from './agents-kit.js'
@@ -151,16 +152,21 @@ function draw(ev, { mode, meta }) {
     plainBubble?.set(ev.answer || '(empty)')
     plainBubble?.setMeta(secs(ev.ms))
   } else if (ev.type === 'pick') {
+    // The reason and the raw reply were written by the model: text only, through the output filter.
+    const why = h('p', { class: 'ag-why' })
+    if (ev.why) modelText(why, `Its reason: ${ev.why}`)
+    const rawView = codeView('')
+    modelText(rawView.pre, ev.raw || '(empty)')
     pickBox.replaceChildren(
-      notice(ev.skill ? 'ok' : 'warn', ev.skill
-        ? `<b>The AI picked the skill "${esc(ev.skill)}"</b>`
-        : '<b>The AI picked no skill</b>'),
-      h('p', { class: 'ag-why', text: ev.why ? `Its reason: ${ev.why}` : '' }),
+      h('div', { class: `e-notice is-${ev.skill ? 'ok' : 'warn'}`, role: 'status' },
+        h('b', { text: ev.skill ? `The AI picked the skill "${ev.skill}"` : 'The AI picked no skill' })),
+      why,
+      ev.why ? aiLabel() : null,
       h('p', { class: 'ag-dim', text: `To choose, it read only the names and descriptions (about ${ev.listing_tokens} tokens) instead of every skill in full (about ${ev.all_tokens} tokens). ${secs(ev.ms)}` }),
     )
     promptCols.replaceChildren(
       h('div', { class: 'ag-col' }, h('p', { class: 'ag-k', text: 'Before: what it saw when choosing' }), codeView(ev.listing, { collapsible: ev.listing.length > 600 }).el),
-      h('div', { class: 'ag-col' }, h('p', { class: 'ag-k', text: 'Raw reply' }), codeView(ev.raw || '(empty)').el),
+      h('div', { class: 'ag-col' }, h('p', { class: 'ag-k', text: 'Raw reply' }), rawView.el),
     )
   } else if (ev.type === 'skill-start') {
     skillBubble = chatBubble('assistant', '')
@@ -181,9 +187,12 @@ function draw(ev, { mode, meta }) {
 
 // Live run --------------------------------------------------------------------------
 async function start() {
-  const task = input.value.replace(/\s+/g, ' ').trim().slice(0, 600)
+  const task = clampInput(input.value.replace(/\s+/g, ' ').trim(), 600)
   if (!task && ctl.live) return input.focus()
   if (state.busy) return
+  // The task and any edited skills go into the prompt: check them before generating.
+  const bad = ctl.live ? promptBlocked([task, ...state.skills.flatMap((s) => [s.description, s.body])].join('\n')) : null
+  if (bad) return ctl.note(bad)
   state.busy = true
   drawButtons()
   try {
@@ -196,6 +205,14 @@ async function start() {
   }
 }
 
+/** A controller for one call: aborted by Stop (the run's controller) or by the output filter (only this call). */
+function callCtrl(ctrl) {
+  const c = new AbortController()
+  if (ctrl.signal.aborted) c.abort()
+  else ctrl.signal.addEventListener('abort', () => c.abort(), { once: true })
+  return c
+}
+
 async function runLive(task) {
   const ctrl = (state.ctrl = new AbortController())
   const skills = state.skills.map((s) => ({ name: s.name, description: s.description.slice(0, 300), body: s.body.slice(0, 3000) }))
@@ -204,11 +221,12 @@ async function runLive(task) {
 
   // 1) No skills at all
   emit('plain-start', {})
-  const plainTok = tokenBatcher(emit, 'plain-token')
-  let r = await llm.chat([{ role: 'user', content: task }], { max_tokens: 250, temperature: 0.7, signal: ctrl.signal, onToken: plainTok.onToken })
+  let call = callCtrl(ctrl)
+  const plainTok = tokenBatcher(emit, 'plain-token', 150, { controller: call })
+  let r = await llm.chat([{ role: 'user', content: task }], { max_tokens: 250, temperature: 0.7, signal: call.signal, onToken: plainTok.onToken })
   plainTok.flush()
   emit('plain', { answer: r.answer.trim(), ms: Math.round(r.ms || 0) })
-  if (r.aborted) return emit('stopped', {})
+  if (ctrl.signal.aborted) return emit('stopped', {})
 
   // 2) Pick a skill from names + descriptions only
   const listing = skills.map((s) => `- ${s.name}: ${s.description}`).join('\n') || '(no skills installed)'
@@ -236,9 +254,10 @@ async function runLive(task) {
   let sysmsg = 'You are a helpful assistant.'
   if (chosen) sysmsg += `\n\nLOADED SKILL "${chosen.name}". Follow these instructions exactly:\n${chosen.body}`
   emit('skill-start', { system: sysmsg })
-  const skillTok = tokenBatcher(emit, 'skill-token')
-  r = await llm.chat([{ role: 'system', content: sysmsg }, { role: 'user', content: task }], { max_tokens: 300, temperature: 0.7, signal: ctrl.signal, onToken: skillTok.onToken })
+  call = callCtrl(ctrl)
+  const skillTok = tokenBatcher(emit, 'skill-token', 150, { controller: call })
+  r = await llm.chat([{ role: 'system', content: sysmsg }, { role: 'user', content: task }], { max_tokens: 300, temperature: 0.7, signal: call.signal, onToken: skillTok.onToken })
   skillTok.flush()
   emit('skilled', { answer: r.answer.trim(), ms: Math.round(r.ms || 0), system: sysmsg })
-  if (r.aborted) emit('stopped', {})
+  if (ctrl.signal.aborted) emit('stopped', {})
 }

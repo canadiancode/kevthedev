@@ -7,11 +7,16 @@
    - calculate only accepts numbers and operators;
    - a repeated step isn't run again: the result says so, and that tool is left out of the next turn;
    - each result ends with a one-line progress note (steps left, files read).
+   - every tool call's arguments are checked against the tool's schema (validate-args.js) before it runs;
+   - a reply that trips the output filter (output-filter.js) stops the run: the page shows a notice instead.
+   The tools only touch the in-memory FILES copy below: no network, no real files, no storage.
    Tested on the three examples (Dec 2026): Qwen3 1.7B gets all three right; models under 1B mostly don't.
    The lesson page explains this to the visitor. */
 
 import * as llm from '../ai/llm.js'
 import { estTokens } from './agents-kit.js'
+import { checkText } from '../ai/output-filter.js'
+import { validationMessage } from '../ai/validate-args.js'
 
 export const FILES = {
   'guests.txt':
@@ -90,6 +95,15 @@ function stepSchema(files, finishOnly, st) {
   }
 }
 
+/** Argument schemas of the tools, checked before a tool runs (the grammar should already enforce them). */
+export const TOOL_ARGS = {
+  list_files: { type: 'object', properties: {}, additionalProperties: false },
+  read_file: { type: 'object', properties: { name: { type: 'string', minLength: 1, maxLength: 60 } }, required: ['name'], additionalProperties: false },
+  find_lines: { type: 'object', properties: { name: { type: 'string', minLength: 1, maxLength: 60 }, text: { type: 'string', minLength: 1, maxLength: 200 } }, required: ['name', 'text'], additionalProperties: false },
+  write_file: { type: 'object', properties: { name: { type: 'string', minLength: 1, maxLength: 60 }, content: { type: 'string' } }, required: ['name', 'content'], additionalProperties: false },
+  calculate: { type: 'object', properties: { expression: { type: 'string', minLength: 1, maxLength: 200, pattern: '^[0-9 .+*/()%,$-]+$' } }, required: ['expression'], additionalProperties: false },
+}
+
 /** Replies are flat ({action, name, ...}); the page and recordings use {action, args}. */
 function argsOf(d) {
   const args = {}
@@ -126,6 +140,12 @@ export async function runAgent({ goal, maxSteps, signal, emit }) {
     const args = argsOf(d)
     let action = String(d.action || 'finish')
     if (step > maxSteps) action = 'finish'
+    // Output filter: a reply with harmful text (in its thought, a file it writes or its summary) ends the run.
+    const check = checkText(reply)
+    if (!check.ok) {
+      emit('blocked', { step, category: check.category })
+      return
+    }
     emit('decide', { step, thought: d.thought || '', action, args, raw: reply, ms: Math.round(r.ms || 0), tokens: used, messages: msgs.length })
     msgs.push({ role: 'assistant', content: reply })
     if (action === 'finish') {
@@ -136,7 +156,11 @@ export async function runAgent({ goal, maxSteps, signal, emit }) {
     let changed = false
     let error = false
     const key = `${action}(${JSON.stringify(args)})`
-    if (action === 'write_file' && cleanName(args.name) in FILES) {
+    const badArgs = TOOL_ARGS[action] ? validationMessage(args, TOOL_ARGS[action], action) : ''
+    if (badArgs) {
+      out = `Error: ${badArgs}`
+      error = true
+    } else if (action === 'write_file' && cleanName(args.name) in FILES) {
       out = `Error: ${cleanName(args.name)} is one of the original files, so it can't be changed. Save your work under a new name.`
       error = true
     } else if (seen.has(key) && action !== 'write_file') {

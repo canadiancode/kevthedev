@@ -71,11 +71,16 @@ details(summary, textOrNode)
 tokenChips(tokens, { showIds, empty })                      // tokens from tokenizer.tokenize()
 barChart(rows, { format, max, onPick, showWhitespace })     // rows [{ label, value, note?, highlight? }] -> { el, set(rows) }
 progressBar()                                               // -> { el, set(0..1) }
-chatBubble(role, text, { name, meta })                      // -> { el, set, append, setMeta, setThinking }
+chatBubble(role, text, { name, meta })                      // -> { el, set, append, setMeta, setThinking }; assistant bubbles filter + label
+aiText(text, { tag, class, label })                         // a model answer: output filter + "small AI model" label
+modelText(el, text, { partial })                            // put model text in el through the filter (partial = while streaming)
+aiLabel(), blockedNotice(category), promptBlocked(text)     // promptBlocked: check the visitor's prompt before generating
 ```
 
 Layout classes: `e-row`, `e-cols`, `e-card`, `e-chat` (column of bubbles).
-Model and user text always goes in through `textContent` (the helpers do this). Only use `html` for your own copy.
+Model and user text always goes in through `textContent` (the helpers do this). Only use `html` for your own copy:
+`html` goes through the `edu-html` Trusted Types policy (`trusted-types.js`), whose sanitizer keeps only b, strong,
+i, em, code, br, a few span/mark classes and links to this site or a short host list. Anything else is shown as text.
 
 ## Downloads: always through the consent card
 
@@ -133,7 +138,8 @@ llm.splitThinking(text), llm.unload(), llm.isCached(target), llm.deleteDownloade
 llm.ERROR_TEXT[err.kind]          // plain-language message for the fallback
 ```
 
-Calls run one at a time. Always cap `max_tokens`. Budget prompts for a 4096-token window (~4 characters a token).
+Calls run one at a time. Always cap `max_tokens` (llm.js clamps it to 2048 and refuses prompts over
+`contextWindow × 8` characters). `llm.unload()` also terminates the worker; switching tiers and `pagehide` do the same. Budget prompts for a 4096-token window (~4 characters a token).
 On `oom` / `device-lost` / `crashed` the model is gone: switch to replay and show `ERROR_TEXT[kind]`.
 The Light model can't think; for the thinking lesson use `target: 'qwen3-0.6b'` (THINKING_LIGHT_MODEL) on light devices.
 
@@ -201,6 +207,12 @@ await session.available('battery-life')            // [{ model, modelLabel, devi
 5. **Tags** (`needs` in `lessons.js`): `none` (pure JS), `tokenizer`, `embedder`, `model`.
 6. **No `style=""` or inline scripts** (CSP). Mobile first: test at 375 px wide.
 7. Voice: short, plain, friendly. Explain what each step shows, like the local CrackedGPT lessons.
+8. **Every free-text model answer goes through the output filter** (`ai/output-filter.js`, word lists in
+   `ai/output-filter-words.js`): check the prompt with `promptBlocked()`, stream with `streamGuard()` / `modelText(el, t, { partial: true })`,
+   show the final text with `aiText()` / `modelText()`. Cap visitor input with `clampInput()` (2000 characters).
+9. **Every model-chosen tool call is validated in code** with `validate()` / `validationMessage()` (`ai/validate-args.js`)
+   against its schema, and tools stay simulated: no real network, files or storage. SQL goes through `lessons/sql-guard.js`.
+10. **No live links or images from model text.** Show URLs as text; the data-leaks lesson only shows what *would* be fetched.
 
 ## Caveats
 
@@ -210,6 +222,27 @@ await session.available('battery-life')            // [{ model, modelLabel, devi
 - Chat models are stored by wllama in OPFS (folder `cache`), not Cache Storage.
 - ONNX Runtime uses the plain WASM build (aliased in `vite.config.js`) because the WebGPU build's .wasm is over
   Cloudflare's 25 MiB limit. The embedder doesn't need WebGPU.
-- Upgrading `@wllama/wllama`: re-copy `esm/wasm/wllama.wasm` into `public/wllama/` (the version must match the JS).
-  Upgrading `@huggingface/transformers`: re-copy `ort-wasm-simd-threaded.wasm` from
-  `node_modules/onnxruntime-web/dist/` into `public/ort/` (versions must match).
+- `scripts/copy-runtime.mjs` runs before `dev` and `build` and copies `wllama.wasm`, the wllama compat build
+  (`public/wllama/compat/`, used by browsers without JSPI/relaxed SIMD such as Safari) and ONNX Runtime's .wasm from
+  node_modules into `public/`. It fails on a version mismatch. Nothing is loaded from a CDN at run time.
+- Every downloaded file has a `sha256` + `bytes` in `models.config.js`. wllama files are hashed in the worker after
+  download (marker in OPFS `edu-verified/` skips the re-hash while name/size/lastModified match); Transformers.js files
+  are hashed as they stream and again when read from the cache. A mismatch deletes the file and throws kind `integrity`.
+  A Transformers.js file that isn't listed in `files` is blocked.
+
+## Before changing a pinned model or runtime version
+
+1. **Model file:** take the new commit from the maker's own repo (Qwen/, BAAI/; never a third-party conversion), read the
+   license on that commit, then update `rev`, `bytes` and `sha256` in `models.config.js`. Get the sha256 from
+   `https://huggingface.co/api/models/<repo>/paths-info/<rev>` (LFS oid) **and** confirm it by hashing the real file
+   (`curl -sL <resolve url> | shasum -a 256`). For Transformers.js models, list every fetched file in `files`.
+2. **Runtime (wllama, wllama-compat, transformers, onnxruntime-web):** exact versions only in `package.json`, `npm install`,
+   check the release notes for new CDN defaults (wllama's `setCompat`, ORT `wasmPaths`), then `npm run build` (the copy
+   script must pass) and look at the network tab: only this site, huggingface.co and *.hf.co.
+3. **Run the checks:** `node scripts/edu-tests/run.mjs` and `node scripts/edu-tests/sha256.test.mjs`, then re-run every
+   lesson live on the production build (`npm run build`, `wrangler pages dev dist`) with zero CSP / Trusted Types errors in
+   the console and `crossOriginIsolated === true` on /education/.
+4. **Home page:** if the inline `<script>` or `<style>` in `index.html` changed (or Vite minifies differently), recompute
+   their sha256 from `dist/index.html` and update the `/*` CSP in `public/_headers`.
+5. `npm audit` and read anything new.
+6. **New lesson text:** the filter sweep in `run.mjs` must still report 0 hits on the site's own strings.

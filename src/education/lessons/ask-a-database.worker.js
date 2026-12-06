@@ -6,6 +6,7 @@
 
 import initSqlJs from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
+import { readOnlySql, MAX_ROWS } from './sql-guard.js'
 
 const TABLE_NOTES = {
   products: "Everything the café sells, with its price in dollars. category is one of 'Coffee', 'Tea', 'Other drinks', 'Bakery', 'Food' (spelled exactly like that).",
@@ -14,7 +15,7 @@ const TABLE_NOTES = {
   order_items: 'What was in each order: which product and how many. It has no price: join products to get products.price.',
 }
 
-const MAX_ROWS = 50
+const MAX_CELL_CHARS = 2000 // long text values are cut, so a query can't flood the page
 
 const ready = (async () => {
   const SQL = await initSqlJs({ locateFile: () => wasmUrl })
@@ -53,15 +54,23 @@ function columnNames(db, sql) {
 
 function run(db, sql) {
   const t = performance.now()
-  const stmt = db.prepare(sql)
+  // Same check as the page (single read-only SELECT), in case something gets here without it.
+  const stmt = db.prepare(readOnlySql(sql))
   try {
     const columns = stmt.getColumnNames()
     const rows = []
-    while (rows.length <= MAX_ROWS && stmt.step()) rows.push(stmt.get())
+    while (rows.length <= MAX_ROWS && stmt.step()) rows.push(stmt.get().map(cell))
     return { columns, rows: rows.slice(0, MAX_ROWS), truncated: rows.length > MAX_ROWS, ms: Math.round((performance.now() - t) * 10) / 10 }
   } finally {
     stmt.free()
   }
+}
+
+/** Cell values the page can show: long text is cut, binary data becomes a short note. */
+function cell(v) {
+  if (typeof v === 'string') return v.length > MAX_CELL_CHARS ? `${v.slice(0, MAX_CELL_CHARS)}…` : v
+  if (v instanceof Uint8Array) return `(${v.length} bytes of binary data)`
+  return v
 }
 
 self.onmessage = async ({ data }) => {

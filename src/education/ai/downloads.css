@@ -9,3 +9,16 @@
 .e-dl-btn:disabled { opacity: 0.45; cursor: default; }
 .e-dl-done { flex-basis: 100%; margin: 0; font-size: 0.86rem; color: var(--green); }
 .g-foot .e-dl-done { color: var(--green); }
+
+/* SHA-256 fingerprints in the download card's source panel (consent.js). */
+.e-fp-note { margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+.e-fp-files { list-style: none; margin: 8px 0 0; padding: 0; }
+.e-fp-files li { margin: 0 0 0.6em; color: var(--muted); }
+.e-fp-file a { overflow-wrap: anywhere; }
+.e-fp-hash { margin-top: 2px; }
+.e-fp-hash summary { cursor: pointer; color: var(--dim); font-size: 0.8rem; }
+.e-fp-hash summary:hover { color: var(--fg); }
+.e-fp-hash code, .e-fp-full { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.78rem; }
+.e-fp-more { margin-left: 4px; }
+.e-fp-hash[open] .e-fp-more { display: none; }
+.e-fp-full { display: block; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); color: var(--fg); overflow-wrap: anywhere; word-break: break-all; user-select: all; }

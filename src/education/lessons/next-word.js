@@ -4,7 +4,8 @@
    The local version had to count many samples because LM Studio gives no odds; here we get the real ones. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, examples, slider, textInput, button, notice, barChart, codeView, details, sleep } from '../ui.js'
+import { h, stage, remember, examples, slider, textInput, button, notice, barChart, codeView, details, sleep, aiLabel, blockedNotice, promptBlocked } from '../ui.js'
+import { checkText, checkPartial, clampInput } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { createSession, replayMissing, RECORD_MODE } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
@@ -65,6 +66,8 @@ const temp = slider({
   onInput: (v) => { state.temp = v; scheduleRefresh() },
 })
 const sentence = h('p', { class: 'nw-sent', 'aria-live': 'polite' })
+const sentenceLabel = aiLabel('The highlighted pieces were picked from a small AI model\'s guesses on your device, not written by Kevin.')
+sentenceLabel.hidden = true
 const bars = barChart([], { onPick: (row) => pickRow(row) })
 const barsWrap = h('div', { class: 'nw-bars' })
 const pickNote = h('p', { class: 'nw-note' })
@@ -75,7 +78,7 @@ const resetBtn = button('Start over', { variant: 'quiet', onClick: () => { state
 stopBtn.hidden = true
 const recordBar = h('div')
 const promptView = codeView('', { title: 'Exactly what the model is sent each time' })
-s2.body.append(temp.el, sentence, barsWrap, pickNote, h('div', { class: 'e-row nw-actions' }, pickBtn, autoBtn, stopBtn, resetBtn), recordBar,
+s2.body.append(temp.el, sentence, sentenceLabel, barsWrap, pickNote, h('div', { class: 'e-row nw-actions' }, pickBtn, autoBtn, stopBtn, resetBtn), recordBar,
   details('What the model is sent', h('div', {},
     h('p', { class: 'nw-small', text: "These lesson models are chat models, so we tell them to continue your text and show them how with three short examples (written by Kevin, not by the model). Then your text goes in as the last message." }),
     promptView.el)))
@@ -150,6 +153,16 @@ const isEnd = (token) => !token || /^<\|[^|]*\|>$/.test(token) || /^<(end_of_tur
 const full = () => state.base + state.added.join('')
 
 function drawSentence() {
+  // The sentence mixes the visitor's start with model-picked pieces: run it through the output filter.
+  const chk = state.added.length ? checkPartial(full()) : { ok: true }
+  state.blocked = chk.ok ? null : chk.category
+  sentenceLabel.hidden = !state.added.length || !!state.blocked
+  if (state.blocked) {
+    state.stop = true
+    promptView.set('(hidden)')
+    sentence.replaceChildren(blockedNotice(state.blocked))
+    return
+  }
   promptView.set([...PROMPT, { role: 'user', content: full() }].map((m) => `[${m.role}]\n${m.content}`).join('\n\n'))
   sentence.replaceChildren(
     h('span', { text: state.base }),
@@ -197,10 +210,15 @@ function render(ev, { mode, meta }) {
   }
 }
 
+/** A guessed piece is model output too: hide one that trips the filter (on its own or added to the text). */
+const pieceOk = (text, token) => checkText(token).ok && checkText(text + token).ok
+
 function drawOdds(ev) {
   state.last = ev
+  if (state.blocked) return
   const top = ev.options.map((o) => ({
-    label: isEnd(o.token) ? '(end of message)' : ev.first ? joinPiece(ev.text, o.token) : o.token,
+    label: isEnd(o.token) ? '(end of message)' : !pieceOk(ev.text, o.token) ? '(hidden)' : ev.first ? joinPiece(ev.text, o.token) : o.token,
+    hidden: !isEnd(o.token) && !pieceOk(ev.text, o.token),
     value: o.p || 0,
     token: o.token,
     highlight: ev.picked != null && o.token === ev.picked,
@@ -209,13 +227,13 @@ function drawOdds(ev) {
   const rows = [...top, { label: 'everything\u00a0else', value: Math.max(0, ev.rest), token: null }]
   bars.set(rows)
   bars.el.querySelectorAll('.e-bar').forEach((b, i) => {
-    if (rows[i].token == null || isEnd(rows[i].token)) { b.disabled = true; b.classList.add('nw-rest') }
+    if (rows[i].token == null || isEnd(rows[i].token) || rows[i].hidden) { b.disabled = true; b.classList.add('nw-rest') }
     if (state.mode !== 'live') b.disabled = true
   })
   barsWrap.replaceChildren(bars.el)
   pickNote.textContent = [
     `Temperature ${ev.temperature}.`,
-    ev.picked != null ? `The model picked "${isEnd(ev.picked) ? '(end of message)' : ev.picked}"${picked ? ', which is outside its top 5' : ''}.` : '',
+    ev.picked != null ? `The model picked "${isEnd(ev.picked) ? '(end of message)' : pieceOk(ev.text, ev.picked) ? ev.picked : '(hidden)'}"${picked ? ', which is outside its top 5' : ''}.` : '',
     ev.ms != null ? `${ev.ms} ms` : '',
   ].filter(Boolean).join(' ')
 }
@@ -252,6 +270,7 @@ function addPiece(token, first, by) {
 
 /** The odds for the next token, nobody picks yet. */
 async function askOdds() {
+  if (state.blocked) return
   const { steps, ms } = await generate(1)
   showStep(steps[0], { first: true, picked: false, ms })
 }
@@ -276,7 +295,9 @@ const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 function freshStart() {
   if (state.mode === 'replay') return
   if (!input.value.trim()) return
-  state.base = input.value
+  state.base = clampInput(input.value)
+  const stop = promptBlocked(state.base)
+  if (stop) { barsWrap.replaceChildren(stop); return }
   state.example = exampleId(state.base)
   guarded(async () => {
     const cur = llm.current()
@@ -288,7 +309,7 @@ function freshStart() {
 }
 
 function pickRow(row) {
-  if (row.token == null || isEnd(row.token)) return
+  if (row.token == null || isEnd(row.token) || row.hidden || state.blocked) return
   guarded(async () => {
     addPiece(row.token, state.last?.first, 'you')
     await askOdds()

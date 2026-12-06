@@ -6,7 +6,8 @@
    The document is the made-up "Norrland Atlas 14 Pro" spec sheet, served from /edu/laptop-specs.md. */
 
 import './shared-docs.css'
-import { h, esc } from '../ui.js'
+import { h, aiLabel, blockedNotice } from '../ui.js'
+import { checkText } from '../ai/output-filter.js'
 import { detect, getTierOverride } from '../ai/capabilities.js'
 
 export const DOC_URL = '/edu/laptop-specs.md'
@@ -414,25 +415,44 @@ export function raw(label, text) {
 export function renderMarkdown(md) {
   const root = h('div', { class: 'd-md' })
   let list = null
-  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<i>$2</i>')
+  // **bold** and *italic* become <b>/<i> elements around text nodes: no HTML strings involved.
+  const inline = (s) => {
+    const out = []
+    for (const part of s.split(/(\*\*.+?\*\*)/g)) {
+      if (/^\*\*.+\*\*$/.test(part)) { out.push(h('b', { text: part.slice(2, -2) })); continue }
+      let last = 0
+      for (const m of part.matchAll(/(^|[^*])\*([^*]+)\*(?!\*)/g)) {
+        out.push(part.slice(last, m.index) + m[1], h('i', { text: m[2] }))
+        last = m.index + m[0].length
+      }
+      out.push(part.slice(last))
+    }
+    return out.filter((x) => x !== '')
+  }
   for (const line of md.split(/\r?\n/)) {
     const s = line.trim()
     if (!s.startsWith('- ')) list = null
     if (!s) continue
-    if (s.startsWith('## ')) root.append(h('h4', { html: inline(s.slice(3)) }))
-    else if (s.startsWith('# ')) root.append(h('h3', { html: inline(s.slice(2)) }))
+    if (s.startsWith('## ')) root.append(h('h4', {}, inline(s.slice(3))))
+    else if (s.startsWith('# ')) root.append(h('h3', {}, inline(s.slice(2))))
     else if (s.startsWith('- ')) {
       if (!list) root.append((list = h('ul')))
-      list.append(h('li', { html: inline(s.slice(2)) }))
-    } else root.append(h('p', { html: inline(s) }))
+      list.append(h('li', {}, inline(s.slice(2))))
+    } else root.append(h('p', {}, inline(s)))
   }
   return root
 }
 
-/** Plain text with citation markers turned into hover chips. pattern: RegExp with one group (the id);
-    lookup(id) -> { title } or null. Text goes in as text nodes, never HTML. */
+/** A model answer with citation markers turned into hover chips. pattern: RegExp with one group (the id);
+    lookup(id) -> { title } or null. Text goes in as text nodes, never HTML. The answer runs through the
+    output filter (a hidden answer shows the notice instead) and carries the AI label. */
 export function citedText(text, pattern, lookup, label = (m) => m) {
   const el = h('div', { class: 'd-answer' })
+  const check = checkText(text)
+  if (!check.ok) {
+    el.append(blockedNotice(check.category), aiLabel())
+    return el
+  }
   let last = 0
   for (const m of text.matchAll(pattern)) {
     el.append(text.slice(last, m.index))
@@ -440,7 +460,7 @@ export function citedText(text, pattern, lookup, label = (m) => m) {
     el.append(hit ? h('span', { class: 'd-cite', title: hit.title, tabindex: '0', text: label(m[1]) }) : m[0])
     last = m.index + m[0].length
   }
-  el.append(text.slice(last))
+  el.append(text.slice(last), aiLabel())
   return el
 }
 

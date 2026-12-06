@@ -6,7 +6,8 @@
    The tokenizer part needs only the tokenizer (about 7 MB); the model step is optional. */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, slider, button, notice, stats, codeView, details, esc } from '../ui.js'
+import { h, stage, remember, slider, button, notice, stats, codeView, details, esc, modelText, aiLabel, blockedNotice } from '../ui.js'
+import { checkText } from '../ai/output-filter.js'
 import { consentCard } from '../ai/consent.js'
 import { createSession, replayMissing, RECORD_MODE } from '../ai/replay.js'
 import * as tok from '../ai/tokenizer.js'
@@ -288,6 +289,9 @@ function render(ev, { mode, meta }) {
     sentDetails.hidden = false
     askOut.replaceChildren(notice('info', `Sending ${ev.used.toLocaleString()} tokens of chat to the model. ${ev.noteIn ? 'The note is in there.' : 'The note is not in there.'}`))
   } else if (ev.type === 'answer') {
+    // The answer is model text: run it through the output filter before showing it.
+    const chk = checkText(ev.text)
+    if (!chk.ok) { askOut.replaceChildren(blockedNotice(chk.category)); return }
     const found = /7734/.test(ev.text)
     const s = st.last
     const kind = found ? 'ok' : s?.noteIn ? 'warn' : 'error'
@@ -295,6 +299,7 @@ function render(ev, { mode, meta }) {
     const box = h('div', { class: `e-notice is-${kind} cw-result` },
       h('b', { text: head }),
       h('p', {}, 'The AI said: ', h('q', { text: ev.text.trim() })),
+      aiLabel(),
       h('p', { class: 'cw-small', text: [ev.promptTokens ? `The model read ${ev.promptTokens.toLocaleString()} tokens in total (chat, instructions and question).` : '', ev.ms ? `${(ev.ms / 1000).toFixed(1)} s` : ''].filter(Boolean).join(' ') }))
     if (!found && s?.noteIn) box.append(h('p', { class: 'cw-small', text: 'Small models miss things even when they\'re right there. Bigger models are better at it, but not perfect.' }))
     askOut.replaceChildren(box)

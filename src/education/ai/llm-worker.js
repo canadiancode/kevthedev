@@ -3,18 +3,32 @@
    never clicks Download never fetches it. Talk to it through llm.js only.
 
    The model is one GGUF file, downloaded from its maker's own Hugging Face repository at a pinned
-   commit and kept in the browser's private file storage (OPFS, folder "cache").
+   commit and kept in the browser's private file storage (OPFS, folder "cache"). wllama downloads it
+   (in parts, resuming after a dropped connection); before it's loaded, this worker checks the whole
+   file against the SHA-256 in models.config.js. A file that doesn't match is deleted and not loaded.
+
+   Checking 2.5 GB takes a while, so after a file matched once a small marker is saved next to it
+   (OPFS folder "edu-verified": file name, size, last-modified time, SHA-256). While the marker still
+   matches the file, the check is skipped; if the file's size or last-modified time changes, or the
+   expected SHA-256 changes, it's checked again in full.
 
    Messages in:  { id, type: 'load'|'chat'|'abort'|'unload', ... }
    Messages out: { id, type: 'progress'|'delta'|'done'|'error', ... } */
+
+import { hashBlob, mismatchMessage, VERIFIED_DIR } from './sha256.js'
 
 let mod = null
 let wllama = null
 let loadedUrl = null
 let loadedCtx = null
 let chatAbort = null
+let threadInfo = null // how many threads llama.cpp runs with (logged, and returned by load)
 
+// Both builds of the runtime come from this site, never a CDN: the main build, and the compatibility
+// build that wllama switches to on browsers without JSPI or relaxed SIMD (Safari). wllama's default
+// for the latter is cdn.jsdelivr.net, which the CSP blocks anyway. scripts/copy-runtime.mjs copies both.
 const WASM = { default: new URL('/wllama/wllama.wasm', self.location.origin).href }
+const COMPAT_WASM = { wasm: new URL('/wllama/compat/wllama.wasm', self.location.origin).href }
 
 async function lib() {
   if (!mod) mod = await import('@wllama/wllama')
@@ -26,7 +40,8 @@ function describe(err) {
   const name = err?.name || 'Error'
   const message = String(err?.message || err)
   let kind = 'other'
-  if (name === 'WllamaAbortError' || name === 'AbortError') kind = 'aborted'
+  if (err?.kind === 'integrity') kind = 'integrity'
+  else if (name === 'WllamaAbortError' || name === 'AbortError') kind = 'aborted'
   else if (err?.type === 'kv_cache_full' || /context (window )?size|exceed(s|ed)? (the )?(available )?context|kv cache|kv_cache|n_ctx/i.test(message)) kind = 'context'
   else if (/device (was )?lost|GPUDevice.*lost/i.test(message)) kind = 'device-lost'
   else if (/out of memory|OutOfMemory|failed to allocate|insufficient memory|Cannot enlarge memory|Aborted\(OOM\)/i.test(message)) kind = 'oom'
@@ -48,6 +63,68 @@ async function inCache(cm, url, bytes) {
   }
 }
 
+/* The "checked" marker of a cached file: OPFS edu-verified/<cache name>.json. */
+async function markerDir(create = false) {
+  const root = await navigator.storage.getDirectory()
+  return root.getDirectoryHandle(VERIFIED_DIR, { create })
+}
+async function readMarker(name) {
+  try {
+    const f = await (await (await markerDir()).getFileHandle(`${name}.json`)).getFile()
+    return JSON.parse(await f.text())
+  } catch {
+    return null
+  }
+}
+async function writeMarker(name, marker) {
+  const handle = await (await markerDir(true)).getFileHandle(`${name}.json`, { create: true })
+  const bytes = new TextEncoder().encode(JSON.stringify(marker))
+  if (handle.createSyncAccessHandle) {
+    // Workers have sync access handles everywhere OPFS exists (createWritable is missing in older Safari).
+    const h = await handle.createSyncAccessHandle()
+    try {
+      h.truncate(0)
+      h.write(bytes, { at: 0 })
+      h.flush()
+    } finally {
+      h.close()
+    }
+  } else {
+    const w = await handle.createWritable()
+    await w.write(bytes)
+    await w.close()
+  }
+}
+async function deleteMarker(name) {
+  try {
+    await (await markerDir()).removeEntry(`${name}.json`)
+  } catch {}
+}
+
+const integrityError = (message) => Object.assign(new Error(message), { name: 'IntegrityError', kind: 'integrity' })
+
+/**
+ * Check the cached file against its SHA-256 (or a still-valid marker). On a mismatch: delete the file
+ * and its marker, and throw. Returns true if it was hashed now, false if the marker was still valid.
+ */
+async function verifyCached(cm, name, file, expected, bytes, report) {
+  const marker = await readMarker(name)
+  if (marker && marker.name === name && marker.size === file.size && marker.lastModified === file.lastModified && marker.sha256 === expected) return false
+  await deleteMarker(name)
+  let got = null
+  if (file.size === bytes) {
+    report(0)
+    got = await hashBlob(file, { onProgress: report })
+  }
+  if (got !== expected) {
+    await cm.delete(name).catch(() => {})
+    const why = file.size !== bytes ? `It has ${file.size} bytes instead of ${bytes}.` : ''
+    throw integrityError(mismatchMessage('The downloaded model file', expected, got, `${why} It was deleted and not loaded; download it again.`))
+  }
+  await writeMarker(name, { name, size: file.size, lastModified: file.lastModified, sha256: got, checkedAt: Date.now() }).catch(() => {})
+  return true
+}
+
 self.onmessage = async ({ data: msg }) => {
   const { id, type } = msg
   try {
@@ -57,22 +134,43 @@ self.onmessage = async ({ data: msg }) => {
         await wllama.exit().catch(() => {})
         wllama = null
       }
-      if (!wllama) wllama = new Wllama(WASM, { suppressNativeLog: true, allowOffline: true })
-      const fromCache = await inCache(wllama.cacheManager, msg.url, msg.bytes)
+      if (!wllama) {
+        wllama = new Wllama(WASM, { suppressNativeLog: true, allowOffline: true })
+        wllama.setCompat(COMPAT_WASM)
+      }
+      if (!msg.sha256) throw integrityError('This model has no SHA-256 fingerprint in models.config.js, so it is not loaded.')
+      const cm = wllama.cacheManager
+      const fromCache = await inCache(cm, msg.url, msg.bytes)
+      let verified = false
       if (!wllama.isModelLoaded()) {
-        await wllama.loadModelFromUrl(msg.url, {
+        // 1. Download into the cache (or find it there).
+        const model = await wllama.modelManager.getModelOrDownload(
+          { url: msg.url },
+          { progressCallback: ({ loaded, total }) => post({ id, type: 'progress', progress: { phase: 'download', progress: total ? loaded / total : 0, loaded, total } }) },
+        )
+        // 2. Check it. The File handed to wllama is the one that was hashed (a File from OPFS is a
+        //    snapshot: reading it fails if the file changes afterwards).
+        const name = await cm.getNameFromURL(msg.url)
+        const [file] = await model.open()
+        if (!file) throw integrityError('The downloaded model file is missing from the browser storage.')
+        const report = (f) => post({ id, type: 'progress', progress: { phase: 'verify', progress: f, text: `Checking file fingerprint… ${Math.floor(f * 100)}%` } })
+        verified = await verifyCached(cm, name, file, msg.sha256, msg.bytes, report)
+        // 3. Load exactly that file.
+        await wllama.loadModel([file], {
           n_ctx: msg.contextWindow,
           n_parallel: 1,
           // Keep Qwen3's <think>…</think> in the reply text (llm.js splits it) and don't turn
           // <tool_call> text into structured calls: the lessons parse the raw reply themselves.
           reasoning_format: 'none',
           skip_chat_parsing: true,
-          progressCallback: ({ loaded, total }) => post({ id, type: 'progress', progress: { progress: total ? loaded / total : 0, loaded, total } }),
         })
+        const threads = { threads: wllama.getNumThreads(), multithread: wllama.isMultithread(), crossOriginIsolated: !!self.crossOriginIsolated, hardwareConcurrency: navigator.hardwareConcurrency || null }
+        console.info(`[llm] wllama loaded ${msg.url.split('/').pop()}: ${threads.threads} thread(s), multithread ${threads.multithread}, crossOriginIsolated ${threads.crossOriginIsolated}, hardwareConcurrency ${threads.hardwareConcurrency}, fingerprint ${verified ? 'checked now' : 'checked earlier (marker)'}`)
+        threadInfo = threads
       }
       loadedUrl = msg.url
       loadedCtx = msg.contextWindow
-      post({ id, type: 'done', result: { modelId: msg.url, fromCache, webgpu: wllama.isSupportWebGPU?.() ?? null } })
+      post({ id, type: 'done', result: { modelId: msg.url, fromCache, verified, ...(threadInfo || {}), webgpu: wllama.isSupportWebGPU?.() ?? null } })
     } else if (type === 'chat') {
       if (!wllama?.isModelLoaded()) throw new Error('No model is loaded yet.')
       chatAbort = new AbortController()
@@ -137,6 +235,7 @@ self.onmessage = async ({ data: msg }) => {
       await wllama?.exit().catch(() => {})
       wllama = null
       loadedUrl = null
+      threadInfo = null
       post({ id, type: 'done', result: true })
     } else {
       throw new Error(`Unknown message ${type}`)

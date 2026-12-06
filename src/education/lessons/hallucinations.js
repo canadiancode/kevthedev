@@ -4,7 +4,8 @@
    details change. Ported from Abliterated/webui (education_more2.py halluc_run + static/education-more2.js). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, textInput, toggle } from '../ui.js'
+import { h, stage, remember, notice, button, textInput, toggle, promptBlocked } from '../ui.js'
+import { checkText, blockedMessage, clampInput } from '../ai/output-filter.js'
 import { createSession, replayMissing } from '../ai/replay.js'
 import * as llm from '../ai/llm.js'
 import { modelCard, isLive, tokenBatcher, runError, specExcerpt, details, answerEl, banner, pill } from './trust-common.js'
@@ -55,11 +56,14 @@ s1.body.append(h('div', { class: 'ts-ask' }, input, askBtn), chips, specToggle.e
 const s2 = stage({ num: 2, title: 'Three ways to ask the same question', explain: 'Same model, same question, different instructions.' })
 const cols = {}
 const col = (tag, title) => {
-  const a = answerEl()
+  const slot = h('div')
   const meta = h('span', { class: 'ts-muted' })
-  cols[tag] = { a, meta }
-  return h('div', { class: 'ts-col' }, h('h3', { text: title }), a, meta)
+  const c = (cols[tag] = { a: null, meta, reset() { c.a = answerEl(); slot.replaceChildren(c.a.el) } })
+  c.reset()
+  return h('div', { class: 'ts-col' }, h('h3', { text: title }), slot, meta)
 }
+/** Model-written text, or the neutral notice if the output filter hides it. */
+const safe = (t) => { const r = checkText(t); return r.ok ? t : blockedMessage(r.category) }
 const sourceNote = h('p', { class: 'ts-muted' })
 s2.body.append(h('div', { class: 'ts-grid3' }, col('plain', '1. Just ask'), col('idk', '2. Allowed to say "I don\'t know"'), col('source', '3. Must answer from a source')), sourceNote)
 
@@ -91,7 +95,7 @@ main.append(
 clear()
 
 function clear() {
-  for (const c of Object.values(cols)) { c.a.textContent = ''; c.meta.replaceChildren() }
+  for (const c of Object.values(cols)) { c.reset(); c.meta.replaceChildren() }
   compare.replaceChildren()
   judgeOut.replaceChildren()
   sourceNote.textContent = ''
@@ -115,8 +119,10 @@ function pick(ex) {
 
 function ask() {
   if (state.busy) return
-  const q = input.value.replace(/\s+/g, ' ').trim().slice(0, 500)
+  const q = clampInput(input.value.replace(/\s+/g, ' ').trim().slice(0, 500))
   if (!q) return
+  const stop = promptBlocked(q)
+  if (stop) return status.replaceChildren(stop)
   if (isLive()) return runLive(q, specToggle.input.checked, state.example)
   const ex = EXAMPLES.find((e) => e.id === state.example)
   if (ex) return replay(ex.id)
@@ -145,8 +151,9 @@ async function runLive(q, spec, example) {
     for (const tag of ['plain', 'idk', 'source']) {
       emit('start', { tag })
       const sys = tag === 'source' ? HAL_SYS.source + ex.text : HAL_SYS[tag]
-      const b = tokenBatcher(emit, { tag })
-      const r = await llm.chat([{ role: 'system', content: sys }, { role: 'user', content: q }], { onToken: b.onToken, max_tokens: 350, temperature: 0.7 })
+      const ctrl = new AbortController()
+      const b = tokenBatcher(emit, { tag }, { controller: ctrl })
+      const r = await llm.chat([{ role: 'system', content: sys }, { role: 'user', content: q }], { onToken: b.onToken, max_tokens: 350, temperature: 0.7, signal: ctrl.signal })
       b.flush()
       emit('answer', { tag, text: r.answer.trim(), ms: r.ms })
     }
@@ -154,8 +161,9 @@ async function runLive(q, spec, example) {
     for (let i = 0; i < 3; i++) {
       const tag = `try${i}`
       emit('start', { tag })
-      const b = tokenBatcher(emit, { tag })
-      const r = await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 1.0 })
+      const ctrl = new AbortController()
+      const b = tokenBatcher(emit, { tag }, { controller: ctrl })
+      const r = await llm.chat([{ role: 'user', content: q }], { onToken: b.onToken, max_tokens: 250, temperature: 1.0, signal: ctrl.signal })
       b.flush()
       answers.push(r.answer.trim())
       emit('answer', { tag, text: r.answer.trim(), ms: r.ms })
@@ -183,7 +191,7 @@ function render(ev, { mode, meta }) {
       input.value = ev.question
       specToggle.input.checked = ev.spec
       badge.set('replay', meta.modelLabel)
-      status.replaceChildren(notice('info', `Recorded run of <b>${meta.modelLabel}</b> ${meta.device || ''}, ${new Date(meta.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`))
+      status.replaceChildren(h('div', { class: 'e-notice is-info', role: 'status' }, 'Recorded run of ', h('b', { text: meta.modelLabel || '' }), ` ${meta.device || ''}, ${new Date(meta.recordedAt).toLocaleDateString()}. Load the model above to run it yourself.`))
     }
     sourceNote.textContent = ev.spec
       ? `Source for column 3: the parts of the spec sheet that match the question (${ev.sections.join(', ') || 'only its title'}). The whole sheet is too long for a small model's memory.`
@@ -192,17 +200,17 @@ function render(ev, { mode, meta }) {
     if (ev.tag === 'judge') judgeOut.replaceChildren(h('p', { class: 'ts-muted', text: 'Asking the model to compare the three tries…' }))
     else {
       if (ev.tag === 'try0') s3.setIdle(false)
-      cols[ev.tag].a.textContent = ''
+      cols[ev.tag].reset()
       cols[ev.tag].meta.replaceChildren(pill('busy', 'writing…'))
     }
   } else if (ev.type === 'tok') {
-    cols[ev.tag].a.textContent += ev.text
+    cols[ev.tag].a.append(ev.text)
   } else if (ev.type === 'answer') {
-    cols[ev.tag].a.textContent = ev.text
+    cols[ev.tag].a.set(ev.text)
     cols[ev.tag].meta.textContent = `${(ev.ms / 1000).toFixed(1)} s`
   } else if (ev.type === 'judge') {
     judgeOut.replaceChildren(
-      banner(ev.agree ? 'good' : 'bad', ev.agree ? 'The model thinks the three tries agree.' : 'The model thinks the three tries disagree: a sign of made-up details.', ev.why),
+      banner(ev.agree ? 'good' : 'bad', ev.agree ? 'The model thinks the three tries agree.' : 'The model thinks the three tries disagree: a sign of made-up details.', safe(ev.why)),
       h('p', { class: 'ts-muted', text: "That verdict comes from the same small model, so it's a hint, not proof. The list above it was made by plain code." }),
     )
   } else if (ev.type === 'end') {
@@ -212,7 +220,7 @@ function render(ev, { mode, meta }) {
 
 /** Plain code, not AI: which numbers and names show up in every try, and which only in some. */
 function drawCompare() {
-  const sets = [0, 1, 2].map((i) => details(cols[`try${i}`].a.textContent))
+  const sets = [0, 1, 2].map((i) => { const a = cols[`try${i}`].a; return details(a.blocked ? '' : a.value) })
   const all = [...new Set(sets.flat())]
   if (!all.length) {
     compare.replaceChildren(h('p', { class: 'ts-muted', text: 'No numbers or names to compare in these answers.' }))

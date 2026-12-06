@@ -6,7 +6,7 @@
    which measured the owner's LM Studio model; here it measures the browser model). */
 
 import { mountLesson } from '../shell.js'
-import { h, stage, remember, notice, button, stats, barChart } from '../ui.js'
+import { h, stage, remember, notice, button, stats, barChart, aiText } from '../ui.js'
 import { consentCard } from '../ai/consent.js'
 import { detect } from '../ai/capabilities.js'
 import * as llm from '../ai/llm.js'
@@ -60,7 +60,10 @@ const s3 = stage({
 const picker = h('div')
 const cardSlot = h('div')
 const runRow = h('div', { class: 'e-row ra-run' })
-const outText = h('div', { class: 'ra-speed-text', 'aria-live': 'polite' })
+// The model's reply: filtered by the output filter as it streams, and labelled as AI-written.
+const outAnswer = aiText('', { class: 'ra-speed-text' })
+outAnswer.body.setAttribute('aria-live', 'polite')
+const outText = outAnswer.el
 const liveStats = stats([])
 const resultOut = h('div')
 const runsChart = barChart([], { format: (v) => `${v.toFixed(1)} tok/s`, showWhitespace: false })
@@ -117,7 +120,8 @@ async function runTest() {
   runBtn.disabled = true
   stopBtn.hidden = false
   outText.hidden = false
-  outText.textContent = ''
+  outAnswer.blocked = null
+  outAnswer.set('')
   resultOut.replaceChildren()
   liveStats.set([{ label: 'Waiting for the first token…', muted: true }])
   const t0 = performance.now()
@@ -132,7 +136,8 @@ async function runTest() {
         const now = performance.now()
         if (tFirst == null) tFirst = now
         chunks++
-        outText.textContent += delta
+        outAnswer.append(delta)
+        if (outAnswer.blocked) test.ctrl.abort() // stop writing once the text trips the filter
         const el = (now - tFirst) / 1000
         liveStats.set([
           { value: secs((tFirst - t0) / 1000), label: 'to first token' },
@@ -142,6 +147,7 @@ async function runTest() {
       },
     })
     const tEnd = performance.now()
+    outAnswer.set(outAnswer.value)
     if (tFirst == null) throw Object.assign(new Error('The model returned no text.'), { kind: 'other' })
     const tokens = r.usage?.completion_tokens || chunks
     const ex = r.usage?.extra || {}
