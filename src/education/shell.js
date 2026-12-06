@@ -58,8 +58,7 @@ export function mountLesson({ slug, idea = '', title, root = document.body } = {
   const layout = h('div', { class: 'e-layout' }, h('div', { class: 'e-side-wrap' }, sideToggle, side), article)
   const foot = h('footer', { class: 'g-foot e-foot' },
     downloadsBar(),
-    h('p', { html: 'Made by <a href="/">KevTheDev</a> in BC. The models here are small and run on your device, so expect them to be wrong sometimes. That\'s part of the lesson. Nothing you type is sent anywhere.' }),
-    h('p', { class: 'g-foot-social' }, 'Follow along on Instagram: ', h('a', { href: 'https://www.instagram.com/dev_with_kev/', target: '_blank', rel: 'noopener noreferrer', text: '@dev_with_kev' })))
+    h('p', { html: 'Made by <a href="/">KevTheDev</a> in BC. The models here are small and run on your device, so expect them to be wrong sometimes. That\'s part of the lesson. Nothing you type is sent anywhere. Follow along on Instagram: <a href="https://www.instagram.com/dev_with_kev/" target="_blank" rel="noopener noreferrer">@dev_with_kev</a>' }))
 
   root.replaceChildren(nav, layout, foot)
   wireBackLinks()

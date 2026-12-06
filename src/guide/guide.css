@@ -425,7 +425,6 @@ main { padding: 0 var(--gutter); }
 
 .g-foot { max-width: var(--col); margin: 0 auto; padding: 40px var(--gutter) 64px; border-top: 1px solid var(--line); }
 .g-foot p { font-size: 0.82rem; color: var(--dim); }
-.g-foot .g-foot-social { margin-top: 10px; }
 
 @media (max-width: 720px) {
   .g-crumb { display: none; }
