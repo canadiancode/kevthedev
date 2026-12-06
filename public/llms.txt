@@ -13,7 +13,7 @@ The main site is a single page at https://kevthedev.site/, plus free guides unde
 ## Resources
 
 - [Instructions](https://kevthedev.site/instructions/): index of the free copy-paste guides
-- [Education tools](https://kevthedev.site/education/): interactive lessons that run small AI models in the visitor's own browser to show how AI works step by step: 24 lessons covering tokens, prompting, RAG, tool calling, MCP, agents, hallucinations, prompt injection and running models locally. Every download is asked for first and links to its official source; questions never leave the device
+- [Education tools](https://kevthedev.site/education/): interactive lessons that run small AI models in the visitor's own browser to show how AI works step by step: 25 lessons covering tokens, prompting, RAG, tool calling, MCP, agents, hallucinations, prompt injection, the local AI stack (model, runtime, interface) and running models locally. Every download is asked for first and links to its official source; questions never leave the device
 - [Run your own AI on your own computer](https://kevthedev.site/instructions/local-models/): free step-by-step guide to running an abliterated (uncensored) open model offline with Ollama. Claude or ChatGPT does the setup using copy-paste prompts with safety checks built in.
 
 ## Work

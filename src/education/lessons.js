@@ -47,6 +47,7 @@ export const LESSONS = [
   L('guardrails', 'security', 'Guardrails', 'The safety layers around a model, and what gets through.', 'model'),
   L('safe-or-risky', 'security', 'Safe or risky?', 'Which files and commands would you let an agent touch?', 'none'),
 
+  L('local-stack', 'running-ai', 'The local AI stack', 'Model, runtime and interface: the three layers of running AI yourself, and what inference does.', 'model'),
   L('model-size', 'running-ai', 'Model size & quantization', 'What "27B" and "4-bit" actually mean.', 'none'),
   L('will-it-fit', 'running-ai', 'Will it fit?', 'Pick your memory and see which models your computer can run.', 'none'),
   L('local-vs-cloud', 'running-ai', 'Local vs cloud', 'Privacy, cost and speed, with a speed test on your device.', 'model'),

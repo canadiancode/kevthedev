@@ -778,6 +778,8 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
   text-transform: none;
 }
 .form input:focus, .form textarea:focus { outline: none; border-color: var(--copper); }
+/* Message box: grows downward only, up to a sensible height, then scrolls. */
+.form textarea { resize: vertical; min-height: 120px; max-height: 360px; }
 .form .pill { justify-self: start; }
 .hp { position: absolute; left: -9999px; }
 .form-status { grid-column: 1 / -1; min-height: 1.6em; margin: 0; font-size: 0.9rem; }
