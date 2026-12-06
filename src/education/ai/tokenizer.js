@@ -17,7 +17,7 @@ async function lib() {
   return T
 }
 
-const fileUrl = (name) => `https://huggingface.co/${TOKENIZERS[name].repo}/resolve/main/tokenizer.json`
+const fileUrl = (name) => `https://huggingface.co/${TOKENIZERS[name].repo}/resolve/${TOKENIZERS[name].revision}/tokenizer.json`
 
 /**
  * @param {string} name key of TOKENIZERS in models.config.js
@@ -32,6 +32,7 @@ export async function load(name = DEFAULT_TOKENIZER, { onProgress, signal } = {}
   const t = await lib()
   const files = {}
   const work = t.AutoTokenizer.from_pretrained(cfg.repo, {
+    revision: cfg.revision,
     progress_callback: (p) => {
       if (p.status !== 'progress' || !p.total) return
       files[p.file] = p

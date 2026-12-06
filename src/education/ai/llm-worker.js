@@ -13,12 +13,13 @@ async function lib() {
   return webllm
 }
 
-/** WebLLM's own model record, with model_lib pointing at our self-hosted copy. */
-function appConfigFor(w, modelId, libPath) {
+/** WebLLM's own model record, with model_lib pointing at our self-hosted copy and the weights
+    locked to one Hugging Face commit (modelUrl ends in /resolve/<commit>/). */
+function appConfigFor(w, modelId, libPath, modelUrl) {
   const rec = w.prebuiltAppConfig.model_list.find((m) => m.model_id === modelId)
   if (!rec) throw new Error(`WebLLM doesn't know the model ${modelId}`)
   const model_lib = libPath ? new URL(libPath, self.location.origin).href : rec.model_lib
-  return { ...w.prebuiltAppConfig, model_list: [{ ...rec, model_lib }] }
+  return { ...w.prebuiltAppConfig, model_list: [{ ...rec, model: modelUrl || rec.model, model_lib }] }
 }
 
 /** Turn whatever went wrong into something the page can explain in plain words. */
@@ -43,7 +44,7 @@ self.onmessage = async ({ data: msg }) => {
   try {
     if (type === 'load') {
       const w = await lib()
-      const appConfig = appConfigFor(w, msg.modelId, msg.lib)
+      const appConfig = appConfigFor(w, msg.modelId, msg.lib, msg.modelUrl)
       const fromCache = await w.hasModelInCache(msg.modelId, appConfig).catch(() => false)
       if (!engine) engine = new w.MLCEngine({ appConfig, initProgressCallback: (p) => post({ id, type: 'progress', progress: p }) })
       else {

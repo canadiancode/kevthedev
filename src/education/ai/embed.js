@@ -67,7 +67,7 @@ export async function load({ onProgress, signal } = {}) {
   info.fromCache = await isCached()
   const onAbort = () => kill(Object.assign(new Error('Download cancelled.'), { kind: 'aborted' }))
   signal?.addEventListener('abort', onAbort, { once: true })
-  loading = call('load', { repo: EMBEDDER.repo, dtype: EMBEDDER.dtype }, (m) => m.type === 'progress' && onProgress?.(m.progress))
+  loading = call('load', { repo: EMBEDDER.repo, revision: EMBEDDER.revision, dtype: EMBEDDER.dtype }, (m) => m.type === 'progress' && onProgress?.(m.progress))
     .then(() => {
       ready = true
       if (!info.fromCache) navigator.storage?.persist?.().catch(() => {})
@@ -103,7 +103,7 @@ export function cosine(a, b) {
   return s
 }
 
-const modelUrl = () => `https://huggingface.co/${EMBEDDER.repo}/resolve/main/onnx/model_quantized.onnx`
+const modelUrl = () => `https://huggingface.co/${EMBEDDER.repo}/resolve/${EMBEDDER.revision}/onnx/model_quantized.onnx`
 
 /** Is the embedder already in the browser cache? Doesn't load Transformers.js. */
 export async function isCached() {

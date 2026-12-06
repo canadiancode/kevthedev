@@ -4,6 +4,10 @@
    If you upgrade web-llm: re-check the IDs, and re-copy the model libraries into public/webllm/
    from https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/<modelVersion>/
 
+   Every Hugging Face download is pinned to one exact commit (rev), so visitors get exactly the files
+   that were checked, even if a repo changes later. To move to a newer upload: check the repo's new
+   commit, update rev here, and re-test.
+
    Every chat model's compiled WebGPU library (model_lib) is served from this site (public/webllm/),
    so GitHub never needs to be in the CSP. The weights come from Hugging Face. */
 
@@ -14,7 +18,7 @@ const LIB = '/webllm/'
     source: where the files come from, shown in the consent card (see sourceInfo()). Every download
     the lessons offer must have one. Be precise: mlc-ai's repos are the official WebLLM builds of the
     model (made by the MLC team), not the creator's own upload; the creator's repo is `original`. */
-function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking = false, fullName, original }) {
+function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking = false, fullName, original, revs }) {
   return {
     label,
     params,
@@ -30,8 +34,8 @@ function chat(base, { label, params, family, downloadMB, vramMB, lib, thinking =
       buildNote: "Official WebLLM build of Qwen's original release, converted and 4-bit quantized by the MLC team.",
     },
     builds: {
-      f16: { id: `${base}-q4f16_1-MLC`, lib: `${LIB}${lib}-q4f16_1_cs1k-webgpu.wasm`, vramMB: vramMB[0] },
-      f32: { id: `${base}-q4f32_1-MLC`, lib: `${LIB}${lib}-q4f32_1_cs1k-webgpu.wasm`, vramMB: vramMB[1] },
+      f16: { id: `${base}-q4f16_1-MLC`, rev: revs[0], lib: `${LIB}${lib}-q4f16_1_cs1k-webgpu.wasm`, vramMB: vramMB[0] },
+      f32: { id: `${base}-q4f32_1-MLC`, rev: revs[1], lib: `${LIB}${lib}-q4f32_1_cs1k-webgpu.wasm`, vramMB: vramMB[1] },
     },
   }
 }
@@ -40,18 +44,22 @@ export const CHAT_MODELS = {
   'qwen2.5-0.5b': chat('Qwen2.5-0.5B-Instruct', {
     label: 'Qwen2.5 0.5B', params: '0.5B', family: 'Qwen2.5', downloadMB: 290, vramMB: [945, 1060], lib: 'Qwen2-0.5B-Instruct',
     fullName: 'Qwen2.5 0.5B Instruct', original: 'Qwen/Qwen2.5-0.5B-Instruct',
+    revs: ['32ff081fe7e4dfe4ffb167b94c66fdf11e02b8ad', '8e6ec5f417c7d0e1414703ef619b8a24686e3ab0'],
   }),
   'qwen3-0.6b': chat('Qwen3-0.6B', {
     label: 'Qwen3 0.6B', params: '0.6B', family: 'Qwen3', downloadMB: 352, vramMB: [1403, 1925], lib: 'Qwen3-0.6B', thinking: true,
     fullName: 'Qwen3 0.6B', original: 'Qwen/Qwen3-0.6B',
+    revs: ['8c14ce481d4c692769976ad52afea453a102df19', '9b4f0b05b08c692ea86fe151ea878406ad22f428'],
   }),
   'qwen3-1.7b': chat('Qwen3-1.7B', {
     label: 'Qwen3 1.7B', params: '1.7B', family: 'Qwen3', downloadMB: 984, vramMB: [2037, 2635], lib: 'Qwen3-1.7B', thinking: true,
     fullName: 'Qwen3 1.7B', original: 'Qwen/Qwen3-1.7B',
+    revs: ['80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc', 'bddd4d584cabe19113f7e4ff46fd9e73b4d3dc89'],
   }),
   'qwen3-4b': chat('Qwen3-4B', {
     label: 'Qwen3 4B', params: '4B', family: 'Qwen3', downloadMB: 2279, vramMB: [3432, 4328], lib: 'Qwen3-4B', thinking: true,
     fullName: 'Qwen3 4B', original: 'Qwen/Qwen3-4B',
+    revs: ['a5c9fab855e3ccbdfed2e7e69683d75f30332161', 'b7e4eb1ba80728187fb5df44055cc1a7c32310e0'],
   }),
 }
 
@@ -73,6 +81,7 @@ export const DEFAULT_CONTEXT_WINDOW = 4096
     query prefix on questions only. */
 export const EMBEDDER = {
   repo: 'Xenova/bge-small-en-v1.5',
+  revision: 'ea104dacec62c0de699686887e3f920caeb4f3e3',
   label: 'bge-small-en-v1.5',
   dtype: 'q8',
   downloadMB: 34,
@@ -95,6 +104,7 @@ export const EMBEDDER = {
 export const TOKENIZERS = {
   qwen: {
     repo: 'Qwen/Qwen2.5-0.5B-Instruct',
+    revision: '7ae557604adf67be50417f59c2c2f167def9a775',
     label: 'Qwen2.5 tokenizer',
     downloadMB: 7,
     source: {
@@ -150,6 +160,7 @@ export function sourceInfo(kind, m) {
   if (kind === 'model') {
     const repo = `https://huggingface.co/mlc-ai/${m.id}`
     return {
+      pinned: pinned(repo, m.rev),
       what: m.source.what,
       license: m.source.license,
       note: m.source.buildNote,
@@ -168,6 +179,7 @@ export function sourceInfo(kind, m) {
   if (kind === 'embedder') {
     const src = EMBEDDER.source
     return {
+      pinned: pinned(src.repo, EMBEDDER.revision),
       what: src.what,
       license: src.license,
       note: src.buildNote,
@@ -182,6 +194,7 @@ export function sourceInfo(kind, m) {
   }
   const t = TOKENIZERS[m || DEFAULT_TOKENIZER]
   return {
+    pinned: pinned(t.source.repo, t.revision),
     what: t.source.what,
     license: t.source.license,
     note: t.source.buildNote,
@@ -191,6 +204,14 @@ export function sourceInfo(kind, m) {
     hosts: DOWNLOAD_HOSTS,
   }
 }
+
+/** The exact commit every visitor downloads: short id for display, link to the files at that commit. */
+function pinned(repo, rev) {
+  return { short: rev.slice(0, 7), href: `${repo}/tree/${rev}` }
+}
+
+/** Base URL WebLLM downloads a chat model's files from, locked to its pinned commit. */
+export const chatModelBase = (m) => `${HF}${m.id}/resolve/${m.rev}/`
 
 /** Resolve a model key ('qwen3-1.7b') or tier ('light') to the concrete build for this GPU. */
 export function resolveChatModel(keyOrTier, { f16 = true } = {}) {

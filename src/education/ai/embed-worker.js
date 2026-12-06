@@ -29,6 +29,7 @@ self.onmessage = async ({ data: msg }) => {
       const t = await lib()
       const files = {}
       extractor = await t.pipeline('feature-extraction', msg.repo, {
+        revision: msg.revision,
         device: 'wasm',
         dtype: msg.dtype,
         progress_callback: (p) => {

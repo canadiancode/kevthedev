@@ -214,7 +214,10 @@ function sourceBlock(src) {
     h('p', { class: 'e-consent-src' },
       h('b', { text: 'Source: ' }),
       ...src.links.flatMap((l, i) => [i ? ' · ' : '', link(l.label, l.href)])),
-  ]
+    src.pinned ? h('p', { class: 'e-consent-src' },
+      h('b', { text: 'Locked version: ' }), 'everyone downloads the files exactly as they were at commit ',
+      link(src.pinned.short, src.pinned.href), ', which was checked before it went on this site. A later change to the repository does not reach you.') : null,
+  ].filter(Boolean)
   const r = src.runtime
   const more = h('details', { class: 'e-details e-consent-files' },
     h('summary', { text: 'Exactly what gets downloaded' }),

@@ -7,7 +7,7 @@
    const { data } = await llm.json(messages, schema, { max_tokens: 300 }) */
 
 import { detect } from './capabilities.js'
-import { resolveChatModel, DEFAULT_CONTEXT_WINDOW, CHAT_MODELS, TIERS } from './models.config.js'
+import { resolveChatModel, chatModelBase, DEFAULT_CONTEXT_WINDOW, CHAT_MODELS, TIERS } from './models.config.js'
 
 export class LLMError extends Error {
   /** kind: 'oom' | 'device-lost' | 'no-webgpu' | 'no-f16' | 'storage' | 'network' | 'aborted' | 'crashed' | 'context' | 'other' */
@@ -127,7 +127,7 @@ export async function load(target = 'auto', { onProgress, signal, contextWindow 
     if (mine !== loadSeq) throw cancelled() // a newer load() took over
     if (same()) return loaded
     started = true
-    loading = mineP = call('load', { modelId: m.id, lib: m.lib, contextWindow }, (msg) => msg.type === 'progress' && onProgress?.(msg.progress))
+    loading = mineP = call('load', { modelId: m.id, lib: m.lib, modelUrl: chatModelBase(m), contextWindow }, (msg) => msg.type === 'progress' && onProgress?.(msg.progress))
     const r = await mineP
     loaded = { key: m.key, id: m.id, label: m.label, downloadMB: m.downloadMB, thinking: m.thinking, tier: m.tier, contextWindow, fromCache: r.fromCache }
     if (!r.fromCache) navigator.storage?.persist?.().catch(() => {})
@@ -224,7 +224,7 @@ export async function isCached(target = 'auto') {
   }
   try {
     const cache = await caches.open('webllm/model')
-    const base = `https://huggingface.co/mlc-ai/${m.id}/resolve/main/`
+    const base = chatModelBase(m)
     const res = await cache.match(base + 'tensor-cache.json')
     if (!res) return false
     const { records } = await res.json()

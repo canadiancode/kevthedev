@@ -1,0 +1,11 @@
+/* "Your downloads" bar in the /education footers (downloads.js). */
+.e-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+.e-dl-text { flex: 1 1 320px; margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--muted); }
+.g-foot .e-dl-text { color: var(--muted); font-size: 0.86rem; }
+.e-dl-text b { color: var(--fg); font-weight: 600; }
+.e-dl-btn { flex: 0 0 auto; font: 500 0.82rem/1 var(--body); color: var(--fg); background: none; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 999px; padding: 10px 16px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+.e-dl-btn:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.e-dl-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.e-dl-btn:disabled { opacity: 0.45; cursor: default; }
+.e-dl-done { flex-basis: 100%; margin: 0; font-size: 0.86rem; color: var(--green); }
+.g-foot .e-dl-done { color: var(--green); }

@@ -793,6 +793,10 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
   border-top: 1px solid var(--line);
 }
 .footer p { margin: 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.footer-mid { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
+.footer-ig { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
+.footer-ig:hover { color: var(--copper); border-color: var(--copper); }
+.footer-ig:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; }
 .to-top {
   display: grid;
   place-items: center;
