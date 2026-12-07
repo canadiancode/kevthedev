@@ -87,7 +87,20 @@ export const HUBS = {
   },
 }
 
-export const ALL_RESOURCES = [...GUIDES, ...LESSON_RESOURCES]
+// Lab: playable simulations and sandboxes (separate from the Education lessons)
+export const LAB = [
+  {
+    slug: 'hardware-garage',
+    kind: 'lab',
+    title: 'The hardware garage',
+    url: `${SITE}/lab/hardware-garage/`,
+    description:
+      'A free 3D sandbox for building a local AI computer from 160 real parts (GPUs, CPUs, boards, memory, storage, cases, coolers and power supplies) with maker links and late-2026 prices. Swap parts and watch the estimated tokens per second, the biggest model that fits, build cost, power draw and fit checks change. Runs in the browser; nothing to download.',
+    topics: ['Local AI', 'PC building', 'GPUs', 'Hardware'],
+  },
+]
+
+export const ALL_RESOURCES = [...GUIDES, ...LESSON_RESOURCES, ...LAB]
 
 /* ---------- JSON-LD (schema.org), built at build time ---------- */
 
@@ -234,7 +247,7 @@ export function instructionsHubSchema() {
    that src/webmcp.js and src/webmcp-resources.js register. */
 export const WEBMCP_TOOLS = {
   everyPage: [
-    ['list_free_resources', 'List every free guide and lesson, optionally filtered by kind or topic.'],
+    ['list_free_resources', 'List every free guide, lesson and Lab sandbox, optionally filtered by kind or topic.'],
     ['search_free_resources', 'Search the free guides and lessons by keyword.'],
     ['get_free_resource', 'Get one guide or lesson by slug: description, topic, download size and link.'],
     ['open_free_resource', 'Open a guide or lesson in the browser.'],

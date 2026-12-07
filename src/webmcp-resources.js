@@ -5,7 +5,7 @@
 import { ALL_RESOURCES, FREE, HUBS } from './catalog.js'
 
 const json = (value) => JSON.stringify(value, null, 2)
-const KINDS = ['guide', 'lesson']
+const KINDS = ['guide', 'lesson', 'lab']
 const TOPICS = [...new Set(ALL_RESOURCES.map((r) => r.topic).filter(Boolean))]
 
 const brief = (r) => ({ slug: r.slug, kind: r.kind, title: r.title, url: r.url, description: r.description, ...(r.topic && { topic: r.topic }), price: 'Free' })
@@ -17,11 +17,11 @@ export const resourceTools = [
     name: 'list_free_resources',
     title: 'List free resources',
     description:
-      "List every free resource on kevthedev.site: copy-paste guides (like running your own AI model locally) and interactive lessons that run real AI models in the browser. Everything is free, with no sign-up. Filter by kind or lesson topic.",
+      "List every free resource on kevthedev.site: copy-paste guides (like running your own AI model locally), interactive lessons that run real AI models in the browser, and Lab sandboxes (like a 3D local-AI PC builder). Everything is free, with no sign-up. Filter by kind or lesson topic.",
     inputSchema: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: KINDS, description: 'Only guides or only lessons.' },
+        kind: { type: 'string', enum: KINDS, description: 'Only guides, only lessons, or only Lab sandboxes.' },
         topic: { type: 'string', enum: TOPICS, description: 'Only lessons in this topic.' },
       },
     },

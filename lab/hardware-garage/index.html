@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The hardware garage · Build a local AI PC in 3D · KevTheDev Lab</title>
+    <meta name="description" content="Build a local AI computer from 160 real parts in 3D and watch speed, model size, cost and power change. Free, runs in your browser." />
+    <link rel="canonical" href="https://kevthedev.site/lab/hardware-garage/" />
+    <meta property="og:site_name" content="KevTheDev" />
+    <meta property="og:url" content="https://kevthedev.site/lab/hardware-garage/" />
+    <meta property="og:title" content="The hardware garage. Build a local AI rig, part by part." />
+    <meta property="og:description" content="Build a local AI computer from 160 real parts in 3D and watch speed, model size, cost and power change. Free, runs in your browser." />
+    <meta property="og:image" content="https://kevthedev.site/img/og.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f0c0a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="viewport" aria-label="3D garage bay. Drag to orbit, scroll to zoom, click a part to upgrade it."></div>
+    <div class="grain"></div>
+
+    <header class="hud-top">
+      <div class="brand">
+        <a class="back" href="/#resources" aria-label="Back to kevthedev.site"><span aria-hidden="true">←</span><b>Back</b><i>kevthedev.site</i></a>
+        <p class="bay"><span>BAY 03<em> · KevTheDev Lab</em></span><b>Hardware Garage</b></p>
+      </div>
+      <div class="rating" id="rating">
+        <span class="letter" id="letter">B</span>
+        <span><i>Rig class</i><b id="tiername"></b></span>
+      </div>
+      <div class="money">
+        <label class="cur"><i>Build cost</i><select id="cur" aria-label="Currency"></select></label>
+        <b id="price">$0</b><span class="pwr" id="pwr"></span>
+      </div>
+    </header>
+
+    <nav class="slots" id="slots" aria-label="Part slots"></nav>
+
+    <aside class="perf" id="perf" aria-label="Performance">
+      <div class="perf-head">
+        <span class="letter" id="p-letter">B</span>
+        <span><i>Rig class</i><b id="p-tier"></b></span>
+        <button class="x" id="perf-close" type="button" aria-label="Close performance">Close</button>
+      </div>
+      <svg viewBox="-130 -130 260 260" id="radar"></svg>
+      <div class="bars" id="bars"></div>
+      <div class="wl"><i>Benchmark model</i><div id="wl"></div></div>
+    </aside>
+
+    <div class="tools" id="tools" role="toolbar" aria-label="View tools"></div>
+    <div class="pop" id="pop-layers" role="dialog" aria-label="Layers" hidden></div>
+    <div class="pop" id="pop-light" role="dialog" aria-label="Lighting" hidden></div>
+    <div class="inspect" id="inspect" aria-live="polite"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-label="Build sheet" aria-hidden="true"></section>
+
+    <section class="shop" id="shop" aria-hidden="true">
+      <div class="shop-head">
+        <p><i id="shop-cat"></i><b id="shop-title"></b></p>
+        <div class="installed" id="installed"></div>
+        <div class="count" id="count"></div>
+        <button class="x" id="shop-close" type="button" aria-label="Close">ESC</button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <div class="bench-cta">
+      <button class="go" id="go" type="button"><span>Run benchmark</span><i id="go-sub"></i></button>
+      <button class="model-pick" id="model-pick" type="button" aria-label="Change benchmark model"><i>Model</i><b id="mp-name">32B</b></button>
+    </div>
+
+    <section class="run" id="run" aria-hidden="true">
+      <div class="run-top">
+        <span class="live">● LIVE</span>
+        <span id="run-model"></span>
+        <button class="x" id="run-stop" type="button">Stop</button>
+      </div>
+      <div class="gauges">
+        <div><i>Tokens / sec</i><b id="r-tps">0</b></div>
+        <div><i>Tokens</i><b id="r-tok">0</b></div>
+        <div><i>Watts</i><b id="r-w">0</b></div>
+        <div><i>GPU temp</i><b id="r-t">0°</b></div>
+      </div>
+      <pre class="stream" id="stream"></pre>
+    </section>
+
+    <section class="result" id="result" aria-hidden="true"></section>
+    <div class="toasts" id="toasts"></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
