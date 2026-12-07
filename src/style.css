@@ -630,7 +630,7 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
 .work-nda p:last-child { margin-bottom: 0; }
 .work-nda .pill { flex: none; }
 
-/* Resources: free guides (/instructions now, /skills later). Same card language as Work. */
+/* Resources: free guides (/instructions, /education, /lab coming). Same card language as Work. */
 .res-grid { display: grid; gap: 18px; margin-top: 40px; }
 .res-card {
   display: flex;
@@ -651,6 +651,17 @@ p { margin: 0 0 1em; max-width: 58ch; color: var(--muted); }
 .res-card .pill { flex: none; }
 .res-card:hover .pill { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .res-card:hover .pill i { transform: translateX(3px); }
+/* Lab teaser: not a link yet, so no hover lift. */
+.res-card-soon { align-items: flex-start; }
+.res-card-soon:hover { border-color: var(--line); transform: none; }
+.res-card-soon:hover .pill { background: transparent; color: inherit; border-color: var(--line); }
+.res-card-soon .pill { cursor: default; }
+.lab-tracks { display: grid; gap: 22px; margin-top: 24px; }
+.lab-track { padding-top: 16px; border-top: 1px solid var(--line); }
+.lab-track-name { margin: 0 0 12px; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--copper); }
+.lab-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; padding: 0; margin: 0; list-style: none; }
+.lab-list li { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+.lab-list b { display: block; color: var(--fg); font-weight: 600; margin-bottom: 2px; }
 
 .hobbies { grid-template-columns: minmax(130px, 1fr) 5fr; padding-bottom: clamp(60px, 8vw, 110px); }
 .hobby-strip {
@@ -894,6 +905,7 @@ textarea { resize: vertical; max-width: 100%; }
   .work-nda { flex-direction: column; align-items: flex-start; gap: 16px; }
   .cards { grid-template-columns: 1fr; }
   .res-card { flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px; }
+  .lab-list { grid-template-columns: 1fr; }
   .hobby-strip {
     grid-template-columns: 1fr;
     height: auto;
