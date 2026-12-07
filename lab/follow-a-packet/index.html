@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Follow a Packet · How the web works in 3D · KevTheDev Lab</title>
+    <meta name="description" content="Ride one HTTPS page load of kevthedev.site through ARP, DNS, NAT, your ISP, the DNS hierarchy, TCP, TLS 1.3, HTTP/2 and a CDN edge, in a cinematic 3D world. Open any packet down to the byte." />
+    <link rel="canonical" href="https://kevthedev.site/lab/follow-a-packet/" />
+    <meta property="og:site_name" content="KevTheDev" />
+    <meta property="og:url" content="https://kevthedev.site/lab/follow-a-packet/" />
+    <meta property="og:title" content="Follow a packet. Ride a request across the internet and back." />
+    <meta property="og:description" content="Ride one HTTPS page load through ARP, DNS, NAT, your ISP, TCP, TLS 1.3, HTTP/2 and a CDN edge in 3D. Basic mode for beginners, byte-level packets for engineers. Free, runs in your browser." />
+    <meta property="og:image" content="https://kevthedev.site/img/og.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b0a09" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="pre">
+    <div id="stage" role="region" aria-label="A 3D map of the journey: your laptop, home router, ISP, an internet exchange, the 1.1.1.1 resolver, the DNS root, .site and authoritative servers, and a CDN edge server, linked by fibre. A glowing packet travels between them."></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <p class="sr-only" id="sr-status" aria-live="polite"></p>
+
+    <header class="topbar">
+      <a class="brand" href="/#resources">
+        <span class="back" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></span>
+        <span class="mark"><i>KevTheDev · Lab</i><b>Follow <em>a</em> Packet</b></span>
+        <span class="sr-only">, back to resources</span>
+      </a>
+      <div class="center" aria-hidden="true">
+        <div class="addr">
+          <svg class="lock" viewBox="0 0 12 14"><rect x="1.5" y="6" width="9" height="7" rx="1.6"/><path d="M3.6 6V4.3a2.4 2.4 0 0 1 4.8 0V6"/></svg>
+          <span class="mono">https://<b>kevthedev.site</b>/</span>
+          <span class="bar"><span id="addr-bar"></span></span>
+        </div>
+        <div class="crumb" id="crumb"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="pill" id="btn-auto" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h4M21 9V5h-4M3 15v4h4M21 15v4h-4"/><circle cx="12" cy="12" r="2.5"/></svg>
+          Auto camera
+        </button>
+        <button type="button" class="pill" id="btn-overview" aria-pressed="false" title="Overview (O)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+          Overview
+        </button>
+      </div>
+    </header>
+
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <p class="eyebrow">Interactive lab · Networking</p>
+      <h1 id="intro-title">Follow <em>a</em> Packet</h1>
+      <p class="lede">One page load of <span class="mono">kevthedev.site</span>, slowed down from 98 milliseconds to a couple of minutes. Ride along over your Wi-Fi, through your router and your ISP, down the DNS tree, through a TLS handshake and back to your screen.</p>
+      <dl class="stats">
+        <div><dt>Real time</dt><dd>98<small>ms</small></dd></div>
+        <div><dt>Steps</dt><dd>16</dd></div>
+        <div><dt>Machines</dt><dd>9</dd></div>
+        <div><dt>Layers</dt><dd>L2<small>→</small>L7</dd></div>
+      </dl>
+      <div class="cta">
+        <button type="button" class="btn primary" id="go">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          Start the journey
+        </button>
+        <button type="button" class="btn ghost" id="explore">Explore the map</button>
+      </div>
+      <div class="intro-level">
+        <span class="eyebrow">How much do you know?</span>
+        <div class="level" role="radiogroup" aria-label="Detail level" data-level-group>
+          <button type="button" role="radio" data-level="basic" aria-checked="false">Basic<small>new to this</small></button>
+          <button type="button" role="radio" data-level="standard" aria-checked="true">Standard<small>some tech</small></button>
+          <button type="button" role="radio" data-level="engineer" aria-checked="false">Engineer<small>show me bytes</small></button>
+        </div>
+      </div>
+      <p class="keys"><kbd>Space</kbd> play / pause <kbd>←</kbd><kbd>→</kbd> step <kbd>B</kbd> basic <kbd>E</kbd> engineer · click any machine to see what it does</p>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Step details">
+      <button type="button" class="sheet-handle" id="sheet-handle" aria-expanded="false" aria-controls="panel-scroll"><i aria-hidden="true"></i><span>Show details</span></button>
+      <div class="panel-scroll" id="panel-scroll">
+        <header class="p-head">
+          <div class="p-meta"><span class="chap" id="p-chap"></span><span class="tag" id="p-layer"></span><span class="count mono" id="p-count"></span></div>
+          <h2 id="p-title"></h2>
+          <p class="p-time mono" id="p-time"></p>
+        </header>
+        <p class="p-simple" id="p-simple"></p>
+        <div class="level-row">
+          <div class="level" role="radiogroup" aria-label="Detail level" data-level-group>
+            <button type="button" role="radio" data-level="basic" aria-checked="false">Basic</button>
+            <button type="button" role="radio" data-level="standard" aria-checked="true">Standard</button>
+            <button type="button" role="radio" data-level="engineer" aria-checked="false">Engineer</button>
+          </div>
+          <span class="hint" id="level-hint" data-level-hint></span>
+        </div>
+        <section class="p-basic" id="p-basic" aria-label="In plain words" hidden></section>
+        <section class="p-deep" id="p-deep" aria-label="Engineer notes" hidden><ul></ul></section>
+        <section class="p-block" id="p-exchange"></section>
+        <section class="p-block" id="p-hops"></section>
+        <section class="p-block insp" id="p-insp" aria-label="Packet inspector"></section>
+        <section class="p-block" id="p-cli"></section>
+      </div>
+      <div class="panel-scroll m-scroll" id="machine" aria-label="About this machine" hidden>
+        <div class="m-nav">
+          <button type="button" class="m-back" id="m-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg><span id="m-back-txt">Back to the journey</span></button>
+          <div class="m-step">
+            <button type="button" id="m-prev" aria-label="Previous machine"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+            <span class="mono" id="m-count"></span>
+            <button type="button" id="m-next" aria-label="Next machine"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <header class="p-head" id="m-head"></header>
+        <p class="p-simple" id="m-what"></p>
+        <div class="level-row">
+          <div class="level" role="radiogroup" aria-label="Detail level" data-level-group>
+            <button type="button" role="radio" data-level="basic" aria-checked="false">Basic</button>
+            <button type="button" role="radio" data-level="standard" aria-checked="true">Standard</button>
+            <button type="button" role="radio" data-level="engineer" aria-checked="false">Engineer</button>
+          </div>
+          <span class="hint" data-level-hint></span>
+        </div>
+        <div class="m-body" id="m-body"></div>
+      </div>
+    </aside>
+
+    <p class="map-hint" id="map-hint" aria-hidden="true"><span class="pip"></span>Click any machine to see what it does</p>
+
+    <footer class="dock" id="dock" aria-label="Timeline"></footer>
+
+    <section class="finale" id="finale" aria-live="polite">
+      <p class="eyebrow">First paint</p>
+      <h2>That was <em>98 milliseconds.</em></h2>
+      <p>Everything you just watched took about a tenth of a second, from pressing Enter to the first pixels on screen. Replay it, scrub the timeline, or open any packet and read it byte by byte.</p>
+      <div class="cta">
+        <button type="button" class="btn primary" id="replay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/></svg>
+          Replay
+        </button>
+        <button type="button" class="btn ghost" id="finale-close">Explore freely</button>
+      </div>
+    </section>
+
+    <noscript><p class="noscript">This lab is an interactive 3D scene and needs JavaScript.</p></noscript>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

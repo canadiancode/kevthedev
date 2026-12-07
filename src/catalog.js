@@ -98,6 +98,15 @@ export const LAB = [
       'A free 3D sandbox for building a local AI computer from 160 real parts (GPUs, CPUs, boards, memory, storage, cases, coolers and power supplies) with maker links and late-2026 prices. Swap parts and watch the estimated tokens per second, the biggest model that fits, build cost, power draw and fit checks change. Runs in the browser; nothing to download.',
     topics: ['Local AI', 'PC building', 'GPUs', 'Hardware'],
   },
+  {
+    slug: 'follow-a-packet',
+    kind: 'lab',
+    title: 'Follow a packet',
+    url: `${SITE}/lab/follow-a-packet/`,
+    description:
+      'A free 3D walkthrough of one HTTPS page load: ride a request from your laptop through the home router, ARP, NAT, your ISP, the DNS hierarchy, TCP, TLS 1.3, HTTP/2 and a CDN edge, and back. Three levels: Basic (plain-English stories, no jargon), Standard, and Engineer (real wire-format packets you can open down to the byte). Runs in the browser; nothing to download.',
+    topics: ['Networking', 'DNS', 'TCP/IP', 'How the web works'],
+  },
 ]
 
 export const ALL_RESOURCES = [...GUIDES, ...LESSON_RESOURCES, ...LAB]

@@ -90,6 +90,7 @@ export default defineConfig({
         securityEssentials: resolve(root, 'instructions/security-essentials/index.html'),
         education: resolve(root, 'education/index.html'),
         labHardwareGarage: resolve(root, 'lab/hardware-garage/index.html'),
+        labFollowAPacket: resolve(root, 'lab/follow-a-packet/index.html'),
         ...lessonInputs,
       },
     },
