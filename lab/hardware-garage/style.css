@@ -414,6 +414,123 @@ body.stats-hidden .perf { opacity: 0; pointer-events: none; transform: translate
 @media (max-height: 760px) and (min-width: 981px) { .filters { margin-bottom: 8px; } }
 
 
+/* ---- Fit every window ------------------------------------------------------
+   While a slot is open, the slot list becomes a row of category tabs sitting right on top
+   of the parts tray (its height comes from JS as --shop-h), so the categories stay
+   visible and clickable at any window size. */
+body.shopping .slots { top: auto; bottom: calc(var(--shop-h, 340px) - 8px); left: 30px; right: 30px; width: auto; transform: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; z-index: 6; }
+body.shopping .slots::-webkit-scrollbar { display: none; }
+body.shopping .slot { flex: 1 0 110px; min-width: 0; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 6px 12px 6px 6px; }
+body.shopping .slot .ic { width: 26px; height: 26px; }
+body.shopping .slot .ic svg { width: 17px; height: 17px; }
+@media (max-width: 1100px) and (min-width: 981px) { body.shopping .slot { grid-template-columns: minmax(0, 1fr); padding-left: 10px; } body.shopping .slot .ic { display: none; } }
+body.shopping .slot .c { font-size: 8.5px; letter-spacing: 0.2em; }
+body.shopping .slot .p { max-width: none; font-size: 12px; }
+body.shopping .slot .pips, body.shopping .slot .arrow { display: none; }
+body.shopping .slot:hover, body.shopping .slot.on { transform: none; }
+body.shopping .slot:hover { background: rgb(30 22 16 / 0.9); }
+@media (max-width: 980px) {
+  body.shopping .slots { left: 0; right: 0; padding: 4px 12px; }
+  body.shopping .slot { flex: 0 0 140px; }
+}
+/* the dock sits under the build cost while shopping, not on top of its power line */
+@media (min-width: 981px) {
+  body.shopping .tools { top: 112px; }
+  body.shopping .pop { top: 170px; }
+}
+
+/* Narrow desktop windows: keep the header on one line */
+@media (min-width: 981px) { .bay b, .rating b { white-space: nowrap; } }
+@media (min-width: 981px) and (max-width: 1240px) {
+  .bay b { font-size: 24px; }
+  .back i { display: none; }
+  .rating { gap: 10px; padding: 6px 18px 6px 8px; }
+  .rating .letter { width: 44px; height: 44px; font-size: 32px; }
+  .rating b { font-size: 15px; }
+  .money b { font-size: 34px; }
+}
+/* Short desktop windows: tighter slot list and performance panel, both pinned under the header */
+@media (max-height: 700px) and (min-width: 981px) {
+  .hud-top { padding: 16px 30px; }
+  .money b { font-size: 32px; }
+  .rating .letter { width: 44px; height: 44px; font-size: 32px; }
+  body.shopping .tools { top: 92px; }
+  body.shopping .pop { top: 148px; }
+  .slots { top: 88px; transform: none; gap: 4px; }
+  .slot { padding: 4px 12px 4px 6px; gap: 9px; grid-template-columns: 28px 1fr auto; }
+  .slot .ic { width: 28px; height: 28px; }
+  .slot .ic svg { width: 18px; height: 18px; }
+  .slot .pips { display: none; }
+  .perf { top: 88px; transform: none; max-height: calc(100vh - 88px - 92px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; padding: 10px 14px 12px; }
+  body.stats-hidden .perf { transform: translateX(30px); }
+  #radar { max-width: 150px; margin: 0 auto; }
+  .bars { gap: 6px; }
+  .wl { margin-top: 8px; padding-top: 8px; }
+  /* compact part cards so the tray leaves room for the rig */
+  .shop { padding: 10px 30px 14px; }
+  .shop-head { margin-bottom: 8px; }
+  .shop-head b { font-size: 26px; }
+  .card { padding: 10px 14px 12px; }
+  .card h3 { margin: 8px 0 2px; font-size: 15px; min-height: 0; }
+  .card .sp { min-height: 0; }
+  .deltas { margin-top: 6px; }
+  .deltas div { padding: 4px 8px; }
+  .card .cost { margin-top: 6px; font-size: 18px; }
+}
+@media (max-height: 560px) and (min-width: 981px) {
+  #radar { display: none; }
+  .bench-cta { bottom: 14px; }
+  .card .sp { display: none; }
+}
+/* Phones and tablets: compact part cards, and a two-row filter bar on narrow phones */
+@media (max-width: 980px) {
+  .card { padding: 10px 14px 12px; }
+  .card h3 { margin: 8px 0 2px; font-size: 15px; min-height: 0; }
+  .card .sp { min-height: 0; }
+  .deltas { margin-top: 6px; }
+  .deltas div { padding: 4px 8px; }
+  .card .cost { margin-top: 6px; font-size: 18px; }
+}
+@media (max-width: 560px) {
+  .filters { flex-wrap: wrap; }
+  .f-search { flex: 1 1 0; min-width: 0; }
+  .f-fit span { display: none; }
+  .f-fit::after { content: 'Fits'; }
+  .shop-head p { flex: 1 1 auto; }
+  .shop-head b { font-size: 22px; }
+}
+/* Not much height (phones, small tablets): the view dock steps aside while a slot is open,
+   so the category tabs and the tray get the room */
+@media (max-height: 760px) and (max-width: 980px) {
+  body.shopping .tools { opacity: 0; pointer-events: none; }
+  body.shopping .pop { display: none; }
+}
+@media (max-width: 400px) {
+  .bay b { font-size: 16px; }
+  .money b { font-size: 21px; }
+  .back { padding: 0 10px 0 8px; }
+}
+/* Short touch/landscape screens (phones on their side) */
+@media (max-height: 520px) and (max-width: 980px) {
+  .hud-top { padding: 8px 14px; }
+  .tools { top: 78px; }
+  body.shopping .pwr { visibility: hidden; }
+  .pop, body.shopping .pop { top: 124px; max-height: calc(100vh - 140px); }
+  .slots { bottom: 74px; }
+  .bench-cta { bottom: 10px; }
+  .shop { padding: 8px 14px 10px; }
+  .shop-head { margin-bottom: 6px; }
+  .shop-head b { font-size: 20px; }
+  .filters { margin-bottom: 6px; }
+  .f-brands { display: none; }
+  .card { padding: 8px 12px 10px; }
+  .card h3 { margin: 6px 0 2px; font-size: 14px; min-height: 0; }
+  .card .sp { display: none; }
+  .deltas { margin-top: 4px; }
+  .card .cost { margin-top: 4px; font-size: 16px; }
+}
+
+
 /* Loader: "Lights On", matching the home page ------------------------------ */
 .loader { --lx: 50%; --ly: 24%; cursor: progress; }
 .loader-veil {

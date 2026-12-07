@@ -119,6 +119,8 @@ function openShop(cat) {
   $('shop').setAttribute('aria-hidden', 'false')
   markSlots()
 }
+// The category tabs ride on top of the parts tray, so CSS needs the tray's height
+new ResizeObserver(() => document.documentElement.style.setProperty('--shop-h', $('shop').offsetHeight + 'px')).observe($('shop'))
 function closeShop() {
   active = null
   document.body.classList.remove('shopping')
@@ -135,7 +137,12 @@ const homePose = () => {
   const k = Math.max(1, 0.95 / stage.camera.aspect)
   return { position: new THREE.Vector3(11, 5.5, 15).sub(target).multiplyScalar(k).add(target), target }
 }
-function markSlots() { document.querySelectorAll('.slot').forEach((b) => b.classList.toggle('on', b.dataset.cat === active)) }
+function markSlots() {
+  document.querySelectorAll('.slot').forEach((b) => b.classList.toggle('on', b.dataset.cat === active))
+  // keep the open category's tab in view when the tab row scrolls (narrow windows)
+  const on = active && document.querySelector('.slot.on')
+  if (on) requestAnimationFrame(() => { const row = $('slots'); if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' }) })
+}
 $('shop-close').addEventListener('click', closeShop)
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return
