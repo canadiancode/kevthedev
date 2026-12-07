@@ -521,11 +521,18 @@ function toggleStats(force) {
   const on = force ?? !document.body.classList.contains(cls)
   document.body.classList.toggle(cls, on)
   pressed('stats', small.matches ? on : !on)
+  syncModelPick()
 }
-small.addEventListener('change', () => { document.body.classList.remove('stats-open', 'stats-hidden'); pressed('stats', small.matches ? false : true) })
+// The Model button beside Run benchmark shows/hides the performance panel (open by default on desktop)
+function syncModelPick() {
+  const open = small.matches ? document.body.classList.contains('stats-open') : !document.body.classList.contains('stats-hidden')
+  $('model-pick').setAttribute('aria-expanded', open ? 'true' : 'false')
+}
+small.addEventListener('change', () => { document.body.classList.remove('stats-open', 'stats-hidden'); pressed('stats', small.matches ? false : true); syncModelPick() })
 pressed('stats', !small.matches)
+syncModelPick()
 $('perf-close').addEventListener('click', () => toggleStats(false))
-$('model-pick').addEventListener('click', () => (small.matches ? toggleStats(true) : document.querySelector('#wl button.on')?.focus()))
+$('model-pick').addEventListener('click', () => (small.matches ? toggleStats(true) : toggleStats()))
 
 // ---- layers ----
 const LAYER_NAMES = { case: 'Chassis', board: 'Motherboard', cpu: 'Processor', cooler: 'Cooling', ram: 'Memory', gpu: 'Graphics', storage: 'Storage', psu: 'Power supply', cables: 'Cables' }
