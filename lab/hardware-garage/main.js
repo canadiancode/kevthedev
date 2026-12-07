@@ -473,7 +473,7 @@ const IC = {
   sheet: svg('<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4.5"/>'),
   stats: svg('<path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="7" width="3" height="10" rx=".5"/><rect x="16" y="4" width="3" height="13" rx=".5"/>'),
   home: svg('<path d="M4.5 11L12 4.5 19.5 11M6.5 9.5V19.5h4v-5h3v5h4v-10"/>'),
-  undo: svg('<path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12H14a5.5 5.5 0 010 11h-2" transform="translate(0 -3.5)"/>'),
+  undo: svg('<path d="M9 4.5L4.5 9 9 13.5"/><path d="M4.5 9h10a5 5 0 010 10H9"/>'),
 }
 const tools = $('tools')
 const tool = (id, label, key, icon, onclick) => {
