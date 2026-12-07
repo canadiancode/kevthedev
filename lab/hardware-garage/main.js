@@ -12,6 +12,7 @@ import { specs } from './shared/specs.js'
 import { h, toast, ICONS, signed } from './shared/ui.js'
 
 const $ = (id) => document.getElementById(id)
+window.hgLoader?.set(0.7, 'Bolting in 160 parts')
 // A build can come in through the URL (#b=case.board.cpu.cooler.ram.gpu+gpu.storage.psu&w=model)
 function buildFromHash() {
   const q = new URLSearchParams(location.hash.slice(1))
@@ -738,7 +739,9 @@ addEventListener('keydown', (e) => {
   else if (k === 'h') resetView()
 })
 
-// intro
+// intro: the loader's lamp comes on once the first frames have rendered (shaders compiled), then the camera flies in
 stage.camera.position.set(4, 2.2, 8)
-stage.flyTo(homePose(), { duration: 3, ease: 'power2.inOut' })
+let warm = 0
+stage.onFrame(() => { if (++warm === 3) window.hgLoader?.set(1, 'Lights on') })
+;(window.hgLoader?.revealed || Promise.resolve()).then(() => stage.flyTo(homePose(), { duration: 3, ease: 'power2.inOut' }))
 window.__garage = { stage, rig, store, turn, openShop, startRun, startInspect, stopInspect, explodeTo, setSpin }
