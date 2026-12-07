@@ -106,6 +106,8 @@ b { color: var(--fg); font-weight: 600; }
   color: var(--muted);
 }
 .g-crumb i { color: var(--red); font-style: normal; margin: 0 0.4em; }
+.g-crumb a { color: inherit; text-decoration: none; }
+.g-crumb a:hover, .g-crumb a:focus-visible { color: var(--fg); }
 .g-back { margin-left: auto; text-decoration: none; }
 .g-back i { font-style: normal; }
 .g-back:hover { color: var(--fg); }

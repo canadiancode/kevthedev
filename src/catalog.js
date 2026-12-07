@@ -42,6 +42,25 @@ export const GUIDES = [
       ['Pull the plug', 'Turn off your Wi-Fi and confirm the model still runs offline.'],
     ],
   },
+  {
+    slug: 'security-essentials',
+    kind: 'guide',
+    title: 'Lock down your local AI: security essentials',
+    url: `${SITE}/instructions/security-essentials/`,
+    description:
+      'A free copy-paste security check-up for a local AI set up with Ollama on a Mac or Windows computer. Claude or ChatGPT runs read-only checks (who can reach the AI, open ports, firewall, disk encryption, updates) and the reader flips every setting by hand, with each change logged and undoable. Also covers spotting fake downloads and reading a command before approving it. Level 1 of a 3-part security series.',
+    topics: ['Security', 'Local AI', 'Ollama', 'Firewall', 'Disk encryption', 'Privacy', 'Mac', 'Windows'],
+    steps: [
+      ['Get a check-up', 'A read-only audit of who can reach your AI and what your computer has switched on, saved as SECURITY-LOG.md.'],
+      ['Close the doors', 'Turn on the firewall and switch off network sharing you do not use.'],
+      ['Patch the holes', 'Install waiting updates, turn on automatic updates, and update Ollama.'],
+      ['Lock the safe', 'Turn on disk encryption and keep the recovery key somewhere safe.'],
+      ['Spot a fake', 'Check download links and model file formats before you click.'],
+      ['House rules for an AI with hands', 'Approve each command once, never paste secrets, and check what a command does.'],
+      ['Your report card', 'Re-run every check, compare with where you started, and set a monthly check-up.'],
+      ['The undo button', 'Undo a change safely if it broke something you need.'],
+    ],
+  },
 ]
 
 export const LESSON_RESOURCES = LESSONS.map((l) => ({

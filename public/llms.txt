@@ -32,6 +32,7 @@ On the home page only:
 - [Instructions](https://kevthedev.site/instructions/): index of the free copy-paste guides (free)
 - [Education tools](https://kevthedev.site/education/): interactive lessons that run small AI models in the visitor's own browser to show how AI works step by step: 25 lessons covering tokens, prompting, RAG, tool calling, MCP, agents, hallucinations, prompt injection, the local AI stack (model, runtime, interface) and running models locally. Every download is asked for first and links to its official source; questions never leave the device. Free
 - [Run your own AI on your own computer](https://kevthedev.site/instructions/local-models/): free step-by-step guide to running an abliterated (uncensored) open model offline with Ollama. Claude or ChatGPT does the setup using copy-paste prompts with safety checks built in. The guide, Ollama and the open models are free; setup uses one month of a Claude or ChatGPT plan, which you can cancel after
+- [Lock down your local AI: security essentials](https://kevthedev.site/instructions/security-essentials/): free level 1 security guide for a local AI on Mac or Windows. Claude or ChatGPT runs read-only checks (who can reach the AI, open ports, firewall, disk encryption, updates), the reader flips each setting by hand, and every change is logged with how to undo it. Also covers spotting fake downloads and checking commands before approving them. Free
 
 ## Free AI lessons
 

@@ -87,6 +87,7 @@ export default defineConfig({
         main: resolve(root, 'index.html'),
         instructions: resolve(root, 'instructions/index.html'),
         localModels: resolve(root, 'instructions/local-models/index.html'),
+        securityEssentials: resolve(root, 'instructions/security-essentials/index.html'),
         education: resolve(root, 'education/index.html'),
         ...lessonInputs,
       },

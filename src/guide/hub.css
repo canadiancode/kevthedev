@@ -56,6 +56,20 @@ a.h-card:hover .pill i { transform: translateX(3px); }
 .h-grid.is-cols .h-card { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 20px; height: 100%; }
 .h-grid.is-cols .h-card h3 { font-size: 1.2rem; }
 
+/* Series path (security levels 1 to 3): numbered cards in order, stacked, joined by a line. */
+.h-path { counter-reset: none; position: relative; }
+.h-path > li { position: relative; }
+.h-path > li + li::before {
+  content: '';
+  position: absolute;
+  left: 40px;
+  top: -16px;
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+}
+.h-path .h-card.is-soon { flex-wrap: nowrap; }
+
 /* Education hub: safety section. Deliberately not cards: one framed green panel with a checklist,
    so it reads as "what protects you", not as more lessons. */
 .h-safe-link { margin-top: 28px; font-size: 0.95rem; }
