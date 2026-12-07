@@ -1,0 +1,47 @@
+/* "Lights On" loader for the Lab pages (see lights-on.js). Shared by every Lab page.
+   A page can tune it with custom properties on :root:
+   --lo-bg, --lo-fg, --lo-dim, --lo-accent, --lo-red, --lo-display, --lo-body, --lo-num-weight. */
+.loader { --lx: 50%; --ly: 24%; position: fixed; inset: 0; z-index: 100; cursor: progress;
+  /* Safety net: if lights-on.js never runs, the loader still gets out of the way */
+  animation: lo-failsafe 0.6s 25s forwards; }
+@keyframes lo-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.loader-veil { position: absolute; inset: 0; background: var(--lo-bg, #0b0a09); }
+.loader-veil {
+  --r: 34;
+  --in: 1;
+  /* A soft pool of light under the lamp. --in is how dark it is inside the pool (1 = lamp off);
+     --r grows it until the whole bay is lit. */
+  --pool: radial-gradient(ellipse calc(var(--r) * 1vmax) calc(var(--r) * 1.45vmax) at var(--lx) var(--ly), rgb(0 0 0 / var(--in)) 0%, rgb(0 0 0 / var(--in)) 30%, #000 100%);
+  -webkit-mask-image: var(--pool);
+  mask-image: var(--pool);
+}
+.loader-glow {
+  position: absolute; left: var(--lx); top: var(--ly); width: 30vmax; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 246 228 / 0.95), rgb(255 205 150 / 0.42) 14%, rgb(255 138 61 / 0.1) 42%, transparent);
+  mix-blend-mode: screen; opacity: 0; pointer-events: none;
+}
+.loader-mark, .loader-coords, .loader-tag, .loader-count { position: absolute; opacity: 0; transition: opacity 0.6s ease; }
+.loader.ready :is(.loader-mark, .loader-coords, .loader-tag, .loader-count) { opacity: 1; }
+.loader-mark { left: clamp(16px, 4vw, 56px); top: 18px; font: var(--lo-num-weight, 900) 1.5rem/1 var(--lo-display, system-ui); letter-spacing: -0.04em; color: var(--lo-fg, #f1ece5); }
+.loader-coords { right: clamp(16px, 4vw, 56px); top: 22px; font: 500 0.66rem/1.6 var(--lo-body, system-ui); letter-spacing: 0.2em; text-transform: uppercase; text-align: right; color: var(--lo-dim, #8a7f73); }
+.loader-tag { left: clamp(16px, 4vw, 56px); bottom: calc(clamp(16px, 4vw, 56px) + 14px); font: 600 0.72rem/1 var(--lo-body, system-ui); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; color: var(--lo-accent, #d29a6c); }
+.loader-tag b, .loader-tag .n { color: var(--lo-red, #e5322d); margin-right: 0.8em; }
+.loader-count { right: clamp(16px, 4vw, 56px); bottom: calc(clamp(16px, 4vw, 56px) - 0.04em); display: flex; font: var(--lo-num-weight, 900) clamp(4.5rem, 15vw, 12.5rem)/0.9 var(--lo-display, system-ui); letter-spacing: -0.04em; color: var(--lo-fg, #f1ece5); }
+.loader-count .d { display: block; height: 0.9em; overflow: hidden; }
+.loader-count .d > span { display: block; will-change: transform; transition: opacity 0.5s, translate 0.5s cubic-bezier(0.55, 0, 1, 0.45); }
+.loader-count .d > span > span { display: block; height: 0.9em; text-align: center; }
+.loader-count .d:first-child { color: rgb(241 236 229 / 0.16); transition: color 0.4s; }
+.loader-count.full .d:first-child { color: var(--lo-fg, #f1ece5); }
+.loader-count sup { align-self: flex-start; margin: 0.55em 0 0 0.5em; font: 600 0.72rem/1 var(--lo-body, system-ui); letter-spacing: 0.22em; color: var(--lo-accent, #d29a6c); }
+.loader-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / 0.06); }
+.loader-line i { display: block; height: 100%; background: var(--lo-red, #e5322d); box-shadow: 0 0 12px var(--lo-red, #e5322d); transform: scaleX(0); transform-origin: left; }
+/* counter and UI leave before the lamp comes on */
+.loader.out .loader-count .d > span { opacity: 0; translate: 0 -12%; }
+.loader.out .loader-count .d:nth-child(2) > span { transition-delay: 0.05s; }
+.loader.out .loader-count .d:nth-child(3) > span { transition-delay: 0.1s; }
+.loader.out :is(.loader-mark, .loader-coords, .loader-tag, .loader-count sup) { opacity: 0; transition-duration: 0.4s; }
+.loader.out .loader-line { opacity: 0; transition: opacity 0.6s; }
+.loader.fade { opacity: 0; transition: opacity 0.6s; }
+@media (max-width: 720px) {
+  .loader-tag { bottom: calc(clamp(4.5rem, 15vw, 12.5rem) * 0.9 + clamp(16px, 4vw, 56px) + 18px); }
+}

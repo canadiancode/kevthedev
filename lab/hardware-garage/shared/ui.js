@@ -22,6 +22,8 @@ export const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag)
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') e.className = v
+    // style via CSSOM, not the attribute: the site CSP (style-src without 'unsafe-inline') blocks style attributes
+    else if (k === 'style') e.style.cssText = v
     else if (k === 'html') e.innerHTML = v
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v)
     else if (v !== false && v != null) e.setAttribute(k, v)

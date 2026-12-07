@@ -18,13 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
-    <script>document.documentElement.classList.add('hg-loading')</script>
-    <style>
-      /* Paint the dark garage before any CSS or JS bundle arrives. */
-      .hg-loading, .hg-loading body { background: #0b0a09; }
-      .loader { position: fixed; inset: 0; z-index: 100; }
-      .loader-veil { position: absolute; inset: 0; background: #0b0a09; }
-    </style>
+    <link rel="stylesheet" href="/lab/lights-on.css" />
   </head>
   <body>
     <!-- "Lights On" loader, same as the home page: a dark garage, a rolling counter while the 3D
@@ -35,113 +29,11 @@
       <div class="loader-glow"></div>
       <span class="loader-mark">K</span>
       <p class="loader-coords">Bay 03<br />KevTheDev Lab</p>
-      <p class="loader-tag"><b>03</b><span id="loader-step">Rolling the rig into the bay</span></p>
+      <p class="loader-tag"><b>03</b><span class="loader-step">Rolling the rig into the bay</span></p>
       <div class="loader-count"></div>
       <div class="loader-line"><i></i></div>
     </div>
-    <script>
-      ;(function () {
-        var html = document.documentElement
-        var root = document.getElementById('loader')
-        var veil = root.querySelector('.loader-veil')
-        var glow = root.querySelector('.loader-glow')
-        var line = root.querySelector('.loader-line i')
-        var count = root.querySelector('.loader-count')
-        var step = document.getElementById('loader-step')
-        var slow = /[?&]loader=slow\b/.test(location.search)
-        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-        var MIN_MS = slow ? 6000 : 1400 // never flash by
-        var MAX_MS = 20000 // never trap anyone on a bad connection
-
-        // Three odometer columns, 0-9 plus a trailing 0 so the ones column rolls 9 -> 0 without jumping.
-        var col = '<span class="d"><span>' + '01234567890'.split('').map(function (n) { return '<span>' + n + '</span>' }).join('') + '</span></span>'
-        count.innerHTML = col + col + col + '<sup>%</sup>'
-        var strips = [].slice.call(count.querySelectorAll('.d > span'))
-
-        // Progress: creeps while the 3D bundle downloads, then main.js reports real milestones.
-        var target = 0, reported = false, shown = 0, start = performance.now(), last = start
-        var resolveReveal
-        window.hgLoader = {
-          set: function (v, label) { reported = true; target = Math.max(target, v); if (label) step.textContent = label },
-          revealed: new Promise(function (r) { resolveReveal = r }),
-        }
-
-        function render(v) {
-          var x = v * 100
-          var f = Math.min(1, Math.max(0, ((x % 1) - 0.65) / 0.35))
-          var ones = (Math.floor(x) % 10) + f * f * (3 - 2 * f)
-          var roll = Math.max(0, ones - 9)
-          var tens = (Math.floor(x / 10) % 10) + roll
-          var hundreds = Math.floor(x / 100) + (Math.floor(x / 10) % 10 === 9 ? roll : 0)
-          ;[hundreds, tens, ones].forEach(function (n, i) { strips[i].style.transform = 'translateY(' + -n * 0.9 + 'em)' })
-          count.classList.toggle('full', x >= 99.5)
-          line.style.transform = 'scaleX(' + v + ')'
-          glow.style.opacity = 0.1 + v * 0.3
-          glow.style.scale = 0.3 + v * 0.25
-        }
-
-        function frame(now) {
-          var t = now - start, dt = Math.min(100, now - last) / 1000
-          last = now
-          if (!reported || slow) target = Math.max(target, 0.6 * (1 - Math.exp(-t / 2500)))
-          var goal = t > MAX_MS ? 1 : Math.min(slow ? Math.min(target, t / MIN_MS) : target, t / MIN_MS)
-          shown = Math.min(goal, shown + dt * Math.max(0.35, (goal - shown) * 4))
-          render(shown)
-          if (shown >= 1) reveal()
-          else requestAnimationFrame(frame)
-        }
-        Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1200) })]).then(function () {
-          root.classList.add('ready')
-          requestAnimationFrame(frame)
-        })
-
-        function tween(ms, ease, fn, done) {
-          var t0 = performance.now()
-          ;(function tick(now) {
-            var p = Math.min(1, (now - t0) / ms)
-            fn(ease(p))
-            if (p < 1) requestAnimationFrame(tick)
-            else if (done) done()
-          })(t0)
-        }
-        var inOut3 = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
-        var sine = function (p) { return -(Math.cos(Math.PI * p) - 1) / 2 }
-        var setIn = function (v) { veil.style.setProperty('--in', v) }
-
-        function enter() {
-          html.classList.remove('hg-loading')
-          html.classList.add('hg-enter')
-          resolveReveal()
-          setTimeout(function () { html.classList.remove('hg-enter') }, 2600)
-        }
-        function finish() { root.remove() }
-
-        function reveal() {
-          root.classList.add('out') // counter, tag and line leave
-          if (reduced) {
-            setTimeout(function () { root.classList.add('fade'); enter(); setTimeout(finish, 700) }, 500)
-            return
-          }
-          // The lamp stutters on like a fluorescent tube...
-          var flicker = [[150, 0.45, 1], [60, 1, 0.12], [100, 0.45, 1], [50, 1, 0.12], [240, 0.45, 1], [40, 0.7, 0.5], [50, 0.45, 1]]
-          var at = 600
-          flicker.forEach(function (f) {
-            at += f[0]
-            setTimeout(function () { setIn(f[1]); glow.style.opacity = f[2]; glow.style.scale = 1 }, at)
-          })
-          // ...holds on the pool of light, then floods the garage.
-          setTimeout(function () {
-            tween(500, sine, function (p) { setIn(0.45 - 0.13 * p) }, function () {
-              enter()
-              tween(1800, inOut3, function (p) { veil.style.setProperty('--r', 34 + 266 * p); setIn(0.32 * (1 - p)) }, finish)
-              setTimeout(function () {
-                tween(1400, sine, function (p) { glow.style.opacity = 1 - p; glow.style.scale = 1 + 0.6 * p })
-              }, 600)
-            })
-          }, at)
-        }
-      })()
-    </script>
+    <script src="/lab/lights-on.js"></script>
     <div id="viewport" aria-label="3D garage bay. Drag to orbit, scroll to zoom, click a part to upgrade it."></div>
     <div class="grain"></div>
 

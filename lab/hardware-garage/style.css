@@ -531,57 +531,18 @@ body.shopping .slot:hover { background: rgb(30 22 16 / 0.9); }
 }
 
 
-/* Loader: "Lights On", matching the home page ------------------------------ */
-.loader { --lx: 50%; --ly: 24%; cursor: progress; }
-.loader-veil {
-  --r: 34;
-  --in: 1;
-  /* A soft pool of light under the lamp. --in is how dark it is inside the pool (1 = lamp off);
-     --r grows it until the whole bay is lit. */
-  --pool: radial-gradient(ellipse calc(var(--r) * 1vmax) calc(var(--r) * 1.45vmax) at var(--lx) var(--ly), rgb(0 0 0 / var(--in)) 0%, rgb(0 0 0 / var(--in)) 30%, #000 100%);
-  -webkit-mask-image: var(--pool);
-  mask-image: var(--pool);
-}
-.loader-glow {
-  position: absolute; left: var(--lx); top: var(--ly); width: 30vmax; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 246 228 / 0.95), rgb(255 205 150 / 0.42) 14%, rgb(255 138 61 / 0.1) 42%, transparent);
-  mix-blend-mode: screen; opacity: 0; pointer-events: none;
-}
-.loader-mark, .loader-coords, .loader-tag, .loader-count { position: absolute; opacity: 0; transition: opacity 0.6s ease; }
-.loader.ready :is(.loader-mark, .loader-coords, .loader-tag, .loader-count) { opacity: 1; }
-.loader-mark { left: clamp(16px, 4vw, 56px); top: 18px; font: 900 1.5rem/1 var(--display); letter-spacing: -0.04em; color: var(--fg); }
-.loader-coords { right: clamp(16px, 4vw, 56px); top: 22px; font: 500 0.66rem/1.6 var(--body); letter-spacing: 0.2em; text-transform: uppercase; text-align: right; color: var(--dim); }
-.loader-tag { left: clamp(16px, 4vw, 56px); bottom: calc(clamp(16px, 4vw, 56px) + 14px); font: 600 0.72rem/1 var(--body); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; color: var(--copper); }
-.loader-tag b { color: var(--red); margin-right: 0.8em; }
-.loader-count { right: clamp(16px, 4vw, 56px); bottom: calc(clamp(16px, 4vw, 56px) - 0.04em); display: flex; font: 900 clamp(4.5rem, 15vw, 12.5rem)/0.9 var(--display); letter-spacing: -0.04em; color: var(--fg); }
-.loader-count .d { display: block; height: 0.9em; overflow: hidden; }
-.loader-count .d > span { display: block; will-change: transform; transition: opacity 0.5s, translate 0.5s cubic-bezier(0.55, 0, 1, 0.45); }
-.loader-count .d > span > span { display: block; height: 0.9em; text-align: center; }
-.loader-count .d:first-child { color: rgb(241 236 229 / 0.16); transition: color 0.4s; }
-.loader-count.full .d:first-child { color: var(--fg); }
-.loader-count sup { align-self: flex-start; margin: 0.55em 0 0 0.5em; font: 600 0.72rem/1 var(--body); letter-spacing: 0.22em; color: var(--copper); }
-.loader-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / 0.06); }
-.loader-line i { display: block; height: 100%; background: var(--red); box-shadow: 0 0 12px var(--red); transform: scaleX(0); transform-origin: left; }
-/* counter and UI leave before the lamp comes on */
-.loader.out .loader-count .d > span { opacity: 0; translate: 0 -12%; }
-.loader.out .loader-count .d:nth-child(2) > span { transition-delay: 0.05s; }
-.loader.out .loader-count .d:nth-child(3) > span { transition-delay: 0.1s; }
-.loader.out :is(.loader-mark, .loader-coords, .loader-tag, .loader-count sup) { opacity: 0; transition-duration: 0.4s; }
-.loader.out .loader-line { opacity: 0; transition: opacity 0.6s; }
-.loader.fade { opacity: 0; transition: opacity 0.6s; }
-@media (max-width: 720px) {
-  .loader-tag { bottom: calc(clamp(4.5rem, 15vw, 12.5rem) * 0.9 + clamp(16px, 4vw, 56px) + 18px); }
-}
-
 /* The HUD waits for the lights, then builds in */
-.hg-loading :is(.hud-top, .slots, .perf, .tools, .bench-cta) { visibility: hidden; }
-@keyframes hg-in { from { opacity: 0; translate: 0 18px; } }
-@keyframes hg-down { from { opacity: 0; translate: 0 -16px; } }
-.hg-enter .hud-top > * { animation: hg-down 0.9s var(--ease) 0.6s both; }
-.hg-enter .hud-top > :nth-child(2) { animation-delay: 0.68s; }
-.hg-enter .hud-top > :nth-child(3) { animation-delay: 0.76s; }
-.hg-enter .slots { animation: hg-in 0.9s var(--ease) 0.85s both; }
-.hg-enter .perf { animation: hg-in 0.9s var(--ease) 0.95s both; }
-.hg-enter .tools { animation: hg-in 0.9s var(--ease) 1.05s both; }
-.hg-enter .bench-cta { animation: hg-in 0.9s var(--ease) 1.15s both; }
-@media (prefers-reduced-motion: reduce) { .hg-enter * { animation: none !important; } }
+.lab-loading :is(.hud-top, .slots, .perf, .tools, .bench-cta) { visibility: hidden; }
+@keyframes lab-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes lab-down { from { opacity: 0; translate: 0 -16px; } }
+.lab-enter .hud-top > * { animation: lab-down 0.9s var(--ease) 0.6s both; }
+.lab-enter .hud-top > :nth-child(2) { animation-delay: 0.68s; }
+.lab-enter .hud-top > :nth-child(3) { animation-delay: 0.76s; }
+.lab-enter .slots { animation: lab-in 0.9s var(--ease) 0.85s both; }
+.lab-enter .perf { animation: lab-in 0.9s var(--ease) 0.95s both; }
+.lab-enter .tools { animation: lab-in 0.9s var(--ease) 1.05s both; }
+.lab-enter .bench-cta { animation: lab-in 0.9s var(--ease) 1.15s both; }
+@media (prefers-reduced-motion: reduce) { .lab-enter * { animation: none !important; } }
+
+#stream .dim { color: var(--dim); }
+:root { --lo-bg: #0b0a09; --lo-fg: var(--fg); --lo-dim: var(--dim); --lo-accent: var(--copper); --lo-red: var(--red); --lo-display: var(--display); --lo-body: var(--body); }

@@ -12,7 +12,7 @@ import { specs } from './shared/specs.js'
 import { h, toast, ICONS, signed } from './shared/ui.js'
 
 const $ = (id) => document.getElementById(id)
-window.hgLoader?.set(0.7, 'Bolting in 160 parts')
+window.labLoader?.set(0.7, 'Bolting in 160 parts')
 // A build can come in through the URL (#b=case.board.cpu.cooler.ram.gpu+gpu.storage.psu&w=model)
 function buildFromHash() {
   const q = new URLSearchParams(location.hash.slice(1))
@@ -371,7 +371,7 @@ function startRun() {
   const shownTokens = Math.round(genSec * tpsTrue)
   const st = { tok: 0, w: 120, t: 38 }
   let wi = 0, acc = ''
-  $('stream').innerHTML = `<span style="color:var(--dim)">&gt; reading prompt (2,048 tokens)…</span>`
+  $('stream').innerHTML = `<span class="dim">&gt; reading prompt (2,048 tokens)…</span>`
   const startAt = performance.now() + ttft * 1000 + 600
   const tick = () => {
     if (!running) return
@@ -756,6 +756,6 @@ addEventListener('keydown', (e) => {
 // intro: the loader's lamp comes on once the first frames have rendered (shaders compiled), then the camera flies in
 stage.camera.position.set(4, 2.2, 8)
 let warm = 0
-stage.onFrame(() => { if (++warm === 3) window.hgLoader?.set(1, 'Lights on') })
-;(window.hgLoader?.revealed || Promise.resolve()).then(() => stage.flyTo(homePose(), { duration: 3, ease: 'power2.inOut' }))
+stage.onFrame(() => { if (++warm === 3) window.labLoader?.set(1, 'Lights on') })
+;(window.labLoader?.revealed || Promise.resolve()).then(() => stage.flyTo(homePose(), { duration: 3, ease: 'power2.inOut' }))
 window.__garage = { stage, rig, store, turn, openShop, startRun, startInspect, stopInspect, explodeTo, setSpin }
