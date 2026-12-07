@@ -20,6 +20,16 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="pre">
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="ld-veil"></div>
+      <div class="ld-glow"></div>
+      <div class="ld-grain"></div>
+      <p class="ld-mark"><i>KevTheDev · Lab</i><b>Follow <em>a</em> Packet</b></p>
+      <p class="ld-coords mono">SRC 192.168.1.42<br />DST 198.51.100.24</p>
+      <p class="ld-tag"><b>01</b>Dialling in</p>
+      <div class="ld-count"></div>
+      <div class="ld-line"><i></i></div>
+    </div>
     <div id="stage" role="region" aria-label="A 3D map of the journey: your laptop, home router, ISP, an internet exchange, the 1.1.1.1 resolver, the DNS root, .site and authoritative servers, and a CDN edge server, linked by fibre. A glowing packet travels between them."></div>
     <div class="vignette" aria-hidden="true"></div>
     <p class="sr-only" id="sr-status" aria-live="polite"></p>
@@ -143,6 +153,6 @@
     </section>
 
     <noscript><p class="noscript">This lab is an interactive 3D scene and needs JavaScript.</p></noscript>
-    <script type="module" src="./main.js"></script>
+    <script type="module" src="./loader.js"></script>
   </body>
 </html>

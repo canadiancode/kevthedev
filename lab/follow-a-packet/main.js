@@ -42,13 +42,14 @@ const STATUS = {
 }
 const SCREEN_STEPS = { enter: 6.4, stub: 7.2, render: 6.8 }
 
-async function boot() {
+export async function boot(loader = { progress() {}, done: async () => {} }) {
   // canvas textures (signs, the laptop's browser) use the web fonts: give them a moment to arrive
   const fontsReady = (async () => {
     if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }))
     await Promise.all(['600 40px "Inter Tight"', '500 20px "JetBrains Mono"'].map((f) => document.fonts?.load(f)))
   })().catch(() => {})
   await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2200))])
+  loader.progress(0.72)
 
   // ================================================================================================
   // World
@@ -91,6 +92,7 @@ async function boot() {
   }
 
   const packet = createPacket(scene, { reduced })
+  let dodge = null // labels that step aside for the packet's tag (filled on first use)
 
   // ================================================================================================
   // Routes: each step's path stitched from the fibre curves themselves
@@ -539,6 +541,21 @@ async function boot() {
       } else html = S.level === 'basic' ? `<b>${esc(step.chapter)}</b><span>step ${S.idx + 1} of ${N}</span>` : `<b>${esc(step.layer)}</b><span>${esc(step.chapter)}</span>`
       packet.setTag(html, show && S.peel < 0.3 && scale > 0.5 && !S.onScreen)
     }
+    // keep the tag readable: a machine or cable label it flies across steps aside until it has passed
+    const tagRect = packet.tagEl.classList.contains('on') ? packet.tagEl.getBoundingClientRect() : null
+    if (tagRect || S.underTag) {
+      S.underTag = false
+      dodge ??= [...NODES.map((n) => nodes[n.id].label), ...document.querySelectorAll('.link-label')]
+      for (const el of dodge) {
+        let hit = false
+        if (tagRect) {
+          const b = el.getBoundingClientRect()
+          hit = b.width > 0 && b.left < tagRect.right + 8 && b.right > tagRect.left - 8 && b.top < tagRect.bottom + 6 && b.bottom > tagRect.top - 6
+        }
+        el.classList.toggle('under-tag', hit)
+        S.underTag ||= hit
+      }
+    }
 
     // ---- links: bright head where the packet is ----
     for (const l of links.list) l.head = -1
@@ -614,10 +631,14 @@ async function boot() {
   // Go
   // ================================================================================================
   if (matchMedia('(pointer: coarse)').matches) $('map-hint').lastChild.textContent = 'Tap any machine to see what it does'
+  // wait for the first frames (shader compiles happen there) before the lights come on
+  loader.progress(0.86)
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  await loader.done()
+  if (import.meta.env.DEV) window.__lab = { S, jumpTo, start, LAND, director }
   document.body.classList.add('ready')
   director.intro()
   if (reduced) $('intro').classList.add('static')
   else gsap.from('#intro > *', { opacity: 0, y: 18, duration: 1.1, stagger: 0.09, ease: 'power3.out', delay: 0.5 })
 }
 
-boot()

@@ -69,9 +69,10 @@ body:not(.pre) .nlabel:not(.is-path):hover { opacity: 1; }
 .ptag b { font-weight: 600; color: #fff; letter-spacing: 0.02em; }
 .ptag b i { color: var(--dim); padding: 0 3px; }
 .ptag span { color: var(--muted); }
-.shell-label { display: grid; justify-items: center; font: 500 10px/1.25 var(--mono); color: var(--lc); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgb(0 0 0 / 0.8); transition: transform 0.3s; }
+.shell-label { display: grid; justify-items: center; font: 500 10px/1.25 var(--mono); color: var(--lc); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 6px rgb(0 0 0 / 0.6); transition: transform 0.3s, background 0.3s; padding: 3px 8px 4px; border-radius: 8px; background: rgb(14 11 10 / 0.74); border: 1px solid color-mix(in srgb, var(--lc) 32%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / 0.35); }
 .shell-label b { font-weight: 600; font-size: 11px; }
 .shell-label span { color: var(--muted); }
+.shell-label.hi { background: rgb(14 11 10 / 0.88); border-color: color-mix(in srgb, var(--lc) 70%, transparent); }
 .shell-label.hi b { color: #fff; text-shadow: 0 0 12px var(--lc); }
 
 /* ---------- top bar ---------- */
@@ -128,7 +129,6 @@ body:not(.pre) .nlabel:not(.is-path):hover { opacity: 1; }
 
 body.pre .panel, body.pre .dock, body.pre .topbar .center, body.pre .topbar .actions { opacity: 0; visibility: hidden; pointer-events: none; }
 body:not(.ready) .intro { opacity: 0; }
-body:not(.ready)::after { content: 'Laying fibre…'; position: fixed; inset: 0; display: grid; place-items: center; font: 500 11px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); animation: breathe 1.6s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: 0.35; } }
 
 /* ---------- glass surfaces ---------- */
@@ -480,6 +480,7 @@ body.inspecting .nlabel:not(.is-inspect) .txt { opacity: 0.72; }
 .pill[hidden] { display: none; }
 /* looking straight at the laptop's display: get the labels out of the way */
 body.on-screen .nlabel { opacity: 0 !important; pointer-events: none; }
+.nlabel.under-tag, .link-label.under-tag { opacity: 0.08 !important; pointer-events: none; transition-duration: 0.2s; }
 /* phones: the intro covers most of the screen, so the map stays a quiet backdrop until you start */
 @media (max-width: 899px) {
   body.pre .nlabel { opacity: 0; pointer-events: none; }
@@ -495,4 +496,63 @@ body.on-screen .nlabel { opacity: 0 !important; pointer-events: none; }
   body.overview .nlabel b { font-size: 10.5px; }
   body.overview .nlabel .pip { width: 6px; height: 6px; }
   body.overview .nlabel { gap: 5px; }
+}
+
+/* Loader: the home page's "Lights On", tuned for the lab (loader.js) ------------------------------ */
+.loader { --p: 0; position: fixed; inset: 0; z-index: 100; cursor: progress; pointer-events: auto; }
+.loader.out { pointer-events: none; }
+.ld-veil {
+  --ld-r: 0;
+  position: absolute; inset: 0; background: var(--ink);
+  /* the light opens out from where the packet sits */
+  --hole: radial-gradient(circle calc(var(--ld-r) * 1vmax) at 50% 46%, transparent 0%, transparent 55%, #000 100%);
+  -webkit-mask-image: var(--hole); mask-image: var(--hole);
+}
+.ld-glow {
+  position: absolute; left: 50%; top: 46%; width: 34vmax; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(calc(0.25 + var(--p) * 0.3));
+  background: radial-gradient(closest-side, rgb(255 246 228 / 0.95), rgb(255 205 150 / 0.42) 14%, rgb(255 138 61 / 0.1) 42%, transparent);
+  mix-blend-mode: screen; opacity: calc(0.08 + var(--p) * 0.37); pointer-events: none;
+  animation: ld-breathe 2.4s ease-in-out infinite;
+}
+.loader.out .ld-glow { animation: none; }
+@keyframes ld-breathe { 50% { filter: brightness(1.25); } }
+.ld-grain {
+  position: absolute; inset: -50%; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: ld-grain 0.8s steps(5) infinite;
+}
+.loader.out .ld-grain { opacity: 0; transition: opacity 0.6s; }
+@keyframes ld-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -4%); } 75% { transform: translate(-1%, 3%); } 100% { transform: translate(3%, -1%); } }
+.ld-mark, .ld-coords, .ld-tag, .ld-count { position: absolute; margin: 0; opacity: 0; transition: opacity 0.6s ease, transform 0.6s var(--ease); }
+.loader.on :is(.ld-mark, .ld-coords, .ld-tag, .ld-count) { opacity: 1; }
+.loader.out :is(.ld-mark, .ld-coords, .ld-tag) { opacity: 0; transition-duration: 0.35s; }
+.ld-mark { left: 24px; top: 20px; display: grid; gap: 2px; padding-left: 48px; }
+.ld-mark i { font: 500 10.5px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.ld-mark b { font: 600 17px/1.1 var(--sans); letter-spacing: -0.01em; color: var(--fg); }
+.ld-mark em { font: italic 400 19px/1 var(--serif); color: var(--accent); }
+.ld-coords { right: 24px; top: 22px; font-size: 10.5px; line-height: 1.7; letter-spacing: 0.16em; text-align: right; color: var(--dim); }
+.ld-tag { left: 24px; bottom: 30px; font: 600 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+.ld-tag b { color: var(--accent-2); margin-right: 0.8em; font-family: var(--mono); font-weight: 500; }
+.loader.failed .ld-tag { color: var(--fg); white-space: normal; max-width: calc(100vw - 48px); line-height: 1.5; }
+.ld-count { right: 24px; bottom: 20px; display: flex; font: 600 clamp(4.2rem, 14vw, 11.5rem)/0.9 var(--sans); letter-spacing: -0.055em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ld-count .d { display: block; height: 0.9em; overflow: hidden; }
+.ld-count .d > span { display: block; will-change: transform; }
+.ld-count .d > span > span { display: block; height: 0.9em; text-align: center; }
+.ld-count .d:first-child { color: rgb(241 236 229 / 0.16); transition: color 0.4s; }
+.ld-count.full .d:first-child { color: var(--fg); }
+.ld-count sup { align-self: flex-start; margin: 0.6em 0 0 0.45em; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; color: var(--accent); }
+.loader.out .ld-count { opacity: 0; transform: translateY(-14%); transition-duration: 0.45s; transition-timing-function: cubic-bezier(0.55, 0, 0.75, 0); }
+.ld-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / 0.06); }
+.ld-line i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--accent-2), #e4c4aa); box-shadow: 0 0 12px var(--accent-2); }
+.loader.out .ld-line { opacity: 0; transition: opacity 0.5s; }
+@media (max-width: 720px) {
+  .ld-mark { left: 16px; top: 16px; padding-left: 0; }
+  .ld-coords { right: 16px; top: 18px; }
+  .ld-tag { left: 16px; bottom: calc(clamp(4.2rem, 14vw, 11.5rem) * 0.9 + 40px); }
+  .ld-count { right: 16px; bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-glow, .ld-grain { animation: none; }
+  .loader.out { opacity: 0; transition: opacity 0.6s; }
 }

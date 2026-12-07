@@ -193,5 +193,5 @@ export function createPacket(scene, { reduced = false } = {}) {
     tagEl.classList.toggle('on', show && !!html)
   }
 
-  return { root, setLayers, setColor, update, setTag, color, get shells() { return shells } }
+  return { root, setLayers, setColor, update, setTag, tagEl, color, get shells() { return shells } }
 }
