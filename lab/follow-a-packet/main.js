@@ -273,7 +273,7 @@ async function boot() {
     applyShells(step)
     $('panel-scroll').scrollTop = 0
     if (S.started) $('sr-status').textContent = `Step ${i + 1} of ${N}: ${step.title}. ${step.chapter}, layer ${step.layer}.`
-    $('crumb').innerHTML = `<span class="dot" style="--c:${chapterColor(step.chapter)}"></span>${esc(step.chapter)}<span class="n mono">${String(i + 1).padStart(2, '0')}/${N}</span>`
+    $('crumb').innerHTML = `<span class="dot" data-css="--c:${chapterColor(step.chapter)}"></span>${esc(step.chapter)}<span class="n mono">${String(i + 1).padStart(2, '0')}/${N}</span>`
     applyInlineStyles($('crumb'))
     if (!reduced && prevIdx !== -1) {
       gsap.fromTo('#panel-scroll > *:not([hidden])', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out', overwrite: true, clearProps: 'transform' })

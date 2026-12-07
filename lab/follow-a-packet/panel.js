@@ -16,7 +16,7 @@ function exchangeHTML(ex) {
   ex.forEach((m, i) => {
     const right = m.dir === '→'
     const enc = /^\{.*\}$/.test(m.label)
-    h += `<div class="msg ${right ? 'out' : 'in'}" role="listitem" style="--i:${i}">
+    h += `<div class="msg ${right ? 'out' : 'in'}" role="listitem" data-css="--i:${i}">
       <div class="wire" aria-hidden="true"><span class="line"></span><span class="head"></span></div>
       <div class="txt"><b>${enc ? '<svg class="lock" viewBox="0 0 12 14" role="img" aria-label="Encrypted"><rect x="1.5" y="6" width="9" height="7" rx="1.6"/><path d="M3.6 6V4.3a2.4 2.4 0 0 1 4.8 0V6"/></svg>' : ''}${esc(m.label)}</b><small class="mono">${esc(m.detail)}</small></div>
       <span class="sr">${right ? 'Laptop to server' : 'Server to laptop'}</span>
@@ -31,7 +31,7 @@ function hopsHTML(hops) {
   let h = `<p class="eyebrow">Traceroute</p><table class="hops"><thead><tr><th scope="col">#</th><th scope="col">Host</th><th scope="col" class="r">RTT</th></tr></thead><tbody>`
   for (const x of hops) {
     h += `<tr><td class="mono n">${x.n}</td><td><span class="mono host">${esc(x.host)}</span><small>${esc(x.note)}</small></td>
-      <td class="r"><span class="mono">${x.ms.toFixed(1)} ms</span><span class="bar" style="--w:${(x.ms / max) * 100}%"></span></td></tr>`
+      <td class="r"><span class="mono">${x.ms.toFixed(1)} ms</span><span class="bar" data-css="--w:${(x.ms / max) * 100}%"></span></td></tr>`
   }
   return h + '</tbody></table>'
 }
@@ -56,7 +56,7 @@ function envelopesHTML(step) {
   const inner = step.inner ? layers(packetFor(step, 'inner')).map((l) => l.layer) : []
   const card = (layer, depth, sealed) => {
     const p = plainLayer(step.id, layer)
-    return `<li class="env" style="--d:${depth};--lc:${LAYER_COLORS[layer] ?? '#d29a6c'}">
+    return `<li class="env" data-css="--d:${depth};--lc:${LAYER_COLORS[layer] ?? '#d29a6c'}">
       <span class="sw" aria-hidden="true"></span>
       <div><b>${esc(p.name)}${sealed ? ' <em>sealed inside the locked box</em>' : ''}</b><span>${esc(p.line)}</span></div>
     </li>`

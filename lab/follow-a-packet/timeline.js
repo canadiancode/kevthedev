@@ -22,8 +22,8 @@ export function createTimeline(root, { onSeek, onStep, onPrev, onNext, onPlay, o
   })
   const pct = (ms) => `${(ms / TOTAL_MS) * 100}%`
   let ticks = ''
-  for (let ms = 0; ms <= TOTAL_MS; ms += 10) ticks += `<span class="tick" style="left:${pct(ms)}"><i>${ms}</i></span>`
-  ticks += `<span class="tick end" style="left:100%"><i>${TOTAL_MS} ms</i></span>`
+  for (let ms = 0; ms <= TOTAL_MS; ms += 10) ticks += `<span class="tick" data-css="left:${pct(ms)}"><i>${ms}</i></span>`
+  ticks += `<span class="tick end" data-css="left:100%"><i>${TOTAL_MS} ms</i></span>`
 
   root.innerHTML = `
     <div class="transport">
@@ -32,15 +32,15 @@ export function createTimeline(root, { onSeek, onStep, onPrev, onNext, onPlay, o
       <button type="button" class="ic" id="t-next" aria-label="Next step" title="Next step (→)">${ICON.next}</button>
     </div>
     <div class="tracks">
-      <div class="chapters" aria-hidden="true">${runs.map((r) => `<span style="--n:${r.len};--c:${chapterColor(r.chapter)}" title="${esc(r.chapter)}"><i>${esc(r.chapter)}</i></span>`).join('')}</div>
+      <div class="chapters" aria-hidden="true">${runs.map((r) => `<span data-css="--n:${r.len};--c:${chapterColor(r.chapter)}" title="${esc(r.chapter)}"><i>${esc(r.chapter)}</i></span>`).join('')}</div>
       <div class="story" role="slider" tabindex="0" aria-label="Journey position" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="1">
-        ${STEPS.map((s, i) => `<div class="seg" data-i="${i}" style="--c:${chapterColor(s.chapter)}" title="${esc(s.title)}"><span class="fill"></span></div>`).join('')}
+        ${STEPS.map((s, i) => `<div class="seg" data-i="${i}" data-css="--c:${chapterColor(s.chapter)}" title="${esc(s.title)}"><span class="fill"></span></div>`).join('')}
       </div>
       <div class="ruler" aria-hidden="true">
         <div class="rail"></div>
-        <div class="bands">${STEPS.map((s, i) => `<span data-i="${i}" style="left:${pct(s.t)};width:max(2px, ${pct(s.dur)});--c:${chapterColor(s.chapter)}"></span>`).join('')}</div>
+        <div class="bands">${STEPS.map((s, i) => `<span data-i="${i}" data-css="left:${pct(s.t)};width:max(2px, ${pct(s.dur)});--c:${chapterColor(s.chapter)}"></span>`).join('')}</div>
         <div class="ticks">${ticks}</div>
-        <div class="marks">${STEPS.map((s, i) => `<span data-i="${i}" style="left:${pct(s.t)};--c:${chapterColor(s.chapter)}"></span>`).join('')}</div>
+        <div class="marks">${STEPS.map((s, i) => `<span data-i="${i}" data-css="left:${pct(s.t)};--c:${chapterColor(s.chapter)}"></span>`).join('')}</div>
         <div class="head"><span></span></div>
         <div class="tip" hidden></div>
       </div>

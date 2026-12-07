@@ -62,7 +62,7 @@ export function createInspector(root, { onLayerHover = () => {}, onViewChange = 
     h += '<div class="bytebar" role="list" aria-label="Bytes per layer">'
     for (const l of L) {
       const pct = (l.len / total) * 100
-      h += `<div role="listitem" class="bb L-${slug(l.layer)}" data-layer="${esc(l.layer)}" style="flex-grow:${l.len}" title="${esc(l.layer)}: ${l.len} bytes">${pct > 11 ? `<span>${esc(l.layer)} <i>${l.len}</i></span>` : ''}</div>`
+      h += `<div role="listitem" class="bb L-${slug(l.layer)}" data-layer="${esc(l.layer)}" data-css="flex-grow:${l.len}" title="${esc(l.layer)}: ${l.len} bytes">${pct > 11 ? `<span>${esc(l.layer)} <i>${l.len}</i></span>` : ''}</div>`
     }
     h += '</div>'
     // layers
