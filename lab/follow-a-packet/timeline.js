@@ -1,7 +1,7 @@
 // The dock: transport buttons, a story track (one segment per step, grouped by chapter) that scrubs,
 // and below it the real clock: 0 → TOTAL_MS with each step's slice of time, markers and a playhead.
 import { STEPS, TOTAL_MS } from './shared/journey.js'
-import { chapterColor, esc } from './theme.js'
+import { chapterColor, esc, applyInlineStyles } from './theme.js'
 
 const N = STEPS.length
 const ICON = {
@@ -53,6 +53,7 @@ export function createTimeline(root, { onSeek, onStep, onPrev, onNext, onPlay, o
         <button type="button" class="chip-btn" id="t-speed" aria-label="Playback speed">1×</button>
       </div>
     </div>`
+  applyInlineStyles(root)
 
   const $ = (sel) => root.querySelector(sel)
   const segs = [...root.querySelectorAll('.seg')]

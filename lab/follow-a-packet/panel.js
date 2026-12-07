@@ -1,7 +1,7 @@
 // The step panel: chapter + layer tags, title, the story at the chosen level (Basic / Standard / Engineer),
 // the message exchange as a ladder diagram, a traceroute table and a terminal block.
 import { STEPS, TOTAL_MS } from './shared/journey.js'
-import { OSI_NAMES, chapterColor, esc, LAYER_COLORS } from './theme.js'
+import { OSI_NAMES, chapterColor, esc, LAYER_COLORS, applyInlineStyles } from './theme.js'
 import { BASIC, LAYER_PLAIN, LAYER_PLAIN_STEP } from './shared/basic.js'
 import { packetFor } from './shared/journey.js'
 import { layers } from './shared/packets.js'
@@ -96,13 +96,16 @@ export function renderPanel(step, idx, { level = 'standard' } = {}) {
   $('p-simple').textContent = basic ? BASIC[step.id]?.story ?? step.simple : step.simple
   const pb = $('p-basic')
   pb.innerHTML = basic ? basicHTML(step) : ''
+  applyInlineStyles(pb)
   pb.hidden = !basic
   const deep = $('p-deep')
   deep.querySelector('ul').innerHTML = step.deep.map((d) => `<li>${esc(d)}</li>`).join('')
   deep.hidden = !engineer
   $('p-exchange').innerHTML = basic ? '' : exchangeHTML(step.exchange)
+  applyInlineStyles($('p-exchange'))
   $('p-exchange').hidden = basic || !step.exchange
   $('p-hops').innerHTML = basic ? '' : hopsHTML(step.hops)
+  applyInlineStyles($('p-hops'))
   $('p-hops').hidden = basic || !step.hops
   $('p-cli').innerHTML = basic ? '' : cliHTML(step.cli)
   $('p-cli').hidden = basic

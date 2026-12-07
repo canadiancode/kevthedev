@@ -41,3 +41,10 @@ export const NODE_ACCENT = {
 }
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// The site's Content-Security-Policy has no 'unsafe-inline' for styles, so style="..." attributes written
+// into innerHTML are kept in the DOM but not applied. Setting them through the CSSOM is allowed: call this
+// right after injecting markup that carries style attributes.
+export function applyInlineStyles(root) {
+  for (const n of root.querySelectorAll('[style]')) n.style.cssText = n.getAttribute('style')
+}

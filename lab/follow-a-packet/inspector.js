@@ -3,7 +3,7 @@
 // the 3D shells can glow in sync.
 import { layers, fieldAt, hexRows, OSI } from './shared/packets.js'
 import { STEPS, packetFor } from './shared/journey.js'
-import { LAYER_SLUG, esc } from './theme.js'
+import { LAYER_SLUG, esc, applyInlineStyles } from './theme.js'
 
 const slug = (l) => LAYER_SLUG[l] ?? 'x'
 
@@ -106,6 +106,7 @@ export function createInspector(root, { onLayerHover = () => {}, onViewChange = 
     }
     h += '</div></div>'
     root.innerHTML = h
+    applyInlineStyles(root)
 
     hexBox = root.querySelector('.hex')
     readout = root.querySelector('.readout')
