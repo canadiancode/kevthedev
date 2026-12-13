@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Embedding Galaxy · Where do the numbers come from? · KevTheDev Lab</title>
+    <meta name="description" content="How does an AI know dog and cat are similar? Nobody tells it. Watch word vectors get built from scratch by counting which words appear together, then squashing the table. Part of the Embedding galaxy. Free, runs in your browser." />
+    <link rel="canonical" href="https://kevthedev.site/lab/embedding-galaxy/counting/" />
+    <meta property="og:site_name" content="KevTheDev" />
+    <meta property="og:url" content="https://kevthedev.site/lab/embedding-galaxy/counting/" />
+    <meta property="og:title" content="Where do the numbers come from? How AI learns that dog and cat are similar." />
+    <meta property="og:description" content="Build word vectors from scratch by counting which words appear together. Part of the Embedding galaxy in the KevTheDev Lab. Free, runs in your browser." />
+    <meta property="og:image" content="https://kevthedev.site/img/og.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b0a09" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-level="standard">
+    <header class="top">
+      <a class="brand" href="/lab/embedding-galaxy/">
+        <span class="back" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></span>
+        <span class="mark"><i>KevTheDev · Lab · Embedding galaxy</i><b>Where do the <em>numbers</em> come from?</b></span>
+        <span class="sr-only">, back to the Embedding galaxy</span>
+      </a>
+      <div class="level" role="radiogroup" aria-label="Detail level">
+        <button type="button" role="radio" data-level="basic" aria-checked="false">Basic<small>new to this</small></button>
+        <button type="button" role="radio" data-level="standard" aria-checked="true">Standard<small>some tech</small></button>
+        <button type="button" role="radio" data-level="engineer" aria-checked="false">Engineer<small>show me the math</small></button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="lesson" aria-label="Lesson">
+        <nav class="steps" aria-label="Steps">
+          <button type="button" data-step="0" aria-current="step"><b>1</b><span>The database knows nothing</span></button>
+          <button type="button" data-step="1"><b>2</b><span>Read and count</span></button>
+          <button type="button" data-step="2"><b>3</b><span>Squash the table</span></button>
+          <button type="button" data-step="3"><b>4</b><span>Change what it reads</span></button>
+        </nav>
+
+        <!-- STEP 1 -->
+        <section class="step" data-step="0">
+          <p class="kicker mono">Step 1 of 4</p>
+          <h1>The database is a librarian who <em>can't read</em></h1>
+          <p class="lv lv-basic">A vector database doesn't know what "dog" means. It only stores lists of numbers and finds the lists that point the same way. If the numbers are good, the answers are good. Try scrambling them.</p>
+          <p class="lv lv-standard">A vector database stores one list of numbers per word or chunk, and answers "which stored lists point most like this one?" It never looks at meaning. All the meaning lives in the numbers it was given. Scramble them and the same database confidently returns nonsense.</p>
+          <p class="lv lv-engineer">The index (HNSW, IVF, brute force…) only ranks stored vectors by cosine similarity to a query vector. It is semantics-free: permute the vectors and recall collapses while latency and confidence stay identical. Semantic quality is entirely a property of the embedding function.</p>
+
+          <p class="label mono">Ask the database for the closest stars to</p>
+          <div class="chips" id="pick"></div>
+          <ol class="results" id="results" aria-live="polite"></ol>
+          <div class="row">
+            <button type="button" class="btn" id="scramble">Scramble the numbers</button>
+            <span class="note" id="scramble-note">Using numbers learned by counting.</span>
+          </div>
+          <p class="callout">So where do <em>good</em> numbers come from? Nobody types them in. They're learned from reading. <button type="button" class="link" data-go="1">Watch it read →</button></p>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="step" data-step="1" hidden>
+          <p class="kicker mono">Step 2 of 4</p>
+          <h1>You know a word by <em>the company it keeps</em></h1>
+          <p class="lv lv-basic">The computer reads simple sentences and, for every word, writes down which words were close by. It never learns what a dog is. It just notices that "dog" and "cat" keep turning up next to the same words: fed, vet, fur, pet.</p>
+          <p class="lv lv-standard">A window slides across each sentence. For the word in the middle, every other word inside the window gets +1 in a big table. Small words like "the" are skipped. Each row of the table is that word's company, and words with similar rows end up as neighbours.</p>
+          <p class="lv lv-engineer">Window ±<span class="w-size">3</span> over content tokens builds a co-occurrence matrix C (V×V). It's re-weighted with PPMI, max(0, log P(w,c) / P(w)P(c)<sup>0.75</sup>), so frequent-but-boring contexts don't dominate. This is the distributional hypothesis (Harris 1954, Firth 1957).</p>
+
+          <div class="reader">
+            <div class="reader-top mono">
+              <span>Library: <b id="lib-n">0</b> sentences</span>
+              <span>Read: <b id="read-n">0</b></span>
+            </div>
+            <p class="sentence" id="sentence" aria-live="off"><span class="placeholder">Press play to start reading.</span></p>
+            <div class="row">
+              <button type="button" class="btn primary" id="play">Play</button>
+              <button type="button" class="btn" id="fast">Read it all</button>
+              <button type="button" class="btn ghost" id="restart">Start over</button>
+            </div>
+          </div>
+
+          <p class="label mono">The counting table <span class="dim">(a slice of it: <span id="table-size">0 × 0</span> in full)</span></p>
+          <div class="table-wrap"><table class="counts mono" id="counts"></table></div>
+          <p class="hint">Look down the <b>dog</b> and <b>cat</b> rows: the same columns light up. Nobody told it they're both pets.</p>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="step" data-step="2" hidden>
+          <p class="kicker mono">Step 3 of 4</p>
+          <h1>Squash the table so <em>patterns merge</em></h1>
+          <p class="lv lv-basic">Each word's row is very long, one number for every word in the library. We squeeze it down to a few numbers. Squeezing forces words with a similar company to share the same few numbers, so "dog" and "animal" end up closer than in the raw table.</p>
+          <p class="lv lv-standard">The raw table has one column per word in the library. We compress each row down to a handful of numbers that keep the biggest patterns. Too few and everything blurs together; too many and the computer stays too literal. Drag the slider and watch.</p>
+          <p class="lv lv-engineer">Truncated SVD of the PPMI matrix (LSA, Deerwester et al. 1990): M ≈ U<sub>k</sub>Σ<sub>k</sub>U<sub>k</sub>ᵀ, embedding = U<sub>k</sub>√Σ<sub>k</sub>. Low rank acts as a regulariser that merges correlated contexts. word2vec SGNS was later shown to implicitly factorise a shifted PMI matrix (Levy &amp; Goldberg 2014).</p>
+
+          <p class="label mono">"dog" before: its raw row <span class="dim" id="raw-len"></span></p>
+          <canvas class="rowviz" id="raw-row" height="54" aria-label="Dog's raw counting row as bars"></canvas>
+          <p class="label mono">"dog" after: <b id="dims-v">8</b> numbers</p>
+          <div class="vec mono" id="vec"></div>
+          <label class="slider">
+            <span class="mono">Columns to keep</span>
+            <input type="range" id="dims" min="2" max="32" value="8" step="1" />
+          </label>
+          <p class="note" id="dims-note"></p>
+          <p class="callout">The raw rows score dog·animal at <b id="raw-da">–</b>. After squashing to 8: <b id="sq-da">–</b>.</p>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="step" data-step="3" hidden>
+          <p class="kicker mono">Step 4 of 4</p>
+          <h1>Change what it reads, change <em>what it believes</em></h1>
+          <p class="lv lv-basic">The numbers only know what the library says. Feed it a strange sentence many times and watch "dog" and "pizza" get closer. "Dog" still mostly keeps pet company, so it only moves a little, just like a real model. This is why real models need huge, careful libraries, and how bias sneaks in.</p>
+          <p class="lv lv-standard">Every number is recomputed from the text. Add the same odd sentence a few times and dog·pizza climbs from about 0 to 0.5, while dog stays mostly among pets because most of its company still is. Real models read billions of sentences, so one odd line barely matters, but a pattern repeated across the internet does.</p>
+          <p class="lv lv-engineer">Embeddings inherit corpus statistics, including skew: frequent co-occurrences shift PMI and the low-rank factors. That's the mechanism behind documented embedding bias (Bolukbasi et al. 2016; Caliskan et al. 2017) and why data curation matters more than index choice.</p>
+
+          <div class="row wrap">
+            <button type="button" class="btn" data-add="The dog ate pizza with cheese.">+5× “The dog ate pizza with cheese.”</button>
+            <button type="button" class="btn" data-add="The cat rode the bus to the station.">+5× “The cat rode the bus to the station.”</button>
+          </div>
+          <form class="own" id="own">
+            <label class="sr-only" for="own-in">Your sentence</label>
+            <input id="own-in" type="text" maxlength="120" placeholder="Write your own sentence…" autocomplete="off" />
+            <button type="submit" class="btn">Add ×5</button>
+          </form>
+          <ul class="added mono" id="added"></ul>
+          <p class="label mono">Closest to <b id="drift-w">dog</b> right now</p>
+          <ol class="results" id="drift-results" aria-live="polite"></ol>
+          <button type="button" class="btn ghost" id="reset-lib" hidden>Back to the original library</button>
+
+          <div class="flaw">
+            <p class="label mono">A real flaw counting can't fix</p>
+            <p>“hot” and “cold” score <b id="hc">–</b>, nearly as close as dog and cat. Opposites keep the same company: <i>the weather was hot</i>, <i>the weather was cold</i>. <span class="lv lv-engineer">Distributional similarity measures relatedness, not synonymy. Antonyms remain a known weakness, even in modern contextual models.</span></p>
+          </div>
+          <p class="callout">Modern models (word2vec in 2013, today's transformers) learn by playing fill-in-the-blank instead of counting, and read billions of sentences. The idea is the same: <em>meaning comes from context</em>.</p>
+        </section>
+      </aside>
+
+      <section class="sky" aria-label="Star field">
+        <div class="canvas" id="canvas" role="img" aria-label="A 3D star field. Each star is a word, placed only by the numbers learned from counting."></div>
+        <div class="labels" id="labels"></div>
+        <div class="meter" id="meter" aria-label="Similarity scores"></div>
+        <div class="legend" id="legend"></div>
+        <p class="sky-hint mono" aria-hidden="true">Drag to spin · click a star</p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

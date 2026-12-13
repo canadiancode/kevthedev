@@ -47,6 +47,14 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types default edu-html
   Cross-Origin-Embedder-Policy: require-corp
 
+# Embedding galaxy: its optional "paste your own text" mode runs the lessons' embedding model (BAAI's
+# bge-small-en-v1.5 from Hugging Face, via Transformers.js: WebAssembly, a worker). No Trusted Types: the
+# panels render escaped strings with innerHTML. Inline styles are applied through the CSSOM (shared/css-attr.js).
+/lab/embedding-galaxy/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://huggingface.co https://*.hf.co https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cross-Origin-Embedder-Policy: require-corp
+
 # Lesson workers (wllama, Transformers.js, sql.js) get their CSP from their own script's response, not from
 # the page, so the worker scripts get the same limits: this site plus Hugging Face, WebAssembly allowed.
 # A CSP on ordinary scripts and styles is ignored, so this only affects the workers.

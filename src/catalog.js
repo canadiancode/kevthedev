@@ -107,6 +107,15 @@ export const LAB = [
       'A free 3D walkthrough of one HTTPS page load: ride a request from your laptop through the home router, ARP, NAT, your ISP, the DNS hierarchy, TCP, TLS 1.3, HTTP/2 and a CDN edge, and back. Three levels: Basic (plain-English stories, no jargon), Standard, and Engineer (real wire-format packets you can open down to the byte). Runs in the browser; nothing to download.',
     topics: ['Networking', 'DNS', 'TCP/IP', 'How the web works'],
   },
+  {
+    slug: 'embedding-galaxy',
+    kind: 'lab',
+    title: 'Embedding galaxy',
+    url: `${SITE}/lab/embedding-galaxy/`,
+    description:
+      "A free 3D galaxy where words and sentences become stars placed by meaning. Search it, do word maths, and see retrieval-augmented generation (RAG) step by step: chunk a document, embed each piece, find the closest chunks to a question and see the exact prompt a chatbot gets. Optional: paste your own text and a real embedding model (BAAI's bge-small-en-v1.5, 133 MB, from BAAI's official repository) runs on your device. Three levels: Basic, Standard, Engineer.",
+    topics: ['Embeddings', 'Vector search', 'RAG', 'How AI works'],
+  },
 ]
 
 export const ALL_RESOURCES = [...GUIDES, ...LESSON_RESOURCES, ...LAB]
