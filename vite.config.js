@@ -91,6 +91,7 @@ export default defineConfig({
         education: resolve(root, 'education/index.html'),
         labHardwareGarage: resolve(root, 'lab/hardware-garage/index.html'),
         labFollowAPacket: resolve(root, 'lab/follow-a-packet/index.html'),
+        labOfficeNetwork: resolve(root, 'lab/office-network/index.html'),
         labEmbeddingGalaxy: resolve(root, 'lab/embedding-galaxy/index.html'),
         labEmbeddingGalaxyCounting: resolve(root, 'lab/embedding-galaxy/counting/index.html'),
         ...lessonInputs,

@@ -1,0 +1,33 @@
+/* Shared base for The Office Network: fonts, reset, the level switch skeleton
+   and a toast.  */
+:root {
+  --sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --staff: #5aa9ff;
+  --guest: #e9c46a;
+  --servers: #7fd18b;
+  --wan: #ff8a3d;
+  --ok: #4fc17a;
+  --warn: #f0b44c;
+  --bad: #ef5b4c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+p, h1, h2, h3, h4, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.mono { font-family: var(--mono); font-feature-settings: 'zero' 0, 'calt' 0; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+
+.toast { position: fixed; z-index: 90; left: 50%; bottom: 28px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; padding: 10px 16px; border-radius: 12px; font: 500 13px var(--sans); color: #fff; background: rgb(20 18 17 / 0.92); border: 1px solid rgb(255 255 255 / 0.12); box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.6); transition: opacity 0.35s var(--ease), transform 0.5s var(--ease); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.toast[data-kind='ok'] { border-color: color-mix(in oklab, var(--ok) 60%, transparent); }
+.toast[data-kind='bad'] { border-color: color-mix(in oklab, var(--bad) 60%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

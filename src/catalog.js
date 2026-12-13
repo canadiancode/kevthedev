@@ -108,6 +108,15 @@ export const LAB = [
     topics: ['Networking', 'DNS', 'TCP/IP', 'How the web works'],
   },
   {
+    slug: 'office-network',
+    kind: 'lab',
+    title: 'The internet without the internet: the office network',
+    url: `${SITE}/lab/office-network/`,
+    description:
+      'A free 3D office network to set up, break and fix. Run IT for a 15-person office: work through 26 help-desk tickets covering cabling, switch ports, Wi-Fi, DHCP, DNS, VLANs, NAT and firewall rules, ask the staff what changed, test every fix, and see each cable and VLAN on a live network map. Wrong fixes break things for other people; after the 26, random tickets never run out. Three levels: Basic, Standard, Engineer (real interface names and config). Runs in the browser; nothing to download.',
+    topics: ['Networking', 'VLANs', 'DHCP', 'DNS', 'Firewalls', 'How the web works'],
+  },
+  {
     slug: 'embedding-galaxy',
     kind: 'lab',
     title: 'Embedding galaxy',
